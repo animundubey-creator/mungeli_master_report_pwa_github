@@ -185,8 +185,6 @@
       .page-break { page-break-before: always; }
     }
   </style>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-6">
 
@@ -324,7 +322,7 @@
           <i data-lucide="map" class="w-3.5 h-3.5"></i> 33 जिले
         </button>
         <button data-tab="pdfpack" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
-          <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF पैक / शेयर
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF / Excel पैक
         </button>
       </div>
     </nav>
@@ -491,6 +489,9 @@
           <button id="btn-summary-share" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
             <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp शेयर
           </button>
+          <button id="btn-summary-xlsx" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> संयुक्त सारांश Excel
+          </button>
           <button id="btn-vault-reset" class="text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> रीसेट / साफ़ करें
           </button>
@@ -650,6 +651,12 @@
             <button id="btn-anubhag-share" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1">
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i> शेयर
             </button>
+            <button id="btn-anubhag-xlsx" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="चयनित अनुभाग की Excel रिपोर्ट डाउनलोड करें">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel
+            </button>
+            <button id="btn-anubhag-all-xlsx" class="text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="तीनों अनुभाग (पथरिया, मुंगेली, लोरमी) की एक साथ Excel डाउनलोड करें">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i> सभी 3 अनुभाग Excel
+            </button>
           </div>
         </div>
         <div id="anubhag-meta-bar" class="text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100"></div>
@@ -673,6 +680,12 @@
             <button id="btn-tahsil-share" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1">
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i> शेयर
             </button>
+            <button id="btn-tahsil-xlsx" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="चयनित तहसील की Excel रिपोर्ट डाउनलोड करें">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel
+            </button>
+            <button id="btn-tahsil-all-xlsx" class="text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="सभी 6 तहसीलों की एक साथ Excel डाउनलोड करें">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i> सभी 6 तहसील Excel
+            </button>
           </div>
         </div>
         <div id="tahsil-meta-bar" class="text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100"></div>
@@ -695,6 +708,9 @@
           </button>
           <button id="btn-ekjai-share" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
             <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp शेयर
+          </button>
+          <button id="btn-ekjai-xlsx" class="text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="table" class="w-3.5 h-3.5"></i> एकजाई Excel
           </button>
           <button id="btn-full-xlsx" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> पूर्ण मल्टी-शीट Excel
@@ -764,7 +780,7 @@
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="printer" class="w-5 h-5 text-rose-600"></i>
-            कस्टम PDF पैक बिल्डर (चुनकर A4 PDF बनाएं और भेजें)
+            कस्टम PDF एवं Excel पैक बिल्डर (चुनकर A4 PDF या Excel डाउनलोड करें)
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">जिन-जिन अनुभाग, तहसील, एकजाई योग या 33 जिलों की रिपोर्ट चाहिए उन्हें चुनें, आरोही/अवरोही क्रम सेट करें और एक क्लिक में A4 PDF डाउनलोड या WhatsApp शेयर करें।</p>
         </div>
@@ -824,12 +840,46 @@
           <button id="btn-pack-download" class="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
             <i data-lucide="file-down" class="w-4 h-4"></i> चयनित मास्टर PDF डाउनलोड करें
           </button>
+          <button id="btn-pack-xlsx" class="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> चयनित Excel पैक डाउनलोड करें (.xlsx)
+          </button>
           <button id="btn-pack-share" class="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
             <i data-lucide="share-2" class="w-4 h-4"></i> सीधे WhatsApp / ऐप पर शेयर करें
           </button>
-          <button id="btn-pack-print" class="flex-1 sm:flex-none text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
+          <button id="btn-pack-print" class="flex-1 sm:flex-none text-xs sm:text-sm font-semibold bg-slate-600 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
             <i data-lucide="printer" class="w-4 h-4"></i> सीधा प्रिंट / Save PDF
           </button>
+        </div>
+
+        <!-- Dedicated Quick Excel Download Section for ALL Reports -->
+        <div class="mt-3 pt-3 border-t border-slate-200 bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-emerald-900 flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
+              त्वरित Excel (.xlsx) रिपोर्ट डाउनलोड सेंटर — सभी रिपोर्ट्स के लिए
+            </h3>
+            <span class="text-[11px] text-emerald-700 font-medium">ऑटो-फ़िल्टर, कुल योग व शीर्ष दिनांक/समय सहित</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <button type="button" id="btn-qxlsx-master" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg shadow-sm flex items-center justify-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> पूर्ण मास्टर (सभी शीट)
+            </button>
+            <button type="button" id="btn-qxlsx-anubhag" class="text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-lg flex items-center justify-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i> सभी 3 अनुभाग Excel
+            </button>
+            <button type="button" id="btn-qxlsx-tahsil" class="text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-lg flex items-center justify-center gap-1.5">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> सभी 6 तहसील Excel
+            </button>
+            <button type="button" id="btn-qxlsx-ekjai" class="text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-lg flex items-center justify-center gap-1.5">
+              <i data-lucide="sigma" class="w-3.5 h-3.5"></i> एकजाई योग Excel
+            </button>
+            <button type="button" id="btn-qxlsx-113" class="text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-lg flex items-center justify-center gap-1.5">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i> सभी 113 केन्द्र Excel
+            </button>
+            <button type="button" id="btn-qxlsx-33" class="text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-lg flex items-center justify-center gap-1.5">
+              <i data-lucide="map" class="w-3.5 h-3.5"></i> 33 जिले Excel
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -3748,21 +3798,39 @@
 
     function exportExcelWorkbook(sheetsArr, fileName, customMeta = null) {
       try {
+        if (!sheetsArr || !sheetsArr.length) {
+          showToast('कृपया कम से कम एक रिपोर्ट शीट चुनें।', 'error');
+          return;
+        }
         const wb = XLSX.utils.book_new();
-        const is33File = /33|jile|district/i.test(fileName);
-        const activeDs = is33File ? state.ds33 : state.ds113;
-        const baseTitle = fixShudhHindiText((customMeta && customMeta.title) || activeDs.title || 'मुंगेली जिला धान उपार्जन रिपोर्ट');
-        const baseDate = fixShudhHindiText((customMeta && customMeta.dateStr) || activeDs.dateStr || '');
-        const extraMeta = ((customMeta && customMeta.metaLines) || activeDs.metaLines || [])
-          .map(m => fixShudhHindiText(m))
-          .filter(m => m && !baseTitle.includes(m) && !baseDate.includes(m));
+        const usedSheetNames = new Set();
 
-        sheetsArr.forEach(({ name, columns, rows, sectionTitle }) => {
+        const cleanExcelCell = (val, col) => {
+          if (val === null || val === undefined || val === '') return '';
+          if (col && col.isNumeric) {
+            const n = typeof val === 'number' ? val : parseNum(val);
+            if (n !== null && !Number.isNaN(n)) {
+              return col.isInt ? Math.round(n) : Math.round(n * 100) / 100;
+            }
+          }
+          return typeof val === 'string' ? fixShudhHindiText(val) : val;
+        };
+
+        sheetsArr.forEach(({ name, columns, rows, sectionTitle, metaOverride }) => {
+          const isSheet33 = /33|जिले|jile|district/i.test(name || '') || /33|jile|district/i.test(fileName || '');
+          const activeDs = isSheet33 ? state.ds33 : state.ds113;
+          const mSrc = metaOverride || customMeta || activeDs;
+          const baseTitle = fixShudhHindiText((mSrc && mSrc.title) || activeDs.title || 'मुंगेली जिला धान उपार्जन रिपोर्ट');
+          const baseDate = fixShudhHindiText((mSrc && mSrc.dateStr) || activeDs.dateStr || '');
+          const extraMeta = ((mSrc && mSrc.metaLines) || activeDs.metaLines || [])
+            .map(m => fixShudhHindiText(m))
+            .filter(m => m && !baseTitle.includes(m) && !baseDate.includes(m));
+
           const totalCols = columns.length + 1;
           const aoa = [];
           const merges = [];
 
-          // Separate Top Metadata Rows strictly ABOVE "क्र." (Title, Date & Time, Unit/District/Meta, Sheet Name)
+          // Separate Top Metadata Rows strictly ABOVE "क्र." (Title, Date & Time, Unit/District/Meta)
           const pushMergedBanner = (txt) => {
             if (!txt) return;
             const rIdx = aoa.length;
@@ -3779,11 +3847,13 @@
 
           // Build 2-level grouped headers if any column has a parent group, else 1-level header
           const hasGroups = columns.some(c => c.group && c.group.trim() !== '');
+          let filterHeaderRowIdx = aoa.length;
           if (hasGroups) {
             const topRowIdx = aoa.length;
             const subRowIdx = topRowIdx + 1;
+            filterHeaderRowIdx = subRowIdx;
             const topRow = ['क्र.'];
-            const subRow = [''];
+            const subRow = ['क्र.'];
             merges.push({ s: { r: topRowIdx, c: 0 }, e: { r: subRowIdx, c: 0 } });
 
             let i = 0;
@@ -3793,14 +3863,15 @@
                 let span = 1;
                 while (i + span < columns.length && (columns[i + span].group || '').trim() === g) span++;
                 for (let k = 0; k < span; k++) {
-                  topRow.push(k === 0 ? g : '');
-                  subRow.push(columns[i + k].label);
+                  topRow.push(k === 0 ? fixShudhHindiText(g) : '');
+                  subRow.push(fixShudhHindiText(columns[i + k].label));
                 }
                 if (span > 1) merges.push({ s: { r: topRowIdx, c: i + 1 }, e: { r: topRowIdx, c: i + span } });
                 i += span;
               } else {
-                topRow.push(columns[i].label);
-                subRow.push('');
+                const lbl = fixShudhHindiText(columns[i].label);
+                topRow.push(lbl);
+                subRow.push(lbl);
                 merges.push({ s: { r: topRowIdx, c: i + 1 }, e: { r: subRowIdx, c: i + 1 } });
                 i++;
               }
@@ -3808,16 +3879,17 @@
             aoa.push(topRow);
             aoa.push(subRow);
           } else {
-            aoa.push(['क्र.', ...columns.map(c => c.label)]);
+            aoa.push(['क्र.', ...columns.map(c => fixShudhHindiText(c.label))]);
           }
 
           // Data rows (always strictly 1, 2, 3, 4... for every sheet/Anubhag/Tahsil)
           let excelSeq = 0;
+          const dataStartIdx = aoa.length;
           rows.forEach((r) => {
             const snVal = (r._rowType === 'total' || r._rowType === 'subtotal') ? '—' : (++excelSeq);
             aoa.push([
               snVal,
-              ...columns.map(c => r[c.key] ?? '')
+              ...columns.map(c => cleanExcelCell(r[c.key], c))
             ]);
           });
 
@@ -3826,18 +3898,50 @@
           if (!alreadyHasTotal && rows.length > 0 && columns.some(c => c.isNumeric)) {
             const firstTextCol = columns.find(c => !c.isNumeric)?.key || columns[0].key;
             const tot = computeTotalsRow(rows, columns, firstTextCol, `कुल योग (${rows.length})`);
-            aoa.push(['—', ...columns.map(c => tot[c.key] ?? '')]);
+            aoa.push(['—', ...columns.map(c => cleanExcelCell(tot[c.key], c))]);
           }
 
           const ws = XLSX.utils.aoa_to_sheet(aoa);
           if (merges.length) ws['!merges'] = merges;
-          ws['!cols'] = [{ wch: 6 }, ...columns.map(c => ({ wch: c.isNumeric ? 14 : 20 }))];
-          const safeSheet = name.replace(/[\\\/\?\*\[\]\:]/g, '').slice(0, 31) || 'Sheet';
-          XLSX.utils.book_append_sheet(wb, ws, safeSheet);
+          if (rows.length > 0 && totalCols > 0) {
+            const lastColLetter = XLSX.utils.encode_col(totalCols - 1);
+            const lastDataRow = Math.max(dataStartIdx, aoa.length - 1);
+            ws['!autofilter'] = { ref: `A${filterHeaderRowIdx + 1}:${lastColLetter}${lastDataRow + 1}` };
+          }
+          ws['!cols'] = [{ wch: 7 }, ...columns.map(c => ({ wch: c.isNumeric ? 14 : 24 }))];
+
+          let safeSheet = (name || 'Sheet').replace(/[\\\/\?\*\[\]\:]/g, '').trim().slice(0, 28) || 'Sheet';
+          let suffix = 2;
+          let uniqueSheet = safeSheet;
+          while (usedSheetNames.has(uniqueSheet)) {
+            uniqueSheet = `${safeSheet.slice(0, 25)}_${suffix++}`;
+          }
+          usedSheetNames.add(uniqueSheet);
+          XLSX.utils.book_append_sheet(wb, ws, uniqueSheet);
         });
+
         const safeXlsx = toSafeFileName(fileName, '.xlsx');
-        XLSX.writeFile(wb, safeXlsx);
-        showToast(`Excel डाउनलोड सफल: ${safeXlsx}`, 'success');
+        // Reliable Mobile + Desktop .xlsx Blob Download
+        try {
+          const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+          const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = safeXlsx;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            try { document.body.removeChild(a); } catch {}
+          }, 1500);
+          setTimeout(() => {
+            try { URL.revokeObjectURL(url); } catch {}
+          }, 60000);
+        } catch (blobErr) {
+          XLSX.writeFile(wb, safeXlsx);
+        }
+        showToast(`Excel डाउनलोड सफल (${sheetsArr.length} शीट): ${safeXlsx}`, 'success');
       } catch (e) {
         console.error('Excel Export Error:', e);
         showToast('Excel एक्सपोर्ट में समस्या आई।', 'error');
@@ -3899,6 +4003,42 @@
         }
       });
       return sections;
+    }
+
+    function buildPackExcelSheets() {
+      const checked = [...document.querySelectorAll('.pack-chk:checked')].map(el => el.value);
+      const sortCol = document.getElementById('pack-sort-col').value;
+      const sortDir = document.getElementById('pack-sort-dir').value;
+      const d113 = state.ds113;
+      const d33 = state.ds33;
+      const sheets = [];
+
+      checked.forEach(val => {
+        if (val === 'summary') {
+          const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
+          sheets.push({ name: 'सारांश_अनुभाग', sectionTitle: 'संयुक्त सारांश — अनुभाग वार', columns: anubhagCols, rows: aRows });
+          sheets.push({ name: 'सारांश_तहसील', sectionTitle: 'संयुक्त सारांश — तहसील वार', columns: tahsilCols, rows: tRows });
+        } else if (val === 'ekjai') {
+          const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
+          sheets.push({ name: 'एकजाई_अनुभाग', sectionTitle: 'अनुभाग-वार एकजाई योग', columns: anubhagCols, rows: aRows });
+          sheets.push({ name: 'एकजाई_तहसील', sectionTitle: 'तहसील-वार एकजाई योग', columns: tahsilCols, rows: tRows });
+        } else if (val.startsWith('anubhag:')) {
+          const a = val.split(':')[1];
+          const rows = sortRows(d113.rows.filter(r => r.anubhag === a), sortCol, sortDir, d113.columns);
+          sheets.push({ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: d113.columns, rows });
+        } else if (val.startsWith('tahsil:')) {
+          const t = val.split(':')[1];
+          const rows = sortRows(d113.rows.filter(r => r.tahsil === t), sortCol, sortDir, d113.columns);
+          sheets.push({ name: `तहसील_${t}`, sectionTitle: `तहसील: ${t} (${rows.length} केन्द्र)`, columns: d113.columns, rows });
+        } else if (val === 'all113') {
+          const rows = sortRows(d113.rows, sortCol, sortDir, d113.columns);
+          sheets.push({ name: 'सभी_113_केन्द्र', sectionTitle: `समस्त 113 उपार्जन केन्द्र`, columns: d113.columns, rows });
+        } else if (val === 'districts33') {
+          const rows = getFiltered33Rows();
+          sheets.push({ name: '33_जिले', sectionTitle: 'छत्तीसगढ़ 33 जिले तुलनात्मक रिपोर्ट', columns: d33.columns, rows });
+        }
+      });
+      return sheets;
     }
 
     // =========================================================
@@ -4057,6 +4197,17 @@
       });
       document.getElementById('btn-summary-share').addEventListener('click', () => {
         generatePdfFromSections([buildSummaryPdfSection()], 'Mungeli_Combined_Summary_33_113.pdf', 'share', 'portrait');
+      });
+      document.getElementById('btn-summary-xlsx').addEventListener('click', () => {
+        const d = state.ds113;
+        const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
+        const sheets = [
+          { name: 'अनुभाग_सारांश', sectionTitle: 'अनुभाग-वार सारांश योग', columns: anubhagCols, rows: aRows },
+          { name: 'तहसील_सारांश', sectionTitle: 'तहसील-वार सारांश योग', columns: tahsilCols, rows: tRows },
+          { name: 'सभी_113_केन्द्र', sectionTitle: 'समस्त 113 उपार्जन केन्द्र', columns: d.columns, rows: d.rows },
+          { name: '33_जिले', sectionTitle: 'छत्तीसगढ़ 33 जिले रिपोर्ट', columns: state.ds33.columns, rows: state.ds33.rows }
+        ];
+        exportExcelWorkbook(sheets, 'Mungeli_Sanyukt_Saransh_Report.xlsx');
       });
 
       // Quick upload button
@@ -4256,7 +4407,10 @@
       document.getElementById('btn-centers-pdf').addEventListener('click', () => exportCenters('download'));
       document.getElementById('btn-centers-share').addEventListener('click', () => exportCenters('share'));
       document.getElementById('btn-centers-xlsx').addEventListener('click', () => {
-        exportExcelWorkbook([{ name: '113_केन्द्र', columns: state.ds113.columns, rows: getFiltered113Rows() }], 'Mungeli_113_Kendra_Filtered.xlsx');
+        const rows = getFiltered113Rows();
+        const cols = filterColumnsByHeadings(state.ds113.columns, state.selectedHeads113, true);
+        const label = state.f113.tahsil ? `तहसील_${state.f113.tahsil}` : (state.f113.anubhag ? `अनुभाग_${state.f113.anubhag}` : '113_केन्द्र');
+        exportExcelWorkbook([{ name: label, sectionTitle: `${label.replace(/_/g, ' ')} (${rows.length} केन्द्र)`, columns: cols, rows }], `Mungeli_${label}.xlsx`);
       });
 
       function exportAnubhag(action) {
@@ -4269,6 +4423,22 @@
       }
       document.getElementById('btn-anubhag-pdf').addEventListener('click', () => exportAnubhag('download'));
       document.getElementById('btn-anubhag-share').addEventListener('click', () => exportAnubhag('share'));
+      document.getElementById('btn-anubhag-xlsx').addEventListener('click', () => {
+        const a = state.vAnubhag.selected;
+        const d = state.ds113;
+        const rows = sortRows(d.rows.filter(r => r.anubhag === a), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
+        exportExcelWorkbook([{ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: d.columns, rows }], `Anubhag_${a}.xlsx`);
+      });
+      document.getElementById('btn-anubhag-all-xlsx').addEventListener('click', () => {
+        const d = state.ds113;
+        const { anubhagCols, aRows } = getEkjaiTables();
+        const sheets = [{ name: 'एकजाई_अनुभाग', sectionTitle: 'तीनों अनुभाग एकजाई योग', columns: anubhagCols, rows: aRows }];
+        ANUBHAG_ORDER.forEach(a => {
+          const rows = sortRows(d.rows.filter(r => r.anubhag === a), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
+          sheets.push({ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: d.columns, rows });
+        });
+        exportExcelWorkbook(sheets, 'Mungeli_All_3_Anubhag_Report.xlsx');
+      });
 
       function exportTahsil(action) {
         const t = state.vTahsil.selected;
@@ -4280,6 +4450,22 @@
       }
       document.getElementById('btn-tahsil-pdf').addEventListener('click', () => exportTahsil('download'));
       document.getElementById('btn-tahsil-share').addEventListener('click', () => exportTahsil('share'));
+      document.getElementById('btn-tahsil-xlsx').addEventListener('click', () => {
+        const t = state.vTahsil.selected;
+        const d = state.ds113;
+        const rows = sortRows(d.rows.filter(r => r.tahsil === t), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
+        exportExcelWorkbook([{ name: `तहसील_${t}`, sectionTitle: `तहसील: ${t} (${rows.length} केन्द्र)`, columns: d.columns, rows }], `Tahsil_${t}.xlsx`);
+      });
+      document.getElementById('btn-tahsil-all-xlsx').addEventListener('click', () => {
+        const d = state.ds113;
+        const { tahsilCols, tRows } = getEkjaiTables();
+        const sheets = [{ name: 'एकजाई_तहसील', sectionTitle: 'सभी 6 तहसील एकजाई योग', columns: tahsilCols, rows: tRows }];
+        TAHSIL_ORDER.forEach(x => {
+          const rows = sortRows(d.rows.filter(r => r.tahsil === x.tahsil), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
+          sheets.push({ name: `तहसील_${x.tahsil}`, sectionTitle: `तहसील: ${x.tahsil} (${rows.length} केन्द्र)`, columns: d.columns, rows });
+        });
+        exportExcelWorkbook(sheets, 'Mungeli_All_6_Tahsil_Report.xlsx');
+      });
 
       function exportEkjai(action) {
         const d = state.ds113;
@@ -4293,6 +4479,13 @@
       }
       document.getElementById('btn-ekjai-pdf').addEventListener('click', () => exportEkjai('download'));
       document.getElementById('btn-ekjai-share').addEventListener('click', () => exportEkjai('share'));
+      document.getElementById('btn-ekjai-xlsx').addEventListener('click', () => {
+        const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
+        exportExcelWorkbook([
+          { name: 'एकजाई_अनुभाग', sectionTitle: 'अनुभाग-वार एकजाई योग', columns: anubhagCols, rows: aRows },
+          { name: 'एकजाई_तहसील', sectionTitle: 'तहसील-वार एकजाई योग', columns: tahsilCols, rows: tRows }
+        ], 'Mungeli_Ekjai_Yog_Report.xlsx');
+      });
       document.getElementById('btn-full-xlsx').addEventListener('click', () => {
         const d = state.ds113;
         const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
@@ -4317,7 +4510,8 @@
       document.getElementById('btn-33-pdf').addEventListener('click', () => export33('download'));
       document.getElementById('btn-33-share').addEventListener('click', () => export33('share'));
       document.getElementById('btn-33-xlsx').addEventListener('click', () => {
-        exportExcelWorkbook([{ name: '33_जिले', columns: state.ds33.columns, rows: getFiltered33Rows() }], 'CG_33_Jile_Report.xlsx');
+        const cols = filterColumnsByHeadings(state.ds33.columns, state.selectedHeads33, true);
+        exportExcelWorkbook([{ name: '33_जिले', sectionTitle: 'छत्तीसगढ़ 33 जिले रिपोर्ट', columns: cols, rows: getFiltered33Rows() }], 'CG_33_Jile_Report.xlsx');
       });
 
       // PDF Pack Builder buttons
@@ -4336,6 +4530,29 @@
       });
       document.getElementById('btn-pack-print').addEventListener('click', () => {
         generatePdfFromSections(buildPackSections(), 'Mungeli_Master_PDF_Pack.pdf', 'print', document.getElementById('pack-orientation').value);
+      });
+      document.getElementById('btn-pack-xlsx').addEventListener('click', () => {
+        exportExcelWorkbook(buildPackExcelSheets(), 'Mungeli_Selected_Excel_Pack.xlsx');
+      });
+      document.getElementById('btn-qxlsx-master').addEventListener('click', () => {
+        document.getElementById('btn-full-xlsx').click();
+      });
+      document.getElementById('btn-qxlsx-anubhag').addEventListener('click', () => {
+        document.getElementById('btn-anubhag-all-xlsx').click();
+      });
+      document.getElementById('btn-qxlsx-tahsil').addEventListener('click', () => {
+        document.getElementById('btn-tahsil-all-xlsx').click();
+      });
+      document.getElementById('btn-qxlsx-ekjai').addEventListener('click', () => {
+        document.getElementById('btn-ekjai-xlsx').click();
+      });
+      document.getElementById('btn-qxlsx-113').addEventListener('click', () => {
+        const d = state.ds113;
+        exportExcelWorkbook([{ name: 'सभी_113_केन्द्र', sectionTitle: 'समस्त 113 उपार्जन केन्द्र', columns: d.columns, rows: d.rows }], 'Mungeli_All_113_Kendra.xlsx');
+      });
+      document.getElementById('btn-qxlsx-33').addEventListener('click', () => {
+        const d = state.ds33;
+        exportExcelWorkbook([{ name: '33_जिले', sectionTitle: 'छत्तीसगढ़ 33 जिले रिपोर्ट', columns: d.columns, rows: d.rows }], 'CG_33_Jile_Report.xlsx');
       });
 
       // Direct WhatsApp Ready-to-Share Modal Handlers (0ms Fresh User Gesture!)
@@ -4396,16 +4613,6 @@
       document.getElementById('btn-ok-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
       pwaModal.addEventListener('click', e => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
     });
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
-          reg.update().catch(() => {});
-        }).catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
