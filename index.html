@@ -141,7 +141,7 @@
       text-align: center !important;
       vertical-align: middle !important;
       line-height: 1.32;
-      word-break: break-word;
+      word-break: keep-all;
       overflow-wrap: break-word;
       white-space: normal !important;
     }
@@ -153,7 +153,7 @@
       text-align: center !important;
       vertical-align: middle !important;
       line-height: 1.32;
-      word-break: break-word;
+      word-break: keep-all;
       overflow-wrap: break-word;
       white-space: normal !important;
     }
@@ -182,6 +182,9 @@
     .pdf-table.pdf-cols-xl { font-size: 8.3px; }
     .pdf-table.pdf-cols-xl th { padding: 1.8px 1.5px 5.8px 1.5px !important; }
     .pdf-table.pdf-cols-xl td { padding: 1.2px 1.5px 5.2px 1.5px !important; }
+    .pdf-table.pdf-cols-xxl { font-size: 7.4px; line-height: 1.26; }
+    .pdf-table.pdf-cols-xxl th { padding: 1.5px 1.5px 5.2px 1.5px !important; line-height: 1.24; }
+    .pdf-table.pdf-cols-xxl td { padding: 1px 1.5px 4.8px 1.5px !important; line-height: 1.24; }
     /* Single-Page A4 Portrait Auto-Fit Mode (for Anubhag 32-43 rows, Tahsil 11-32 rows, Ekjai, 33 Districts) */
     .pdf-page-block.pdf-fit-1page { padding: 10px 10px 8px 10px; }
     .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 9.6px; line-height: 1.28; }
@@ -1359,7 +1362,7 @@
           ds.columns = ds.columns.filter(c => {
             if (c.key === 'samiti') return false;
             const nhc = normHi(c.label);
-            if (!c.isNumeric && (nhc === 'समिति' || nhc === 'सोसायटी' || nhc === 'समितिकानाम' || nhc.includes('समितिउपार्जन') || nhc.includes('सोसायटीउपार्जन'))) return false;
+            if (!c.isNumeric && (nhc === 'जिला' || nhc === 'समिति' || nhc === 'सोसायटी' || nhc === 'समितिकानाम' || nhc.includes('समितिउपार्जन') || nhc.includes('सोसायटीउपार्जन'))) return false;
             return true;
           });
           if (Array.isArray(ds.rows)) {
@@ -1373,6 +1376,69 @@
         const metricCols = ds.columns.filter(c => !['samiti', 'kendra', 'anubhag', 'tahsil', 'jila'].includes(c.key));
         const joinedLabels = metricCols.map(c => c.label).join(' ');
         const hasIdCol = metricCols.some(c => !c.isNumeric && (/id|आई|कोड/i.test(c.label) || (ds.rows && ds.rows[0] && /^\s*(?:40|63)\d{6}\s*$/.test(String(ds.rows[0][c.key] || '')))));
+        // Auto-heal ALREADY-SAVED Vault datasets for 29-col Farmer Classification & 12-col Token Report!
+        const allSanNumCols = ds.columns.filter(c => c.isNumeric);
+        const allSanBlob = [ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.superGroup || ''} ${c.group || ''} ${c.label || ''}`)].join(' ');
+        if (ds.mode === '113' && allSanNumCols.length === 29 && (/किसान\s*वर्गीकरण|सीमां\s*त|लघु|दीर्घ|रकबा|एकड़|किसान\s*प्र\s*कार/i.test(allSanBlob))) {
+          const prevDateMatch = allSanBlob.match(/गत\s*वर्ष\s*दिनांक\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+          const prevDateStr = prevDateMatch ? `दिनांक ${prevDateMatch[1]}` : 'इसी दिनांक';
+          const groups7 = [
+            { g: 'पंजीकृत किसानों की कुल संख्या', isInt: true },
+            { g: 'चयनित दिनांक तक धान बेचने वाले किसानों की संख्या', isInt: true },
+            { g: 'पंजीकृत किसानों के धान का कुल रकबा', isInt: false },
+            { g: 'चयनित दिनांक तक धान विक्रय करने वाले किसानों के धान का रकबा', isInt: false },
+            { g: 'चयनित दिनांक तक किसान प्रकार अनुसार उपार्जित धान की मात्रा', isInt: false },
+            { g: `गत वर्ष ${prevDateStr} तक उपार्जित मात्रा`, isInt: false },
+            { g: `गत वर्ष ${prevDateStr} तक विक्रय करने वाले किसानों की संख्या`, isInt: true }
+          ];
+          const subs4 = ['सीमांत', 'लघु', 'दीर्घ', 'कुल'];
+          allSanNumCols[0].superGroup = '';
+          allSanNumCols[0].group = '';
+          allSanNumCols[0].label = 'चयनित दिनांक तक उपार्जित धान की मात्रा';
+          allSanNumCols[0].isInt = false;
+          for (let gi = 0; gi < 7; gi++) {
+            for (let si = 0; si < 4; si++) {
+              const cm = allSanNumCols[1 + gi * 4 + si];
+              cm.superGroup = '';
+              cm.group = groups7[gi].g;
+              cm.label = subs4[si];
+              cm.isInt = groups7[gi].isInt;
+            }
+          }
+          if (!ds.title || /दिनांक|मात्रा|रकबा|एकड़|म\.|हक्/i.test(ds.title)) {
+            ds.title = 'मुंगेली जिले में चयनित दिनांक तक किसान वर्गीकरण अनुसार धान खरीदी एवं किसानों की जानकारी';
+          }
+          if (Array.isArray(ds.metaLines)) {
+            ds.metaLines = ds.metaLines.map(m => /एकड़|रकबा\s*<=|सीमां\s*त\s*कृ/i.test(m)
+              ? 'मात्रा मे.टन में, रकबा हेक्टेयर में // सीमांत कृषक (<= 2 एकड़), लघु कृषक (> 2 व <= 10 एकड़), दीर्घ कृषक (> 10 एकड़)'
+              : fixShudhHindiText(m));
+          }
+        } else if (ds.mode === '113' && allSanNumCols.length === 12 && (/टोकन\s*की\s*जानकारी|पंजीकृत\s*टोकन|टोकन\s*से\s*खरीदी|टोकन\s*एप्प/i.test(allSanBlob))) {
+          const tokenSpec = [
+            { sg: 'पंजीकृत टोकन', g: 'टोकन की संख्या', l: 'समिति द्वारा', isInt: true },
+            { sg: 'पंजीकृत टोकन', g: 'टोकन की संख्या', l: 'टोकन एप्प', isInt: true },
+            { sg: 'पंजीकृत टोकन', g: 'टोकन की संख्या', l: 'कुल', isInt: true },
+            { sg: 'पंजीकृत टोकन', g: 'कुल धान', l: 'समिति द्वारा', isInt: false },
+            { sg: 'पंजीकृत टोकन', g: 'कुल धान', l: 'टोकन एप्प', isInt: false },
+            { sg: 'पंजीकृत टोकन', g: 'कुल धान', l: 'कुल', isInt: false },
+            { sg: 'टोकन से खरीदी', g: 'टोकन की संख्या', l: 'समिति द्वारा', isInt: true },
+            { sg: 'टोकन से खरीदी', g: 'टोकन की संख्या', l: 'टोकन एप्प', isInt: true },
+            { sg: 'टोकन से खरीदी', g: 'टोकन की संख्या', l: 'कुल', isInt: true },
+            { sg: 'टोकन से खरीदी', g: 'कुल प्राप्त धान', l: 'समिति द्वारा', isInt: false },
+            { sg: 'टोकन से खरीदी', g: 'कुल प्राप्त धान', l: 'टोकन एप्प', isInt: false },
+            { sg: 'टोकन से खरीदी', g: 'कुल प्राप्त धान', l: 'कुल', isInt: false }
+          ];
+          allSanNumCols.forEach((cm, idx) => {
+            cm.superGroup = tokenSpec[idx].sg;
+            cm.group = tokenSpec[idx].g;
+            cm.label = tokenSpec[idx].l;
+            cm.isInt = tokenSpec[idx].isInt;
+          });
+          if (!ds.title || /दिनांक|मात्रा/i.test(ds.title)) {
+            ds.title = 'उपार्जन केन्द्र वार टोकन की जानकारी';
+          }
+        }
+
         const looksLikeReport6 = ds.mode === '113' && (metricCols.length === 11 || metricCols.length === 10) && (
           hasIdCol ||
           /प्रतिदिन|उठाव|खरीद|समितियों|शेष|मिलर्स|संग्रहण|दिनांक/.test(joinedLabels) ||
@@ -2006,6 +2072,7 @@
         const textColCounts = [];
         const textFirstXs = [];
         const textSecondXs = [];
+        const textThirdXs = [];
         cleanSamples.forEach(r => {
           avgSerialX += r.tokens[0].cx;
           const nums = r.tokens.slice(1).filter(t => t.isNum);
@@ -2014,17 +2081,22 @@
           textColCounts.push(preNumToks.length);
           if (preNumToks.length >= 1) textFirstXs.push(preNumToks[0].cx);
           if (preNumToks.length >= 2) textSecondXs.push(preNumToks[1].cx);
+          if (preNumToks.length >= 3) textThirdXs.push(preNumToks[2].cx);
           nums.forEach((nt, idx) => { avgNumX[idx] += nt.cx; });
         });
         const sc = cleanSamples.length || 1;
+        const threeTextRatio = textColCounts.filter(n => n >= 3).length / sc;
+        const hasThreeTextCols = threeTextRatio >= 0.55 && textThirdXs.length >= 2;
         const twoTextRatio = textColCounts.filter(n => n === 2).length / sc;
-        const hasTwoTextCols = twoTextRatio >= 0.55 && textSecondXs.length >= 2;
+        const hasTwoTextCols = !hasThreeTextCols && twoTextRatio >= 0.55 && textSecondXs.length >= 2;
         const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
 
-        const numStartCol = hasTwoTextCols ? 3 : 2;
-        const anchors = hasTwoTextCols
-          ? [avgSerialX / sc, avg(textFirstXs), avg(textSecondXs), ...avgNumX.map(v => v / sc)]
-          : [avgSerialX / sc, avg(textFirstXs) || ((avgSerialX / sc + avgNumX[0] / sc) / 2), ...avgNumX.map(v => v / sc)];
+        const numStartCol = hasThreeTextCols ? 4 : (hasTwoTextCols ? 3 : 2);
+        const anchors = hasThreeTextCols
+          ? [avgSerialX / sc, avg(textFirstXs), avg(textSecondXs), avg(textThirdXs), ...avgNumX.map(v => v / sc)]
+          : (hasTwoTextCols
+            ? [avgSerialX / sc, avg(textFirstXs), avg(textSecondXs), ...avgNumX.map(v => v / sc)]
+            : [avgSerialX / sc, avg(textFirstXs) || ((avgSerialX / sc + avgNumX[0] / sc) / 2), ...avgNumX.map(v => v / sc)]);
         const N = anchors.length;
 
         const assignByAnchor = (cx) => {
@@ -2048,7 +2120,7 @@
         let tableHeaderStartIdx = 0;
         for (let r = preDataLines.length - 1; r >= 0; r--) {
           const ft = preDataLines[r].fullText;
-          if (/दिनांक\s*:-|Date\s*:-|वर्ष\s*202|जिला\s*:-|मात्रा\s*क्विंटल|मात्रा\s*मे\.टन|प्रपत्र|रिपोर्ट\s*क्रं|सोसायटी की जानकारी|उप-किस्म वार उपार्जन|\d{1,2}:\d{2}\s*(AM|PM)/i.test(ft)) {
+          if (/दिनांक\s*:-|Date\s*:-|वर्ष\s*202|जिला\s*:-|मात्रा\s*क्विंटल|मात्रा\s*मे\.टन|मात्रा\s*म[\.\s\u0947]*टन|रकबा\s*<=|एकड़|सीमां\s*त\s*कृ|प्रपत्र|रिपोर्ट\s*क्रं|सोसायटी की जानकारी|उप-किस्म वार उपार्जन|\d{1,2}:\d{2}\s*(AM|PM)/i.test(ft)) {
             tableHeaderStartIdx = Math.max(tableHeaderStartIdx, r + 1);
             break;
           }
@@ -2061,7 +2133,7 @@
         });
         const headerBandLines = preDataLines.slice(tableHeaderStartIdx).filter(l => {
           const ft = l.fullText;
-          if (!ft || /^PDF$|^Excel$|मात्रा\s*क्विंटल|मात्रा\s*मे\.टन|दिनांक\s*:-|Date\s*:-|वर्ष\s*202|जिला\s*:-|उप-किस्म वार उपार्जन|प्रपत्र|रिपोर्ट\s*क्रं|\d{1,2}:\d{2}\s*(AM|PM)/i.test(ft)) {
+          if (!ft || /^PDF$|^Excel$|मात्रा\s*क्विंटल|मात्रा\s*मे\.टन|मात्रा\s*म[\.\s\u0947]*टन|रकबा\s*<=|एकड़|सीमां\s*त\s*कृ|दिनांक\s*:-|Date\s*:-|वर्ष\s*202|जिला\s*:-|उप-किस्म वार उपार्जन|प्रपत्र|रिपोर्ट\s*क्रं|\d{1,2}:\d{2}\s*(AM|PM)/i.test(ft)) {
             if (ft && !/^PDF$|^Excel$/i.test(ft) && !foundMetaLines.includes(ft)) foundMetaLines.push(ft);
             return false;
           }
@@ -2087,7 +2159,32 @@
         const finalMatrix = [];
         foundMetaLines.forEach(m => finalMatrix.push([m]));
 
-        if (isToken12) {
+        const isFarmerClass29 = (modalNumCount === 29) && (/किसान\s*वर्गीकरण|सीमां\s*त|लघु|दीर्घ|रकबा|एकड़|किसान\s*प्र\s*कार/i.test(allHeaderJoined));
+        if (isFarmerClass29) {
+          const prevDateMatch = allHeaderJoined.match(/गत\s*वर्ष\s*दिनांक\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+          const prevDateStr = prevDateMatch ? `दिनांक ${prevDateMatch[1]}` : 'इसी दिनांक';
+          const leadEmpty = hasThreeTextCols ? ['', '', ''] : (hasTwoTextCols ? ['', ''] : ['']);
+          const leadNames = hasThreeTextCols ? ['जिला', 'समिति', 'उपार्जन केन्द्र'] : (hasTwoTextCols ? ['समिति', 'उपार्जन केन्द्र'] : ['उपार्जन केन्द्र']);
+          const g1 = 'पंजीकृत किसानों की कुल संख्या';
+          const g2 = 'चयनित दिनांक तक धान बेचने वाले किसानों की संख्या';
+          const g3 = 'पंजीकृत किसानों के धान का कुल रकबा';
+          const g4 = 'चयनित दिनांक तक धान विक्रय करने वाले किसानों के धान का रकबा';
+          const g5 = 'चयनित दिनांक तक किसान प्रकार अनुसार उपार्जित धान की मात्रा';
+          const g6 = `गत वर्ष ${prevDateStr} तक उपार्जित मात्रा`;
+          const g7 = `गत वर्ष ${prevDateStr} तक विक्रय करने वाले किसानों की संख्या`;
+          finalMatrix.push([
+            'क्र.', ...leadEmpty, 'चयनित दिनांक तक उपार्जित धान की मात्रा',
+            g1, g1, g1, g1, g2, g2, g2, g2, g3, g3, g3, g3,
+            g4, g4, g4, g4, g5, g5, g5, g5, g6, g6, g6, g6, g7, g7, g7, g7
+          ]);
+          finalMatrix.push([
+            '', ...leadNames, '',
+            'सीमांत', 'लघु', 'दीर्घ', 'कुल', 'सीमांत', 'लघु', 'दीर्घ', 'कुल',
+            'सीमांत', 'लघु', 'दीर्घ', 'कुल', 'सीमांत', 'लघु', 'दीर्घ', 'कुल',
+            'सीमांत', 'लघु', 'दीर्घ', 'कुल', 'सीमांत', 'लघु', 'दीर्घ', 'कुल',
+            'सीमांत', 'लघु', 'दीर्घ', 'कुल'
+          ]);
+        } else if (isToken12) {
           const leadEmpty = hasTwoTextCols ? ['', ''] : [''];
           const leadNames = hasTwoTextCols ? ['समिति', 'उपार्जन केन्द्र का नाम'] : ['उपार्जन केन्द्र का नाम'];
           finalMatrix.push(['क्र.', ...leadEmpty, 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी']);
@@ -2296,7 +2393,29 @@
               nameToks = line.tokens.filter(t => !t.isNum && t.cx < firstNumX);
             }
 
-            if (hasTwoTextCols) {
+            if (hasThreeTextCols) {
+              const c1 = [], c2 = [], c3 = [];
+              nameToks.forEach(nt => {
+                const d1 = Math.abs(nt.cx - anchors[1]);
+                const d2 = Math.abs(nt.cx - anchors[2]);
+                const d3 = Math.abs(nt.cx - anchors[3]);
+                if (d1 <= d2 && d1 <= d3) c1.push(nt.text);
+                else if (d2 <= d3) c2.push(nt.text);
+                else c3.push(nt.text);
+              });
+              cells[1] = c1.join(' ').trim();
+              cells[2] = c2.join(' ').trim();
+              cells[3] = c3.join(' ').trim();
+              if (!cells[3] && nameToks.length >= 3) {
+                cells[1] = nameToks[0].text;
+                cells[2] = nameToks[1].text;
+                cells[3] = nameToks.slice(2).map(t => t.text).join(' ');
+              }
+              if (pendingWrap) {
+                cells[3] = cells[3] ? (pendingWrap + ' ' + cells[3]).trim() : pendingWrap;
+                pendingWrap = '';
+              }
+            } else if (hasTwoTextCols) {
               const col1Parts = [], col2Parts = [];
               nameToks.forEach(nt => {
                 if (Math.abs(nt.cx - anchors[1]) <= Math.abs(nt.cx - anchors[2])) col1Parts.push(nt.text);
@@ -2620,6 +2739,33 @@
           cm.isInt = tokenSpec[idx].isInt;
         });
       }
+      if (numColMetas.length === 29 && (/किसान\s*वर्गीकरण|सीमां\s*त|लघु|दीर्घ|रकबा|एकड़|किसान\s*प्र\s*कार/i.test(tokenHeaderBlob))) {
+        const prevDateMatch = tokenHeaderBlob.match(/गत\s*वर्ष\s*दिनांक\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+        const prevDateStr = prevDateMatch ? `दिनांक ${prevDateMatch[1]}` : 'इसी दिनांक';
+        const groups7 = [
+          { g: 'पंजीकृत किसानों की कुल संख्या', isInt: true },
+          { g: 'चयनित दिनांक तक धान बेचने वाले किसानों की संख्या', isInt: true },
+          { g: 'पंजीकृत किसानों के धान का कुल रकबा', isInt: false },
+          { g: 'चयनित दिनांक तक धान विक्रय करने वाले किसानों के धान का रकबा', isInt: false },
+          { g: 'चयनित दिनांक तक किसान प्रकार अनुसार उपार्जित धान की मात्रा', isInt: false },
+          { g: `गत वर्ष ${prevDateStr} तक उपार्जित मात्रा`, isInt: false },
+          { g: `गत वर्ष ${prevDateStr} तक विक्रय करने वाले किसानों की संख्या`, isInt: true }
+        ];
+        const subs4 = ['सीमांत', 'लघु', 'दीर्घ', 'कुल'];
+        numColMetas[0].superGroup = '';
+        numColMetas[0].group = '';
+        numColMetas[0].label = 'चयनित दिनांक तक उपार्जित धान की मात्रा';
+        numColMetas[0].isInt = false;
+        for (let gi = 0; gi < 7; gi++) {
+          for (let si = 0; si < 4; si++) {
+            const cm = numColMetas[1 + gi * 4 + si];
+            cm.superGroup = '';
+            cm.group = groups7[gi].g;
+            cm.label = subs4[si];
+            cm.isInt = groups7[gi].isInt;
+          }
+        }
+      }
 
       const nowTime = new Date().toLocaleString('hi-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       let newDs = null;
@@ -2633,7 +2779,7 @@
         const extraCols = colMeta.filter(cm => {
           if (cm.idx === kendraColIdx || cm.idx === samitiColIdx) return false;
           const nhc = normHi(cm.label);
-          if (!cm.isNumeric && (nhc === 'समिति' || nhc === 'सोसायटी' || nhc === 'समितिकानाम' || nhc.includes('समितिउपार्जन') || nhc.includes('सोसायटीउपार्जन'))) return false;
+          if (!cm.isNumeric && (nhc === 'जिला' || nhc === 'समिति' || nhc === 'सोसायटी' || nhc === 'समितिकानाम' || nhc.includes('समितिउपार्जन') || nhc.includes('सोसायटीउपार्जन'))) return false;
           return true;
         });
         extraCols.forEach(cm => columns.push(cm));
@@ -3195,14 +3341,14 @@
       let colgroup = '';
       if (tableClass === 'pdf-table') {
         const numCount = columns.filter(c => c.isNumeric).length;
-        const snPct = numCount >= 12 ? 3.5 : 4.5;
+        const snPct = numCount >= 22 ? 2.3 : (numCount >= 12 ? 3.5 : 4.5);
         let usedPct = snPct;
         const colPcts = columns.map(c => {
           if (c.isNumeric) return 0;
           const k = (c.key || '').toLowerCase();
-          if (k === 'anubhag') { const p = numCount >= 12 ? 6.2 : 8.5; usedPct += p; return p; }
-          if (k === 'tahsil') { const p = numCount >= 12 ? 6.8 : 9.0; usedPct += p; return p; }
-          const p = numCount >= 12 ? 12.5 : (numCount >= 8 ? 16.0 : 22.0);
+          if (k === 'anubhag') { const p = numCount >= 22 ? 4.2 : (numCount >= 12 ? 6.2 : 8.5); usedPct += p; return p; }
+          if (k === 'tahsil') { const p = numCount >= 22 ? 4.6 : (numCount >= 12 ? 6.8 : 9.0); usedPct += p; return p; }
+          const p = numCount >= 22 ? 8.4 : (numCount >= 12 ? 12.5 : (numCount >= 8 ? 16.0 : 22.0));
           usedPct += p;
           return p;
         });
@@ -3839,8 +3985,9 @@
           const dataTr = (h.match(/<tr[\s\S]*?<\/tr>/gi) || []).find(tr => tr.includes('<td'));
           return dataTr ? (dataTr.split(/<td\b/gi).length - 1) : 0;
         }));
-        // Always honor A4 Portrait by default (user preference: Anubhag, Tahsil, Ekjai & 33 Districts in A4 Portrait!)
-        const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4', compress: true });
+        // Keep A4 Portrait for normal reports (<=21 cols); auto-switch to A4 Landscape ONLY for ultra-wide 22+ col reports (e.g. 29-col Farmer Classification) so zero Hindi text is crushed!
+        const effectiveOrient = (maxColsInSec >= 22) ? 'landscape' : orientation;
+        const pdf = new jsPDF({ orientation: effectiveOrient, unit: 'mm', format: 'a4', compress: true });
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
         const marginX = 6;
@@ -3851,12 +3998,12 @@
 
         const staging = document.getElementById('print-staging');
         // Wide tables in Portrait get wider virtual canvas so every column stays crisp and proportional
-        const stagingW = orientation === 'landscape'
-          ? (maxColsInSec >= 20 ? 1420 : 1260)
+        const stagingW = effectiveOrient === 'landscape'
+          ? (maxColsInSec >= 26 ? 1680 : (maxColsInSec >= 20 ? 1460 : 1260))
           : (maxColsInSec >= 18 ? 1220 : (maxColsInSec >= 14 ? 1080 : 940));
         staging.style.width = stagingW + 'px';
         const maxPagePx = Math.floor(stagingW * (usableH / usableW));
-        const densityClass = maxColsInSec >= 19 ? 'pdf-cols-xl' : (maxColsInSec >= 15 ? 'pdf-cols-wide' : (maxColsInSec >= 11 ? 'pdf-cols-medium' : ''));
+        const densityClass = maxColsInSec >= 24 ? 'pdf-cols-xxl' : (maxColsInSec >= 19 ? 'pdf-cols-xl' : (maxColsInSec >= 15 ? 'pdf-cols-wide' : (maxColsInSec >= 11 ? 'pdf-cols-medium' : '')));
 
         // SINGLE-PAGE A4 PORTRAIT ENGINE:
         // Any Anubhag (32-43 rows), Tahsil (11-32 rows), Ekjai, Summary, or 33-Districts section (<= 48 rows)
