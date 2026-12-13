@@ -43,6 +43,21 @@
       z-index: 5;
     }
     .report-table th:hover { background: #146c43; }
+    .report-table th.super-group-th {
+      background: #064e3b;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255,255,255,0.45);
+      border-right: 1px solid rgba(255,255,255,0.45);
+    }
+    .pdf-table th.super-group-th {
+      background: #064e3b !important;
+      color: #ffffff !important;
+      text-align: center !important;
+      font-weight: 800 !important;
+      border: 1px solid #94a3b8 !important;
+    }
     .report-table th.group-th {
       background: #0b3d26;
       color: #fef08a;
@@ -94,79 +109,91 @@
     }
     .pdf-page-block {
       background: #ffffff;
-      padding: 12px 14px;
+      padding: 14px 14px 12px 14px;
       margin-bottom: 16px;
       color: #000000;
       font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Mangal', sans-serif !important;
-      line-height: 1.6;
+      line-height: 1.5;
       box-sizing: border-box;
       width: 100%;
+      overflow: hidden;
     }
     .pdf-table {
-      width: 100%;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
       border-collapse: collapse;
-      table-layout: auto;
+      table-layout: fixed !important;
       font-size: 11px;
-      line-height: 1.55;
+      line-height: 1.38;
       font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Mangal', sans-serif !important;
       letter-spacing: 0 !important;
       font-variant-numeric: tabular-nums;
+      box-sizing: border-box;
     }
+    /* Asymmetric vertical padding compensates for html2canvas Devanagari baseline downward shift so text sits dead-center */
     .pdf-table th {
       background: #0f5132;
       color: #ffffff;
-      border: 1px solid #1e293b;
-      padding: 6px 4px;
+      border: 1px solid #cbd5e1;
+      padding: 2.5px 3px 8px 3px !important;
       font-weight: 700;
-      text-align: center;
-      vertical-align: middle;
-      line-height: 1.48;
-      word-break: keep-all;
-      overflow-wrap: normal;
+      text-align: center !important;
+      vertical-align: middle !important;
+      line-height: 1.32;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal !important;
     }
     .pdf-table td {
-      border: 1px solid #475569;
-      padding: 5px 4.5px;
-      color: #000000;
+      border: 1px solid #94a3b8;
+      padding: 2px 3px 7.5px 3px !important;
+      color: #0f172a;
       font-weight: 500;
-      vertical-align: middle;
-      line-height: 1.48;
-      word-break: keep-all;
-      overflow-wrap: normal;
+      text-align: center !important;
+      vertical-align: middle !important;
+      line-height: 1.32;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal !important;
     }
-    .pdf-table th:first-child, .pdf-table td:first-child {
-      width: 30px;
-      min-width: 26px;
-      text-align: center;
-      white-space: nowrap;
+    .pdf-table td.kendra-col {
+      text-align: left !important;
+      padding-left: 5px !important;
+      padding-right: 4px !important;
       font-weight: 600;
     }
+    .pdf-table th:first-child, .pdf-table td:first-child {
+      text-align: center !important;
+      white-space: nowrap !important;
+      font-weight: 700;
+    }
     .pdf-table td.num-col {
-      text-align: right;
-      white-space: nowrap;
+      text-align: center !important;
+      white-space: nowrap !important;
       font-variant-numeric: tabular-nums;
     }
-    .pdf-table.pdf-cols-medium { font-size: 10px; line-height: 1.48; }
-    .pdf-table.pdf-cols-medium th { padding: 5px 3.5px; }
-    .pdf-table.pdf-cols-medium td { padding: 4.5px 3.5px; }
-    .pdf-table.pdf-cols-wide { font-size: 9.2px; line-height: 1.44; }
-    .pdf-table.pdf-cols-wide th { padding: 4.5px 3px; }
-    .pdf-table.pdf-cols-wide td { padding: 4px 3px; }
-    .pdf-table.pdf-cols-xl { font-size: 8.4px; line-height: 1.4; }
-    .pdf-table.pdf-cols-xl th { padding: 4px 2.5px; }
-    .pdf-table.pdf-cols-xl td { padding: 3.5px 2.5px; }
+    .pdf-table.pdf-cols-medium { font-size: 10px; }
+    .pdf-table.pdf-cols-medium th { padding: 2px 2.5px 7px 2.5px !important; }
+    .pdf-table.pdf-cols-medium td { padding: 1.8px 2.5px 6.8px 2.5px !important; }
+    .pdf-table.pdf-cols-wide { font-size: 9.2px; }
+    .pdf-table.pdf-cols-wide th { padding: 2px 2px 6.5px 2px !important; }
+    .pdf-table.pdf-cols-wide td { padding: 1.5px 2px 6px 2px !important; }
+    .pdf-table.pdf-cols-xl { font-size: 8.3px; }
+    .pdf-table.pdf-cols-xl th { padding: 1.8px 1.5px 5.8px 1.5px !important; }
+    .pdf-table.pdf-cols-xl td { padding: 1.2px 1.5px 5.2px 1.5px !important; }
     /* Single-Page A4 Portrait Auto-Fit Mode (for Anubhag 32-43 rows, Tahsil 11-32 rows, Ekjai, 33 Districts) */
-    .pdf-page-block.pdf-fit-1page { padding: 6px 8px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 9.8px; line-height: 1.38; }
-    .pdf-page-block.pdf-fit-1page .pdf-table th { padding: 3.5px 3px; line-height: 1.32; }
-    .pdf-page-block.pdf-fit-1page .pdf-table td { padding: 2.4px 3.5px; line-height: 1.34; }
+    .pdf-page-block.pdf-fit-1page { padding: 10px 10px 8px 10px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 9.6px; line-height: 1.28; }
+    .pdf-page-block.pdf-fit-1page .pdf-table th { padding: 1.8px 2px 6px 2px !important; line-height: 1.25; }
+    .pdf-page-block.pdf-fit-1page .pdf-table td { padding: 1.2px 2px 5.5px 2px !important; line-height: 1.26; }
     .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-wide { font-size: 8.6px; }
     .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl { font-size: 7.8px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl th,
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl td { padding: 2px 2px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl th { padding: 1.5px 1.5px 5.2px 1.5px !important; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl td { padding: 1px 1.5px 4.8px 1.5px !important; }
     .pdf-table tr:nth-child(even) td { background: #f8fafc; }
-    .pdf-table tr.total-row td { background: #dcfce7 !important; font-weight: 700; }
-    .pdf-table tr.subtotal-row td { background: #fef9c3 !important; font-weight: 700; }
+    .pdf-table tr.total-row td { background: #dcfce7 !important; font-weight: 700; color: #064e3b; }
+    .pdf-table tr.subtotal-row td { background: #fef9c3 !important; font-weight: 700; color: #713f12; }
     .pdf-table tr.highlight-mungeli td { background: #fef3c7 !important; font-weight: 700; }
 
     @media print {
@@ -584,6 +611,7 @@
 
     <!-- TAB 2: 113 CENTERS (ALL / FILTERED) -->
     <section id="view-centers" class="hidden space-y-3">
+      <div id="vault-switcher-centers" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -639,6 +667,7 @@
 
     <!-- TAB 3: ANUBHAG WISE (3) -->
     <section id="view-anubhag" class="hidden space-y-3">
+      <div id="vault-switcher-anubhag" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="anubhag-pills" class="flex flex-wrap gap-1.5"></div>
@@ -668,6 +697,7 @@
 
     <!-- TAB 4: TAHSIL WISE (6) -->
     <section id="view-tahsil" class="hidden space-y-3">
+      <div id="vault-switcher-tahsil" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="tahsil-pills" class="flex flex-wrap gap-1.5"></div>
@@ -697,6 +727,7 @@
 
     <!-- TAB 5: EKJAI YOG (CONSOLIDATED) -->
     <section id="view-ekjai" class="hidden space-y-4">
+      <div id="vault-switcher-ekjai" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-bold text-slate-900">अनुभाग एवं तहसील वार एकजाई योग (समेकित सारांश)</h2>
@@ -735,6 +766,7 @@
 
     <!-- TAB 6: 33 DISTRICTS -->
     <section id="view-districts" class="hidden space-y-3">
+      <div id="vault-switcher-districts" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -776,6 +808,7 @@
 
     <!-- TAB 7: SELECTIVE PDF PACK / SHARE BUILDER -->
     <section id="view-pdfpack" class="hidden space-y-4">
+      <div id="vault-switcher-pdfpack" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -2049,11 +2082,18 @@
 
         const allHeaderJoined = [...foundMetaLines, ...headerBandLines.map(h => h.fullText)].join(' ');
         const isVariety13 = (N === 13) && (/उप-?किस्म|महामाया|गोल्ड|मासुरी|एच\.?एम\.?टी|पान सरना/i.test(allHeaderJoined));
+        const isToken12 = (modalNumCount === 12) && (/पंजीकृत\s*टोकन|टोकन\s*से\s*खरीदी|टोकन\s*की\s*जानकारी|टोकन\s*की\s*संख्या|टोकन\s*एप्प/i.test(allHeaderJoined));
 
         const finalMatrix = [];
         foundMetaLines.forEach(m => finalMatrix.push([m]));
 
-        if (isVariety13) {
+        if (isToken12) {
+          const leadEmpty = hasTwoTextCols ? ['', ''] : [''];
+          const leadNames = hasTwoTextCols ? ['समिति', 'उपार्जन केन्द्र का नाम'] : ['उपार्जन केन्द्र का नाम'];
+          finalMatrix.push(['क्र.', ...leadEmpty, 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'पंजीकृत टोकन', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी', 'टोकन से खरीदी']);
+          finalMatrix.push(['', ...leadEmpty, 'टोकन की संख्या', 'टोकन की संख्या', 'टोकन की संख्या', 'कुल धान', 'कुल धान', 'कुल धान', 'टोकन की संख्या', 'टोकन की संख्या', 'टोकन की संख्या', 'कुल प्राप्त धान', 'कुल प्राप्त धान', 'कुल प्राप्त धान']);
+          finalMatrix.push(['', ...leadNames, 'समिति द्वारा', 'टोकन एप्प', 'कुल', 'समिति द्वारा', 'टोकन एप्प', 'कुल', 'समिति द्वारा', 'टोकन एप्प', 'कुल', 'समिति द्वारा', 'टोकन एप्प', 'कुल']);
+        } else if (isVariety13) {
           finalMatrix.push(['क्र.', 'समिति / उपार्जन केंद्र (ID)', 'मोटा', 'मोटा', 'मोटा', 'पतला', 'पतला', 'पतला', 'पतला', 'पतला', 'सरना', 'सरना', 'योग']);
           finalMatrix.push(['', '', 'मोटा', 'महामाया', 'आर. बी. गोल्ड', 'पतला', 'आई. आर. 64', 'आई. आर. 36', 'स्वर्णा मासुरी', 'एच.एम.टी', 'सरना', 'पान सरना', '']);
         } else if (mappedByColPerLine.length > 0) {
@@ -2341,7 +2381,7 @@
             const dtm = joined.match(/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?)?/i);
             const hasUnit = /क्विंटल|मे\.टन/i.test(joined);
             dateStr = hasUnit ? joined : (dtm ? `दिनांक एवं समय :- ${dtm[0]}` : joined);
-          } else if (!title && joined.length > 6 && !/^(जिला\s*:-|प्रपत्र)/i.test(joined)) {
+          } else if (!title && joined.length > 6 && !/^(जिला\s*:-|प्रपत्र|दिनांक|Date\s*:-|मात्रा\s*\(|\(मात्रा)/i.test(joined)) {
             title = joined;
           }
         }
@@ -2427,26 +2467,49 @@
       const headerStart = Math.max(0, firstDataIdx - 3);
       const colHeaders = [];
       const colGroups = new Array(maxCols).fill('');
-      // Detect 2-level parent/child headers from header rows (and forward-fill merged group headers)
+      const colSuperGroups = new Array(maxCols).fill('');
+      const isMetaNoiseText = (v) => !v || /वर्ष\s*202|जिला\s*:-|दिनांक\s*:-|Date\s*:-|प्रपत्र|मात्रा\s*\(|मात्रा\s*मे\.टन|मात्रा\s*क्विंटल|रिपोर्ट\s*क्रं/i.test(v);
+      // Detect 2-level or 3-level nested headers (superGroup -> group -> label)
       const hdrRowCount = firstDataIdx - headerStart;
+      let superRow = null;
       let parentRow = null;
       let childRow = null;
       if (hdrRowCount >= 2) {
         childRow = cleanRows[firstDataIdx - 1];
         parentRow = cleanRows[firstDataIdx - 2];
-        // Forward-fill parent group header ONLY across child columns that have a sub-header
+        if (hdrRowCount >= 3) {
+          const candSuper = cleanRows[firstDataIdx - 3];
+          const nonEmptySuper = candSuper.filter(v => v && !isMetaNoiseText(v));
+          if (nonEmptySuper.length >= 2) superRow = candSuper;
+        }
+        // Forward-fill parent group header across child columns that have a sub-header
         let lastParent = '';
         for (let c = 0; c < maxCols; c++) {
           const pVal = (parentRow[c] || '').trim();
           const cVal = (childRow[c] || '').trim();
-          if (pVal && !pVal.includes('वर्ष 202') && !pVal.includes('जिला :-') && !pVal.includes('दिनांक :-') && !pVal.includes('प्रपत्र')) {
+          if (pVal && !isMetaNoiseText(pVal)) {
             lastParent = pVal;
           }
           if (cVal) {
             if (lastParent) colGroups[c] = lastParent;
           } else if (pVal) {
-            // Standalone column (like 'योग' or 'क्र.') resets lastParent
             lastParent = '';
+          }
+        }
+        // Forward-fill Level-1 superGroup header across columns that have a Level-2 group
+        if (superRow) {
+          let lastSuper = '';
+          for (let c = 0; c < maxCols; c++) {
+            const sVal = (superRow[c] || '').trim();
+            const gVal = (colGroups[c] || '').trim();
+            if (sVal && !isMetaNoiseText(sVal) && !/^क्र\.?$/.test(sVal) && !/समिति|उपार्जन\s*केन्द्र|सोसायटी/i.test(sVal)) {
+              lastSuper = sVal;
+            }
+            if (gVal && lastSuper) {
+              colSuperGroups[c] = lastSuper;
+            } else if (!gVal && sVal) {
+              lastSuper = '';
+            }
           }
         }
       }
@@ -2529,7 +2592,33 @@
           if (vals.length && Math.max(...vals) <= 2 && pctCount === 0) scaleBy100 = true;
         }
         const isInt = isNumeric && !isPercent && decCount === 0;
-        colMeta.push({ idx: c, key: 'col_' + c, label: hLabel, group: colGroups[c] || '', isNumeric, isPercent, isInt, scaleBy100 });
+        colMeta.push({ idx: c, key: 'col_' + c, label: hLabel, group: colGroups[c] || '', superGroup: colSuperGroups[c] || '', isNumeric, isPercent, isInt, scaleBy100 });
+      }
+
+      // Exact 3-level structure enforcement for 12-col Token Report (उपार्जन केन्द्र वार टोकन की जानकारी)
+      const numColMetas = colMeta.filter(cm => cm.isNumeric);
+      const tokenHeaderBlob = [title, ...metaLines, ...colHeaders, ...colGroups, ...colSuperGroups].join(' ');
+      if (numColMetas.length === 12 && (/टोकन\s*की\s*जानकारी|पंजीकृत\s*टोकन|टोकन\s*से\s*खरीदी|टोकन\s*एप्प/i.test(tokenHeaderBlob))) {
+        const tokenSpec = [
+          { sg: 'पंजीकृत टोकन', g: 'टोकन की संख्या', l: 'समिति द्वारा', isInt: true },
+          { sg: 'पंजीकृत टोकन', g: 'टोकन की संख्या', l: 'टोकन एप्प', isInt: true },
+          { sg: 'पंजीकृत टोकन', g: 'टोकन की संख्या', l: 'कुल', isInt: true },
+          { sg: 'पंजीकृत टोकन', g: 'कुल धान', l: 'समिति द्वारा', isInt: false },
+          { sg: 'पंजीकृत टोकन', g: 'कुल धान', l: 'टोकन एप्प', isInt: false },
+          { sg: 'पंजीकृत टोकन', g: 'कुल धान', l: 'कुल', isInt: false },
+          { sg: 'टोकन से खरीदी', g: 'टोकन की संख्या', l: 'समिति द्वारा', isInt: true },
+          { sg: 'टोकन से खरीदी', g: 'टोकन की संख्या', l: 'टोकन एप्प', isInt: true },
+          { sg: 'टोकन से खरीदी', g: 'टोकन की संख्या', l: 'कुल', isInt: true },
+          { sg: 'टोकन से खरीदी', g: 'कुल प्राप्त धान', l: 'समिति द्वारा', isInt: false },
+          { sg: 'टोकन से खरीदी', g: 'कुल प्राप्त धान', l: 'टोकन एप्प', isInt: false },
+          { sg: 'टोकन से खरीदी', g: 'कुल प्राप्त धान', l: 'कुल', isInt: false }
+        ];
+        numColMetas.forEach((cm, idx) => {
+          cm.superGroup = tokenSpec[idx].sg;
+          cm.group = tokenSpec[idx].g;
+          cm.label = tokenSpec[idx].l;
+          cm.isInt = tokenSpec[idx].isInt;
+        });
       }
 
       const nowTime = new Date().toLocaleString('hi-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -2971,9 +3060,70 @@
         customRows = null
       } = opts;
 
+      const hasSuperGroups = columns.some(c => c.superGroup && c.superGroup.trim() !== '');
       const hasGroups = columns.some(c => c.group && c.group.trim() !== '');
       let thead = '<thead>';
-      if (!hasGroups) {
+      if (hasSuperGroups) {
+        // 3-Level Nested Header: Level 1 (superGroup) -> Level 2 (group) -> Level 3 (label)
+        thead += '<tr><th rowspan="3" class="center-col">क्र.</th>';
+        let i = 0;
+        while (i < columns.length) {
+          const sg = (columns[i].superGroup || '').trim();
+          const g = (columns[i].group || '').trim();
+          if (sg) {
+            let span = 1;
+            while (i + span < columns.length && (columns[i + span].superGroup || '').trim() === sg) span++;
+            thead += `<th colspan="${span}" class="super-group-th">${sg}</th>`;
+            i += span;
+          } else if (g) {
+            let span = 1;
+            while (i + span < columns.length && !(columns[i + span].superGroup || '').trim() && (columns[i + span].group || '').trim() === g) span++;
+            thead += `<th colspan="${span}" rowspan="2" class="group-th">${g}</th>`;
+            i += span;
+          } else {
+            const c = columns[i];
+            const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const align = c.isNumeric ? 'num-col' : '';
+            thead += `<th rowspan="3" class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+            i++;
+          }
+        }
+        thead += '</tr><tr>';
+        // Row 2: Middle group headers (only for columns inside a superGroup)
+        i = 0;
+        while (i < columns.length) {
+          const sg = (columns[i].superGroup || '').trim();
+          const g = (columns[i].group || '').trim();
+          if (sg) {
+            if (g) {
+              let span = 1;
+              while (i + span < columns.length && (columns[i + span].superGroup || '').trim() === sg && (columns[i + span].group || '').trim() === g) span++;
+              thead += `<th colspan="${span}" class="group-th">${g}</th>`;
+              i += span;
+            } else {
+              const c = columns[i];
+              const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+              const align = c.isNumeric ? 'num-col' : '';
+              thead += `<th rowspan="2" class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+              i++;
+            }
+          } else {
+            i++;
+          }
+        }
+        thead += '</tr><tr>';
+        // Row 3: Leaf sub-headers
+        columns.forEach(c => {
+          const sg = (c.superGroup || '').trim();
+          const g = (c.group || '').trim();
+          if ((sg && g) || (!sg && g)) {
+            const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const align = c.isNumeric ? 'num-col' : '';
+            thead += `<th class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+          }
+        });
+        thead += '</tr>';
+      } else if (!hasGroups) {
         thead += '<tr><th class="center-col">क्र.</th>';
         columns.forEach(c => {
           const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
@@ -3025,7 +3175,7 @@
         const snText = (r._rowType === 'total' || r._rowType === 'subtotal') ? '—' : (++seqSn);
         tbody += `<tr class="${trCls}"><td class="center-col font-medium">${snText}</td>`;
         columns.forEach(c => {
-          const align = c.isNumeric ? 'num-col' : '';
+          const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'center-col' : 'kendra-col');
           tbody += `<td class="${align}">${fmtVal(r[c.key], c)}</td>`;
         });
         tbody += '</tr>';
@@ -3036,13 +3186,32 @@
         const tot = computeTotalsRow(rows, columns, firstTextCol, `${totalLabel} (${rows.length})`);
         tbody += '<tr class="total-row"><td class="center-col">—</td>';
         columns.forEach(c => {
-          const align = c.isNumeric ? 'num-col' : '';
+          const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'center-col' : 'kendra-col');
           tbody += `<td class="${align}">${fmtVal(tot[c.key], c)}</td>`;
         });
         tbody += '</tr>';
       }
       tbody += '</tbody>';
-      return `<table class="${tableClass}">${thead}${tbody}</table>`;
+      let colgroup = '';
+      if (tableClass === 'pdf-table') {
+        const numCount = columns.filter(c => c.isNumeric).length;
+        const snPct = numCount >= 12 ? 3.5 : 4.5;
+        let usedPct = snPct;
+        const colPcts = columns.map(c => {
+          if (c.isNumeric) return 0;
+          const k = (c.key || '').toLowerCase();
+          if (k === 'anubhag') { const p = numCount >= 12 ? 6.2 : 8.5; usedPct += p; return p; }
+          if (k === 'tahsil') { const p = numCount >= 12 ? 6.8 : 9.0; usedPct += p; return p; }
+          const p = numCount >= 12 ? 12.5 : (numCount >= 8 ? 16.0 : 22.0);
+          usedPct += p;
+          return p;
+        });
+        const remPct = Math.max(20, 100 - usedPct);
+        const perNumPct = numCount > 0 ? (remPct / numCount) : 0;
+        const widths = [snPct, ...colPcts.map((p, idx) => columns[idx].isNumeric ? perNumPct : p)];
+        colgroup = '<colgroup>' + widths.map(w => `<col style="width:${w.toFixed(2)}%">`).join('') + '</colgroup>';
+      }
+      return `<table class="${tableClass}">${colgroup}${thead}${tbody}</table>`;
     }
 
     // =========================================================
@@ -3056,13 +3225,20 @@
       else if (columns.length) sel.value = columns[0].key;
     }
 
+    function getColHeadingKey(c) {
+      const sg = (c.superGroup || '').trim();
+      const g = (c.group || '').trim();
+      if (sg && g) return `${sg} — ${g}`;
+      if (g) return g;
+      return c.label;
+    }
+
     function getHeadingOptions(columns) {
-      // Returns unique selectable heading keys (either group name if grouped, or individual numeric column label)
       const opts = [];
       const seen = new Set();
       columns.forEach(c => {
         if (!c.isNumeric) return;
-        const hName = (c.group && c.group.trim()) ? c.group.trim() : c.label;
+        const hName = getColHeadingKey(c);
         if (!seen.has(hName)) {
           seen.add(hName);
           opts.push(hName);
@@ -3075,8 +3251,8 @@
       if (!selectedHeads || !selectedHeads.length) return columns;
       return columns.filter(c => {
         if (!c.isNumeric) return keepNonNumeric;
-        const hName = (c.group && c.group.trim()) ? c.group.trim() : c.label;
-        return selectedHeads.includes(hName) || selectedHeads.includes(c.label);
+        const hName = getColHeadingKey(c);
+        return selectedHeads.includes(hName) || selectedHeads.includes(c.group) || selectedHeads.includes(c.label);
       });
     }
 
@@ -3445,6 +3621,91 @@
       });
     }
 
+    function activateVaultDatasetInPlace(dsId) {
+      const ds = state.savedDatasets.find(x => x.id === dsId);
+      if (!ds) return;
+      if (ds.mode === '113') {
+        state.ds113 = ds;
+        reset113SortDefaults();
+      } else {
+        state.ds33 = ds;
+        reset33SortDefaults();
+      }
+      renderAll();
+      showToast(`फ़ाइल सक्रिय हुई: ${ds.sourceName}`, 'success');
+    }
+
+    function buildVaultSwitcherMarkup(mode, labelText) {
+      const list = state.savedDatasets.filter(d => d.mode === mode);
+      const activeDs = mode === '113' ? state.ds113 : state.ds33;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      if (!list.length) {
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <i data-lucide="archive" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+              <span class="font-semibold text-slate-700">${labelText}:</span>
+              <span class="truncate text-slate-500">वॉल्ट में अभी कोई सेव्ड फ़ाइल नहीं है (डिफ़ॉल्ट/वर्तमान डेटा दिख रहा है)</span>
+            </div>
+            <button type="button" data-goto-home="1" class="text-[11px] font-semibold text-emerald-700 hover:underline shrink-0">+ PDF अपलोड करें</button>
+          </div>
+        `;
+      }
+
+      const optionsHtml = list.map(ds => {
+        const sel = ds.id === activeDs.id ? 'selected' : '';
+        const dt = ds.dateStr ? ` (${ds.dateStr})` : '';
+        return `<option value="${esc(ds.id)}" ${sel}>${esc(ds.sourceName)}${esc(dt)}</option>`;
+      }).join('');
+
+      const pillsHtml = list.map(ds => {
+        const isActive = ds.id === activeDs.id;
+        const cls = isActive
+          ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm font-bold'
+          : 'bg-white hover:bg-emerald-100 text-slate-800 border-emerald-200 font-medium';
+        return `
+          <button type="button" data-vault-switch="${esc(ds.id)}" class="inline-vault-chip text-[11px] px-2.5 py-1 rounded-lg border whitespace-nowrap flex items-center gap-1 transition ${cls}" title="${esc(ds.sourceName)} ${ds.dateStr ? '| ' + esc(ds.dateStr) : ''}">
+            ${isActive ? '<span>✓</span>' : '<span class="opacity-60">📄</span>'}
+            <span class="max-w-[200px] truncate">${esc(ds.sourceName)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-2.5 sm:p-3 space-y-2 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+              <i data-lucide="folder-open" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <span>${labelText}</span>
+              <span class="text-[10px] font-bold bg-emerald-700 text-white px-1.5 py-0.5 rounded-full">${list.length} सेव्ड</span>
+            </div>
+            <select data-vault-select="${mode}" class="inline-vault-select text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800 max-w-full sm:max-w-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              ${optionsHtml}
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${pillsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInlineVaultSwitchers() {
+      const html113 = buildVaultSwitcherMarkup('113', 'वॉल्ट से सेव्ड फ़ाइल चुनें (113 केन्द्र रिपोर्ट)');
+      const html33 = buildVaultSwitcherMarkup('33', 'वॉल्ट से सेव्ड फ़ाइल चुनें (33 जिले रिपोर्ट)');
+      ['vault-switcher-centers', 'vault-switcher-anubhag', 'vault-switcher-tahsil', 'vault-switcher-ekjai'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html113;
+      });
+      const el33 = document.getElementById('vault-switcher-districts');
+      if (el33) el33.innerHTML = html33;
+      const elPack = document.getElementById('vault-switcher-pdfpack');
+      if (elPack) {
+        elPack.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">${html113}${html33}</div>`;
+      }
+    }
+
     function renderAll() {
       renderHome();
       renderVaultView();
@@ -3453,6 +3714,7 @@
       renderTahsilView();
       renderEkjaiView();
       renderDistrictsView();
+      renderInlineVaultSwitchers();
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -3489,7 +3751,7 @@
         : '';
       return `
         <div class="pdf-page-block">
-          <div style="text-align:center; border-bottom:2px solid #0f5132; padding-bottom:8px; margin-bottom:10px;">
+          <div style="text-align:center; border-bottom:2px solid #0f5132; padding-top:6px; padding-bottom:8px; margin-bottom:8px;">
             <div style="font-size:15px; font-weight:700; color:#0f5132; line-height:1.55;">${cleanTitle}</div>
             <div style="font-size:11.5px; font-weight:600; color:#1e293b; margin-top:3px; line-height:1.5;">${cleanSub}</div>
             ${metaBlockHtml}
@@ -3591,7 +3853,7 @@
         // Wide tables in Portrait get wider virtual canvas so every column stays crisp and proportional
         const stagingW = orientation === 'landscape'
           ? (maxColsInSec >= 20 ? 1420 : 1260)
-          : (maxColsInSec >= 18 ? 1180 : (maxColsInSec >= 14 ? 980 : 900));
+          : (maxColsInSec >= 18 ? 1220 : (maxColsInSec >= 14 ? 1080 : 940));
         staging.style.width = stagingW + 'px';
         const maxPagePx = Math.floor(stagingW * (usableH / usableW));
         const densityClass = maxColsInSec >= 19 ? 'pdf-cols-xl' : (maxColsInSec >= 15 ? 'pdf-cols-wide' : (maxColsInSec >= 11 ? 'pdf-cols-medium' : ''));
@@ -3867,11 +4129,79 @@
           aoa.push(new Array(totalCols).fill(''));
           rowMeta.push({ kind: 'spacer', hpt: 6 });
 
-          // 2. Build 2-level grouped headers or 1-level header
+          // 2. Build 3-level, 2-level, or 1-level grouped headers
+          const hasSuperGroups = columns.some(c => c.superGroup && c.superGroup.trim() !== '');
           const hasGroups = columns.some(c => c.group && c.group.trim() !== '');
           const headerStartIdx = aoa.length;
           let filterHeaderRowIdx = headerStartIdx;
-          if (hasGroups) {
+          if (hasSuperGroups) {
+            const supRowIdx = aoa.length;
+            const midRowIdx = supRowIdx + 1;
+            const leafRowIdx = supRowIdx + 2;
+            filterHeaderRowIdx = leafRowIdx;
+            const supRow = ['क्र.'];
+            const midRow = [''];
+            const leafRow = ['क्र.'];
+            merges.push({ s: { r: supRowIdx, c: 0 }, e: { r: leafRowIdx, c: 0 } });
+
+            // Fill columns across 3 rows & create exact horizontal/vertical merges
+            for (let i = 0; i < columns.length; i++) {
+              const sg = fixShudhHindiText((columns[i].superGroup || '').trim());
+              const g = fixShudhHindiText((columns[i].group || '').trim());
+              const lbl = fixShudhHindiText(columns[i].label || '');
+              if (sg && g) {
+                supRow.push(sg);
+                midRow.push(g);
+                leafRow.push(lbl);
+              } else if (sg && !g) {
+                supRow.push(sg);
+                midRow.push(lbl);
+                leafRow.push('');
+                merges.push({ s: { r: midRowIdx, c: i + 1 }, e: { r: leafRowIdx, c: i + 1 } });
+              } else if (!sg && g) {
+                supRow.push(g);
+                midRow.push('');
+                leafRow.push(lbl);
+                merges.push({ s: { r: supRowIdx, c: i + 1 }, e: { r: midRowIdx, c: i + 1 } });
+              } else {
+                supRow.push(lbl);
+                midRow.push('');
+                leafRow.push(lbl);
+                merges.push({ s: { r: supRowIdx, c: i + 1 }, e: { r: leafRowIdx, c: i + 1 } });
+              }
+            }
+            // Merge contiguous Level-1 superGroups
+            let i = 0;
+            while (i < columns.length) {
+              const sg = (columns[i].superGroup || '').trim();
+              if (sg) {
+                let span = 1;
+                while (i + span < columns.length && (columns[i + span].superGroup || '').trim() === sg) span++;
+                for (let k = 1; k < span; k++) supRow[i + 1 + k] = '';
+                if (span > 1) merges.push({ s: { r: supRowIdx, c: i + 1 }, e: { r: supRowIdx, c: i + span } });
+                i += span;
+              } else { i++; }
+            }
+            // Merge contiguous Level-2 groups within each superGroup
+            i = 0;
+            while (i < columns.length) {
+              const sg = (columns[i].superGroup || '').trim();
+              const g = (columns[i].group || '').trim();
+              if (sg && g) {
+                let span = 1;
+                while (i + span < columns.length && (columns[i + span].superGroup || '').trim() === sg && (columns[i + span].group || '').trim() === g) span++;
+                for (let k = 1; k < span; k++) midRow[i + 1 + k] = '';
+                if (span > 1) merges.push({ s: { r: midRowIdx, c: i + 1 }, e: { r: midRowIdx, c: i + span } });
+                i += span;
+              } else { i++; }
+            }
+            aoa.push(supRow);
+            rowMeta.push({ kind: 'headerSuper', hpt: 24 });
+            aoa.push(midRow);
+            rowMeta.push({ kind: 'headerTop', hpt: 23 });
+            aoa.push(leafRow);
+            rowMeta.push({ kind: 'headerSub', hpt: 26 });
+          } else if (hasGroups) {
             const topRowIdx = aoa.length;
             const subRowIdx = topRowIdx + 1;
             filterHeaderRowIdx = subRowIdx;
@@ -4016,10 +4346,11 @@
                   fill: { fgColor: { rgb: 'ECFDF5' } },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
                 };
-              } else if (rk === 'headerTop' || rk === 'headerSub') {
+              } else if (rk === 'headerSuper' || rk === 'headerTop' || rk === 'headerSub') {
+                const hdrBg = rk === 'headerSuper' ? '064E3B' : (rk === 'headerTop' ? '065F46' : '047857');
                 cell.s = {
                   font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
-                  fill: { fgColor: { rgb: rk === 'headerTop' ? '065F46' : '047857' } },
+                  fill: { fgColor: { rgb: hdrBg } },
                   alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
                   border: headerBorder
                 };
@@ -4310,6 +4641,26 @@
       });
 
       // Vault Actions (Load / Delete saved datasets & PDF records)
+            // Inline Vault File Switchers (Direct 1-click file switching inside 113, Anubhag, Tahsil, Ekjai, 33 & Pack tabs)
+      document.addEventListener('click', e => {
+        const chip = e.target.closest('.inline-vault-chip');
+        if (chip && chip.dataset.vaultSwitch) {
+          activateVaultDatasetInPlace(chip.dataset.vaultSwitch);
+          return;
+        }
+        const goHome = e.target.closest('[data-goto-home]');
+        if (goHome) {
+          switchTab('home');
+          return;
+        }
+      });
+      document.addEventListener('change', e => {
+        const sel = e.target.closest('.inline-vault-select');
+        if (sel && sel.value) {
+          activateVaultDatasetInPlace(sel.value);
+        }
+      });
+
       document.getElementById('view-vault').addEventListener('click', e => {
         const loadBtn = e.target.closest('.vault-load-btn');
         if (loadBtn) {
