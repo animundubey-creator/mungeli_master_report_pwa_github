@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3816,6 +3816,25 @@
           return typeof val === 'string' ? fixShudhHindiText(val) : val;
         };
 
+        const thinBorder = {
+          top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+          bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+          left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+          right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+        };
+        const headerBorder = {
+          top: { style: 'thin', color: { rgb: '064E3B' } },
+          bottom: { style: 'thin', color: { rgb: '064E3B' } },
+          left: { style: 'thin', color: { rgb: 'A7F3D0' } },
+          right: { style: 'thin', color: { rgb: 'A7F3D0' } }
+        };
+        const totalBorder = {
+          top: { style: 'medium', color: { rgb: '065F46' } },
+          bottom: { style: 'medium', color: { rgb: '065F46' } },
+          left: { style: 'thin', color: { rgb: '94A3B8' } },
+          right: { style: 'thin', color: { rgb: '94A3B8' } }
+        };
+
         sheetsArr.forEach(({ name, columns, rows, sectionTitle, metaOverride }) => {
           const isSheet33 = /33|जिले|jile|district/i.test(name || '') || /33|jile|district/i.test(fileName || '');
           const activeDs = isSheet33 ? state.ds33 : state.ds113;
@@ -3829,25 +3848,29 @@
           const totalCols = columns.length + 1;
           const aoa = [];
           const merges = [];
+          const rowMeta = []; // track row kind & height
 
-          // Separate Top Metadata Rows strictly ABOVE "क्र." (Title, Date & Time, Unit/District/Meta)
-          const pushMergedBanner = (txt) => {
+          // 1. Separate Top Metadata Rows strictly ABOVE "क्र."
+          const pushMergedBanner = (txt, kind, hpt) => {
             if (!txt) return;
             const rIdx = aoa.length;
             const rArr = new Array(totalCols).fill('');
             rArr[0] = txt;
             aoa.push(rArr);
+            rowMeta.push({ kind, hpt });
             if (totalCols > 1) merges.push({ s: { r: rIdx, c: 0 }, e: { r: rIdx, c: totalCols - 1 } });
           };
 
-          pushMergedBanner(sectionTitle ? `${baseTitle} — ${sectionTitle}` : `${baseTitle} (${name})`);
-          if (baseDate) pushMergedBanner(baseDate);
-          extraMeta.forEach(m => pushMergedBanner(m));
-          aoa.push(new Array(totalCols).fill('')); // Clean spacer row above "क्र."
+          pushMergedBanner(sectionTitle ? `${baseTitle} — ${sectionTitle}` : `${baseTitle} (${name})`, 'title', 25);
+          if (baseDate) pushMergedBanner(baseDate, 'meta', 18);
+          extraMeta.forEach(m => pushMergedBanner(m, 'meta', 17));
+          aoa.push(new Array(totalCols).fill(''));
+          rowMeta.push({ kind: 'spacer', hpt: 6 });
 
-          // Build 2-level grouped headers if any column has a parent group, else 1-level header
+          // 2. Build 2-level grouped headers or 1-level header
           const hasGroups = columns.some(c => c.group && c.group.trim() !== '');
-          let filterHeaderRowIdx = aoa.length;
+          const headerStartIdx = aoa.length;
+          let filterHeaderRowIdx = headerStartIdx;
           if (hasGroups) {
             const topRowIdx = aoa.length;
             const subRowIdx = topRowIdx + 1;
@@ -3877,38 +3900,172 @@
               }
             }
             aoa.push(topRow);
+            rowMeta.push({ kind: 'headerTop', hpt: 26 });
             aoa.push(subRow);
+            rowMeta.push({ kind: 'headerSub', hpt: 24 });
           } else {
             aoa.push(['क्र.', ...columns.map(c => fixShudhHindiText(c.label))]);
+            rowMeta.push({ kind: 'headerTop', hpt: 28 });
           }
 
-          // Data rows (always strictly 1, 2, 3, 4... for every sheet/Anubhag/Tahsil)
+          // 3. Data rows (strictly 1, 2, 3, 4... sequential serial numbers)
           let excelSeq = 0;
           const dataStartIdx = aoa.length;
           rows.forEach((r) => {
-            const snVal = (r._rowType === 'total' || r._rowType === 'subtotal') ? '—' : (++excelSeq);
+            const isTotal = r._rowType === 'total';
+            const isSub = r._rowType === 'subtotal';
+            const snVal = (isTotal || isSub) ? '—' : (++excelSeq);
             aoa.push([
               snVal,
               ...columns.map(c => cleanExcelCell(r[c.key], c))
             ]);
+            rowMeta.push({ kind: isTotal ? 'total' : (isSub ? 'subtotal' : 'data'), hpt: (isTotal || isSub) ? 22 : 19 });
           });
 
-          // Append total row automatically if not already present (e.g. Ekjai already has totals)
+          // Auto-append Grand Total row if not already present
           const alreadyHasTotal = rows.some(r => r._rowType === 'total');
           if (!alreadyHasTotal && rows.length > 0 && columns.some(c => c.isNumeric)) {
             const firstTextCol = columns.find(c => !c.isNumeric)?.key || columns[0].key;
             const tot = computeTotalsRow(rows, columns, firstTextCol, `कुल योग (${rows.length})`);
             aoa.push(['—', ...columns.map(c => cleanExcelCell(tot[c.key], c))]);
+            rowMeta.push({ kind: 'total', hpt: 23 });
           }
 
           const ws = XLSX.utils.aoa_to_sheet(aoa);
           if (merges.length) ws['!merges'] = merges;
+
+          // 4. Smart Tight Auto-Fit Column Widths (no far-apart columns!)
+          const colWidths = [{ wch: 5.5 }]; // क्र. tight width
+          columns.forEach((c, ci) => {
+            const colIdx = ci + 1;
+            const k = (c.key || '').toLowerCase();
+            const lbl = fixShudhHindiText(c.label || '');
+            if (c.isNumeric) {
+              // Measure actual formatted number length across all data/total rows
+              let maxNumLen = 0;
+              for (let r = dataStartIdx; r < aoa.length; r++) {
+                const v = aoa[r][colIdx];
+                if (typeof v === 'number') {
+                  const s = c.isInt
+                    ? Math.round(v).toLocaleString('en-IN')
+                    : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                  if (s.length > maxNumLen) maxNumLen = s.length;
+                } else if (v !== '' && v !== null && v !== undefined) {
+                  const s = String(v);
+                  if (s.length > maxNumLen) maxNumLen = s.length;
+                }
+              }
+              // Keep numeric columns compact & tight (headers wrap cleanly onto 2 lines)
+              const headerMin = Math.min(Math.ceil(lbl.length / 2) + 2, 11);
+              const w = Math.max(8.5, Math.min(13.5, Math.max(maxNumLen + 2, headerMin)));
+              colWidths.push({ wch: w });
+            } else if (k === 'anubhag' || k === 'tahsil' || /^(अनुभाग|तहसील)$/.test(lbl)) {
+              colWidths.push({ wch: 11 });
+            } else {
+              // Primary text column (उपार्जन केन्द्र / जिला)
+              let maxTxtLen = lbl.length;
+              for (let r = dataStartIdx; r < aoa.length; r++) {
+                const v = aoa[r][colIdx];
+                if (v !== '' && v !== null && v !== undefined) {
+                  const sLen = String(v).length;
+                  if (sLen > maxTxtLen) maxTxtLen = sLen;
+                }
+              }
+              const w = Math.max(15, Math.min(23, maxTxtLen + 2));
+              colWidths.push({ wch: w });
+            }
+          });
+          ws['!cols'] = colWidths;
+
+          // 5. Dynamic Row Heights (adjust if wrapped text needs extra vertical room)
+          ws['!rows'] = rowMeta.map((rm, rIdx) => {
+            if (rm.kind === 'data') {
+              // Check if primary text column wraps to 2 lines
+              let needsTall = false;
+              for (let c = 1; c < totalCols; c++) {
+                if (!columns[c - 1].isNumeric) {
+                  const txt = String(aoa[rIdx][c] || '');
+                  const w = colWidths[c]?.wch || 18;
+                  if (txt.length > w * 1.15) { needsTall = true; break; }
+                }
+              }
+              return { hpt: needsTall ? 26 : 19 };
+            }
+            return { hpt: rm.hpt };
+          });
+
+          // 6. Apply Full Professional Cell Styling (Alignment, WrapText, Borders, Colors, Number Formats)
+          for (let r = 0; r < aoa.length; r++) {
+            const rk = rowMeta[r]?.kind || 'data';
+            if (rk === 'spacer') continue;
+            for (let c = 0; c < totalCols; c++) {
+              const addr = XLSX.utils.encode_cell({ r, c });
+              if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+              const cell = ws[addr];
+              const colDef = c > 0 ? columns[c - 1] : null;
+
+              if (rk === 'title') {
+                cell.s = {
+                  font: { name: 'Calibri', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
+                  fill: { fgColor: { rgb: '064E3B' } },
+                  alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+                };
+              } else if (rk === 'meta') {
+                cell.s = {
+                  font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '065F46' } },
+                  fill: { fgColor: { rgb: 'ECFDF5' } },
+                  alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+                };
+              } else if (rk === 'headerTop' || rk === 'headerSub') {
+                cell.s = {
+                  font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+                  fill: { fgColor: { rgb: rk === 'headerTop' ? '065F46' : '047857' } },
+                  alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                  border: headerBorder
+                };
+              } else {
+                const isTotal = rk === 'total';
+                const isSub = rk === 'subtotal';
+                const isNum = !!(colDef && colDef.isNumeric);
+                const isCenterText = c === 0 || (colDef && (colDef.key === 'anubhag' || colDef.key === 'tahsil'));
+                const hAlign = isNum ? 'right' : (isCenterText ? 'center' : 'left');
+                const zebraBg = (!isTotal && !isSub && ((r - dataStartIdx) % 2 === 1)) ? 'F8FAFC' : 'FFFFFF';
+                const bgRgb = isTotal ? 'D1FAE5' : (isSub ? 'FEF3C7' : zebraBg);
+
+                cell.s = {
+                  font: {
+                    name: 'Calibri',
+                    sz: 10,
+                    bold: isTotal || isSub || c === 0,
+                    color: { rgb: isTotal ? '064E3B' : (isSub ? '92400E' : '0F172A') }
+                  },
+                  fill: { fgColor: { rgb: bgRgb } },
+                  alignment: { horizontal: hAlign, vertical: 'center', wrapText: !isNum },
+                  border: isTotal ? totalBorder : thinBorder
+                };
+
+                if (isNum && typeof cell.v === 'number') {
+                  if (colDef.isPercent) cell.z = '0.00"%"';
+                  else if (colDef.isInt) cell.z = '#,##0';
+                  else cell.z = '#,##0.00';
+                }
+              }
+            }
+          }
+
+          // 7. AutoFilter & A4 Print Page Setup (Fit All Columns on 1 Page Wide!)
           if (rows.length > 0 && totalCols > 0) {
             const lastColLetter = XLSX.utils.encode_col(totalCols - 1);
             const lastDataRow = Math.max(dataStartIdx, aoa.length - 1);
             ws['!autofilter'] = { ref: `A${filterHeaderRowIdx + 1}:${lastColLetter}${lastDataRow + 1}` };
           }
-          ws['!cols'] = [{ wch: 7 }, ...columns.map(c => ({ wch: c.isNumeric ? 14 : 24 }))];
+          ws['!margins'] = { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 };
+          ws['!pageSetup'] = {
+            paperSize: 9,
+            orientation: totalCols > 10 ? 'landscape' : 'portrait',
+            fitToWidth: 1,
+            fitToHeight: 0
+          };
 
           let safeSheet = (name || 'Sheet').replace(/[\\\/\?\*\[\]\:]/g, '').trim().slice(0, 28) || 'Sheet';
           let suffix = 2;
@@ -3923,7 +4080,7 @@
         const safeXlsx = toSafeFileName(fileName, '.xlsx');
         // Reliable Mobile + Desktop .xlsx Blob Download
         try {
-          const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+          const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellStyles: true });
           const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -3941,7 +4098,7 @@
         } catch (blobErr) {
           XLSX.writeFile(wb, safeXlsx);
         }
-        showToast(`Excel डाउनलोड सफल (${sheetsArr.length} शीट): ${safeXlsx}`, 'success');
+        showToast(`सुव्यवस्थित Excel डाउनलोड सफल (${sheetsArr.length} शीट): ${safeXlsx}`, 'success');
       } catch (e) {
         console.error('Excel Export Error:', e);
         showToast('Excel एक्सपोर्ट में समस्या आई।', 'error');
