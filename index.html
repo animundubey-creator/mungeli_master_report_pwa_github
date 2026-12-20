@@ -534,6 +534,9 @@
         <button data-tab="summary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> मुंगेली सारांश <span id="summary-pdf-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/90 text-emerald-950 font-bold">0</span>
         </button>
+        <button data-tab="merge" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> मल्टी-PDF मर्ज <span id="merge-col-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-400/90 text-emerald-950 font-bold">0</span>
+        </button>
         <button data-tab="vault" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="archive" class="w-3.5 h-3.5"></i> सेव्ड वॉल्ट <span id="vault-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">0</span>
         </button>
@@ -1222,6 +1225,106 @@
         <div class="text-center py-12 text-slate-500 text-sm">
           अभी कोई पीडीएफ अपलोड नहीं हुआ है। ऊपर <strong>"नया PDF चुनें"</strong> या होम टैब से कोई भी PDF अपलोड करें — उसका 100% मूल फॉन्ट प्रारूप यहाँ दिखेगा।
         </div>
+      </div>
+    </section>
+
+    <!-- MULTI-PDF CROSS-COLUMN MERGER VIEW -->
+    <section id="view-merge" class="hidden space-y-3.5">
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <!-- Header & Export Controls -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+              <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> अलग-अलग PDF के कॉलम जोड़कर एक एकीकृत PDF बनाएं
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-emerald-950">मल्टी-PDF कस्टम कॉलम मर्ज रिपोर्ट</h2>
+            <p id="merge-sub-meta" class="text-xs text-slate-600 mt-0.5">नीचे रेडियो बटन से मोड चुनें और हर अपलोड PDF से मनचाहे कॉलम टिक करें — सभी का डेटा एक ही टेबल व एक ही PDF में आ जाएगा।</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> + PDF अपलोड
+              <input id="merge-quick-upload" type="file" multiple accept=".pdf,.xlsx,.xls,.csv" class="hidden" />
+            </label>
+            <button id="btn-merge-pdf" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> एकीकृत PDF
+            </button>
+            <button id="btn-merge-share" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp शेयर
+            </button>
+            <button id="btn-merge-xlsx" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i> Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Radio Button Mode Switcher (113 Centers vs 33 Districts) -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span class="text-xs font-extrabold text-emerald-950">रिपोर्ट प्रकार चुनें:</span>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition bg-white has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white border-slate-300 text-slate-800 text-xs font-bold shadow-xs">
+              <input type="radio" name="merge-mode" value="113" checked class="accent-amber-400 w-3.5 h-3.5" />
+              <span>113 उपार्जन केन्द्र (मुंगेली)</span>
+              <span id="merge-count-113" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/10">0</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition bg-white has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white border-slate-300 text-slate-800 text-xs font-bold shadow-xs">
+              <input type="radio" name="merge-mode" value="33" class="accent-amber-400 w-3.5 h-3.5" />
+              <span>33 जिलेवार (छत्तीसगढ़)</span>
+              <span id="merge-count-33" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/10">0</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="merge-custom-title" type="text" placeholder="कस्टम PDF शीर्षक (वैकल्पिक)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 w-48 sm:w-64 focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <!-- Optional 113-Center Filters & Identity Column Toggles -->
+        <div id="merge-113-filters" class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-semibold text-slate-700 cursor-pointer">
+            <input id="merge-chk-anubhag" type="checkbox" checked class="accent-emerald-700" /> अनुभाग कॉलम
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-semibold text-slate-700 cursor-pointer">
+            <input id="merge-chk-tahsil" type="checkbox" checked class="accent-emerald-700" /> तहसील कॉलम
+          </label>
+          <select id="merge-filter-anubhag" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+            <option value="">सभी अनुभाग</option>
+          </select>
+          <select id="merge-filter-tahsil" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+            <option value="">सभी तहसील</option>
+          </select>
+          <input id="merge-search-input" type="text" placeholder="केन्द्र / जिला खोजें..." class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 w-40 sm:w-52" />
+        </div>
+
+        <!-- Per-PDF Column Picker Cards -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-emerald-700"></i> अपलोड किए गए PDF एवं उनके कॉलम चुनें
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-merge-select-first-each" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900">हर PDF से 1-1 कॉलम चुनें</button>
+              <button id="btn-merge-clear-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">सभी हटाएँ</button>
+            </div>
+          </div>
+          <div id="merge-pdf-cards" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Selected Columns Order Strip (क्रमांक क्रम सेट करें) -->
+        <div id="merge-selected-order-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">चयनित कॉलम का क्रम (क्रमांक बदलकर PDF में क्रम जमाएँ):</span>
+            <span id="merge-selected-summary" class="text-[11px] font-bold text-emerald-800"></span>
+          </div>
+          <div id="merge-selected-order" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Live Unified Merged Table Output -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3 sm:p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="merge-table-heading" class="text-sm sm:text-base font-extrabold text-emerald-950">एकीकृत मल्टी-PDF डेटा टेबल</h3>
+          <span id="merge-table-meta" class="text-[11px] font-semibold text-slate-500"></span>
+        </div>
+        <div id="merge-table-wrap" class="overflow-x-auto rounded-xl border border-slate-200"></div>
       </div>
     </section>
 
@@ -2720,7 +2823,18 @@
       uploadedOriginalPdfs: [], // [{ id, name, data: Uint8Array, uploadedAt }]
       activeOrigPdfId: '',
       origPdfScale: 1.35,
-      summaryLayout: 'unified'
+      summaryLayout: 'unified',
+      merge: {
+        mode: '113',
+        selectedCols: [], // [{ uid: dsId::colKey, dsId, colKey }]
+        userTouched: false,
+        showAnubhag: true,
+        showTahsil: true,
+        anubhag: '',
+        tahsil: '',
+        search: '',
+        customTitle: ''
+      }
     };
 
     function loadSavedFromStorage() {
@@ -5396,6 +5510,463 @@
       }], 'Mungeli_Pratishat_Vishleshan.xlsx');
     }
 
+    // ===================== MULTI-PDF CROSS-COLUMN MERGER ENGINE =====================
+    function getMergeDatasetsByMode(mode) {
+      return getAllSummaryDatasets().filter(ds => (ds.mode || '113') === mode);
+    }
+
+    function shortPdfLabel(ds, idx) {
+      const raw = fixShudhHindiText(ds.title || ds.sourceName || `PDF ${idx + 1}`).replace(/\.pdf$/i, '').trim();
+      const short = raw.length > 26 ? raw.slice(0, 25) + '…' : raw;
+      return `PDF-${idx + 1}: ${short}`;
+    }
+
+    function buildMergedMultiPdfData() {
+      const mode = state.merge.mode || '113';
+      const dsList = getMergeDatasetsByMode(mode);
+      const dsMap = new Map(dsList.map((d, i) => [d.id, { ds: d, idx: i }]));
+
+      // Clean out any selected columns whose dataset was deleted
+      state.merge.selectedCols = (state.merge.selectedCols || []).filter(sel => {
+        const entry = dsMap.get(sel.dsId);
+        if (!entry) return false;
+        return (entry.ds.columns || []).some(c => c.key === sel.colKey);
+      });
+
+      // Auto-seed 1st numeric column of each uploaded PDF on first visit so user sees instant live merged output
+      if (!state.merge.userTouched && state.merge.selectedCols.length === 0 && dsList.length > 0) {
+        dsList.slice(0, 8).forEach(ds => {
+          const firstNum = (ds.columns || []).find(c => c.isNumeric);
+          if (firstNum) {
+            state.merge.selectedCols.push({ uid: `${ds.id}::${firstNum.key}`, dsId: ds.id, colKey: firstNum.key });
+          }
+        });
+      }
+
+      const activeSels = state.merge.selectedCols;
+      if (!dsList.length || !activeSels.length) {
+        return { mode, dsList, activeSels, outCols: [], outRows: [], participatingPdfs: [] };
+      }
+
+      // Build ordered participating PDFs list
+      const usedDsIds = [...new Set(activeSels.map(s => s.dsId))];
+      const participatingPdfs = usedDsIds.map(id => dsMap.get(id)).filter(Boolean);
+
+      const isTotalLike = (txt) => /^(योग|कल|कुल|समस्त|टोटल|total|grand\s*total)/i.test(String(txt || '').trim());
+
+      // Build canonical aligned rows across all participating PDFs
+      const rowBuckets = new Map(); // canonicalKey -> baseRowObj
+      const rowOrder = [];
+
+      if (mode === '33') {
+        participatingPdfs.forEach(({ ds }) => {
+          (ds.rows || []).forEach(r => {
+            const jName = fixShudhHindiText(r.jila || r.name || '').trim();
+            if (!jName || isTotalLike(jName)) return;
+            const key = normHi(jName);
+            if (!rowBuckets.has(key)) {
+              rowBuckets.set(key, { jila: jName, isMungeli: /मुंगेली|mungeli/i.test(jName) });
+              rowOrder.push(key);
+            }
+          });
+        });
+      } else {
+        participatingPdfs.forEach(({ ds }) => {
+          (ds.rows || []).forEach(r => {
+            const kName = fixShudhHindiText(r.kendra || r.name || '').trim();
+            if (!kName || isTotalLike(kName)) return;
+            const key = (r.id && String(r.id).trim()) ? `id_${String(r.id).trim()}` : `nm_${normHi(kName)}`;
+            if (!rowBuckets.has(key)) {
+              rowBuckets.set(key, {
+                id: r.id || '',
+                kendra: kName,
+                samiti: fixShudhHindiText(r.samiti || ''),
+                anubhag: fixShudhHindiText(r.anubhag || ''),
+                tahsil: fixShudhHindiText(r.tahsil || '')
+              });
+              rowOrder.push(key);
+            } else {
+              const cur = rowBuckets.get(key);
+              if (!cur.anubhag && r.anubhag) cur.anubhag = fixShudhHindiText(r.anubhag);
+              if (!cur.tahsil && r.tahsil) cur.tahsil = fixShudhHindiText(r.tahsil);
+            }
+          });
+        });
+      }
+
+      // Index each participating PDF's rows for O(1) lookup
+      const dsRowLookup = new Map();
+      participatingPdfs.forEach(({ ds }) => {
+        const byKey = new Map();
+        const byNormName = new Map();
+        (ds.rows || []).forEach(r => {
+          if (mode === '33') {
+            const jName = fixShudhHindiText(r.jila || r.name || '').trim();
+            if (!jName || isTotalLike(jName)) return;
+            byKey.set(normHi(jName), r);
+            byNormName.set(normHi(jName), r);
+          } else {
+            const kName = fixShudhHindiText(r.kendra || r.name || '').trim();
+            if (!kName || isTotalLike(kName)) return;
+            const kId = (r.id && String(r.id).trim()) ? `id_${String(r.id).trim()}` : `nm_${normHi(kName)}`;
+            byKey.set(kId, r);
+            byNormName.set(normHi(kName), r);
+          }
+        });
+        dsRowLookup.set(ds.id, { byKey, byNormName });
+      });
+
+      // Build output columns
+      const outCols = [];
+      if (mode === '33') {
+        outCols.push({ key: 'jila', label: 'जिला', isNumeric: false });
+      } else {
+        outCols.push({ key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false });
+        if (state.merge.showAnubhag) outCols.push({ key: 'anubhag', label: 'अनुभाग', isNumeric: false });
+        if (state.merge.showTahsil) outCols.push({ key: 'tahsil', label: 'तहसील', isNumeric: false });
+      }
+
+      const selMeta = [];
+      activeSels.forEach((sel, sIdx) => {
+        const entry = dsMap.get(sel.dsId);
+        if (!entry) return;
+        const colObj = (entry.ds.columns || []).find(c => c.key === sel.colKey);
+        if (!colObj) return;
+        const mKey = `mcol_${sIdx}`;
+        const cleanColLabel = fixShudhHindiText(colObj.label || colObj.key);
+        const pdfTag = participatingPdfs.length > 1 ? `[PDF-${entry.idx + 1}] ` : '';
+        outCols.push({
+          key: mKey,
+          label: `${pdfTag}${cleanColLabel}`,
+          isNumeric: !!colObj.isNumeric,
+          isPercent: !!colObj.isPercent,
+          decimals: colObj.decimals,
+          sourcePdfTitle: fixShudhHindiText(entry.ds.title || entry.ds.sourceName || '')
+        });
+        selMeta.push({ mKey, dsId: sel.dsId, colKey: sel.colKey, colObj });
+      });
+
+      // Assemble merged rows + apply optional filters
+      const q = normHi(state.merge.search || '');
+      const fAnu = state.merge.anubhag || '';
+      const fTah = state.merge.tahsil || '';
+
+      const outRows = [];
+      rowOrder.forEach(rKey => {
+        const base = rowBuckets.get(rKey);
+        if (mode === '113') {
+          if (fAnu && base.anubhag !== fAnu) return;
+          if (fTah && base.tahsil !== fTah) return;
+          if (q && !normHi(`${base.kendra} ${base.samiti} ${base.anubhag} ${base.tahsil}`).includes(q)) return;
+        } else {
+          if (q && !normHi(base.jila).includes(q)) return;
+        }
+        const mergedRow = { ...base };
+        selMeta.forEach(({ mKey, dsId, colKey, colObj }) => {
+          const lk = dsRowLookup.get(dsId);
+          let srcRow = lk ? lk.byKey.get(rKey) : null;
+          if (!srcRow && lk) {
+            const fallbackNorm = normHi(mode === '33' ? base.jila : base.kendra);
+            srcRow = lk.byNormName.get(fallbackNorm) || null;
+          }
+          if (srcRow && srcRow[colKey] !== undefined && srcRow[colKey] !== null && srcRow[colKey] !== '') {
+            mergedRow[mKey] = srcRow[colKey];
+          } else {
+            mergedRow[mKey] = colObj.isNumeric ? 0 : '—';
+          }
+        });
+        outRows.push(mergedRow);
+      });
+
+      return { mode, dsList, activeSels, outCols, outRows, participatingPdfs };
+    }
+
+    function renderMergeView() {
+      const all113 = getMergeDatasetsByMode('113');
+      const all33 = getMergeDatasetsByMode('33');
+      const c113 = document.getElementById('merge-count-113');
+      const c33 = document.getElementById('merge-count-33');
+      if (c113) c113.textContent = String(all113.length);
+      if (c33) c33.textContent = String(all33.length);
+
+      // Auto-switch radio if current mode has 0 datasets but the other has uploaded PDFs
+      if (state.merge.mode === '113' && all113.length === 0 && all33.length > 0 && !state.merge.userTouched) {
+        state.merge.mode = '33';
+      } else if (state.merge.mode === '33' && all33.length === 0 && all113.length > 0 && !state.merge.userTouched) {
+        state.merge.mode = '113';
+      }
+
+      document.querySelectorAll('input[name="merge-mode"]').forEach(inp => {
+        inp.checked = (inp.value === state.merge.mode);
+      });
+
+      const is113 = state.merge.mode === '113';
+      const f113Box = document.getElementById('merge-113-filters');
+      if (f113Box) {
+        document.getElementById('merge-chk-anubhag')?.parentElement?.classList.toggle('hidden', !is113);
+        document.getElementById('merge-chk-tahsil')?.parentElement?.classList.toggle('hidden', !is113);
+        document.getElementById('merge-filter-anubhag')?.classList.toggle('hidden', !is113);
+        document.getElementById('merge-filter-tahsil')?.classList.toggle('hidden', !is113);
+      }
+
+      const data = buildMergedMultiPdfData();
+      const badge = document.getElementById('merge-col-count-badge');
+      if (badge) badge.textContent = String(data.activeSels.length);
+
+      // Populate Anubhag / Tahsil filter dropdowns when in 113 mode
+      if (is113) {
+        const anuSet = new Set();
+        const tahSet = new Set();
+        data.dsList.forEach(ds => (ds.rows || []).forEach(r => {
+          if (r.anubhag) anuSet.add(fixShudhHindiText(r.anubhag));
+          if (r.tahsil) tahSet.add(fixShudhHindiText(r.tahsil));
+        }));
+        const aSel = document.getElementById('merge-filter-anubhag');
+        const tSel = document.getElementById('merge-filter-tahsil');
+        if (aSel) {
+          aSel.innerHTML = `<option value="">सभी अनुभाग (${anuSet.size})</option>` + [...anuSet].map(a => `<option value="${a}" ${state.merge.anubhag === a ? 'selected' : ''}>${a}</option>`).join('');
+        }
+        if (tSel) {
+          tSel.innerHTML = `<option value="">सभी तहसील (${tahSet.size})</option>` + [...tahSet].map(t => `<option value="${t}" ${state.merge.tahsil === t ? 'selected' : ''}>${t}</option>`).join('');
+        }
+      }
+
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cardsEl = document.getElementById('merge-pdf-cards');
+      const selUidSet = new Set(data.activeSels.map(s => s.uid));
+
+      if (cardsEl) {
+        if (!data.dsList.length) {
+          cardsEl.innerHTML = `<div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-600">
+            इस मोड (<strong>${is113 ? '113 उपार्जन केन्द्र' : '33 जिलेवार'}</strong>) में अभी कोई PDF अपलोड नहीं है। ऊपर <strong>"+ PDF अपलोड"</strong> बटन से एक साथ कई PDF अपलोड करें या दूसरा रेडियो बटन चुनें।
+          </div>`;
+        } else {
+          const palette = [
+            'border-emerald-300 bg-emerald-50/40',
+            'border-sky-300 bg-sky-50/40',
+            'border-amber-300 bg-amber-50/40',
+            'border-violet-300 bg-violet-50/40',
+            'border-rose-300 bg-rose-50/40'
+          ];
+          cardsEl.innerHTML = data.dsList.map((ds, idx) => {
+            const dataCols = (ds.columns || []).filter(c => c.isNumeric || (c.key !== 'jila' && c.key !== 'kendra' && c.key !== 'anubhag' && c.key !== 'tahsil' && c.key !== 'samiti' && c.key !== 'sno'));
+            const pickedCount = dataCols.filter(c => selUidSet.has(`${ds.id}::${c.key}`)).length;
+            const cardCls = palette[idx % palette.length];
+            return `
+              <details open class="rounded-xl border ${cardCls} overflow-hidden">
+                <summary class="cursor-pointer px-3 py-2 flex items-center justify-between gap-2 bg-white/80 hover:bg-white select-none list-none">
+                  <div class="min-w-0 flex items-center gap-2">
+                    <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-800 text-white">PDF-${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-900 truncate">${esc(fixShudhHindiText(ds.title || ds.sourceName))}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${esc(fixShudhHindiText(ds.dateStr || ''))}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pickedCount ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}">${pickedCount}/${dataCols.length}</span>
+                    <button type="button" data-merge-all-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800">सब</button>
+                    <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 hover:bg-slate-300">हटाएँ</button>
+                  </div>
+                </summary>
+                <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto bg-white/60">
+                  ${dataCols.map(c => {
+                    const uid = `${ds.id}::${c.key}`;
+                    const checked = selUidSet.has(uid);
+                    return `
+                      <label class="flex items-start gap-2 px-2 py-1.5 rounded-lg border text-[11px] cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+                        <input type="checkbox" data-merge-col-uid="${esc(uid)}" data-merge-ds="${esc(ds.id)}" data-merge-key="${esc(c.key)}" ${checked ? 'checked' : ''} class="mt-0.5 accent-emerald-700 shrink-0" />
+                        <span class="leading-snug">${esc(fixShudhHindiText(c.label || c.key))}</span>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              </details>
+            `;
+          }).join('');
+
+          cardsEl.querySelectorAll('input[data-merge-col-uid]').forEach(cb => {
+            cb.addEventListener('change', () => {
+              state.merge.userTouched = true;
+              const uid = cb.dataset.mergeColUid;
+              const dsId = cb.dataset.mergeDs;
+              const colKey = cb.dataset.mergeKey;
+              if (cb.checked) {
+                if (!state.merge.selectedCols.some(x => x.uid === uid)) {
+                  state.merge.selectedCols.push({ uid, dsId, colKey });
+                }
+              } else {
+                state.merge.selectedCols = state.merge.selectedCols.filter(x => x.uid !== uid);
+              }
+              renderMergeView();
+            });
+          });
+
+          cardsEl.querySelectorAll('[data-merge-all-ds]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.preventDefault(); e.stopPropagation();
+              state.merge.userTouched = true;
+              const dsId = btn.dataset.mergeAllDs;
+              const ds = data.dsList.find(d => d.id === dsId);
+              if (!ds) return;
+              (ds.columns || []).filter(c => c.isNumeric).forEach(c => {
+                const uid = `${ds.id}::${c.key}`;
+                if (!state.merge.selectedCols.some(x => x.uid === uid)) {
+                  state.merge.selectedCols.push({ uid, dsId: ds.id, colKey: c.key });
+                }
+              });
+              renderMergeView();
+            });
+          });
+
+          cardsEl.querySelectorAll('[data-merge-none-ds]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.preventDefault(); e.stopPropagation();
+              state.merge.userTouched = true;
+              const dsId = btn.dataset.mergeNoneDs;
+              state.merge.selectedCols = state.merge.selectedCols.filter(x => x.dsId !== dsId);
+              renderMergeView();
+            });
+          });
+        }
+      }
+
+      // Render Selected Columns Order Strip
+      const orderBox = document.getElementById('merge-selected-order-box');
+      const orderWrap = document.getElementById('merge-selected-order');
+      const orderSum = document.getElementById('merge-selected-summary');
+      if (orderBox && orderWrap) {
+        if (data.activeSels.length) {
+          orderBox.classList.remove('hidden');
+          if (orderSum) orderSum.textContent = `${data.participatingPdfs.length} PDF से ${data.activeSels.length} कॉलम चयनित`;
+          const dsIdxMap = new Map(data.dsList.map((d, i) => [d.id, i + 1]));
+          orderWrap.innerHTML = data.activeSels.map((sel, pos) => {
+            const ds = data.dsList.find(d => d.id === sel.dsId);
+            const colObj = ds ? (ds.columns || []).find(c => c.key === sel.colKey) : null;
+            const pNum = dsIdxMap.get(sel.dsId) || 1;
+            const lbl = colObj ? fixShudhHindiText(colObj.label || colObj.key) : sel.colKey;
+            const opts = data.activeSels.map((_, n) => `<option value="${n}" ${n === pos ? 'selected' : ''}>${n + 1}</option>`).join('');
+            return `
+              <div class="inline-flex items-center gap-1 bg-white border border-emerald-300 rounded-lg px-2 py-1 text-[11px] shadow-xs">
+                <select data-merge-pos="${pos}" class="text-[11px] font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded px-1 py-0.5">${opts}</select>
+                <span class="text-[10px] font-bold text-white bg-emerald-700 px-1.5 py-0.2 rounded">P${pNum}</span>
+                <span class="font-semibold text-slate-800 max-w-[160px] truncate" title="${esc(lbl)}">${esc(lbl)}</span>
+                <button type="button" data-merge-mv="${pos}" data-dir="-1" class="px-1 text-slate-500 hover:text-emerald-800 font-bold" ${pos === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" data-merge-mv="${pos}" data-dir="1" class="px-1 text-slate-500 hover:text-emerald-800 font-bold" ${pos === data.activeSels.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" data-merge-rm="${pos}" class="px-1 text-rose-600 hover:text-rose-800 font-bold">×</button>
+              </div>
+            `;
+          }).join('');
+
+          orderWrap.querySelectorAll('select[data-merge-pos]').forEach(selEl => {
+            selEl.addEventListener('change', () => {
+              const from = parseInt(selEl.dataset.mergePos, 10);
+              const to = parseInt(selEl.value, 10);
+              const [moved] = state.merge.selectedCols.splice(from, 1);
+              state.merge.selectedCols.splice(to, 0, moved);
+              renderMergeView();
+            });
+          });
+          orderWrap.querySelectorAll('button[data-merge-mv]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const from = parseInt(btn.dataset.mergeMv, 10);
+              const to = from + parseInt(btn.dataset.dir, 10);
+              if (to < 0 || to >= state.merge.selectedCols.length) return;
+              const [moved] = state.merge.selectedCols.splice(from, 1);
+              state.merge.selectedCols.splice(to, 0, moved);
+              renderMergeView();
+            });
+          });
+          orderWrap.querySelectorAll('button[data-merge-rm]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.merge.userTouched = true;
+              const idx = parseInt(btn.dataset.mergeRm, 10);
+              state.merge.selectedCols.splice(idx, 1);
+              renderMergeView();
+            });
+          });
+        } else {
+          orderBox.classList.add('hidden');
+        }
+      }
+
+      // Render Unified Merged Table
+      const headEl = document.getElementById('merge-table-heading');
+      const metaEl = document.getElementById('merge-table-meta');
+      const wrapEl = document.getElementById('merge-table-wrap');
+      if (headEl) {
+        const defaultTitle = is113
+          ? `जिला मुंगेली — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ, ${data.activeSels.length} कॉलम)`
+          : `छत्तीसगढ़ 33 जिले — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ, ${data.activeSels.length} कॉलम)`;
+        headEl.textContent = (state.merge.customTitle || '').trim() || defaultTitle;
+      }
+      if (metaEl) {
+        metaEl.textContent = `कुल पंक्तियाँ: ${data.outRows.length} • कुल कॉलम: ${data.outCols.length}`;
+      }
+      if (wrapEl) {
+        if (!data.outRows.length || !data.activeSels.length) {
+          wrapEl.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">ऊपर किसी भी PDF से कम से कम एक कॉलम चुनें — सभी चुने हुए कॉलम का एकीकृत डेटा यहाँ तुरंत दिखेगा।</div>';
+        } else {
+          wrapEl.innerHTML = buildTableHTML(data.outRows, data.outCols, {
+            tableClass: 'report-table wrap-headers',
+            totalLabel: is113 ? 'जिला मुंगेली कुल योग' : 'छत्तीसगढ़ 33 जिले योग',
+            highlightMungeli: !is113
+          });
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function exportMergePdf(action) {
+      const data = buildMergedMultiPdfData();
+      if (!data.outRows.length || !data.activeSels.length) {
+        showToast('कृपया पहले कम से कम एक PDF कॉलम चुनें।', 'error');
+        return;
+      }
+      const is113 = data.mode === '113';
+      const title = (state.merge.customTitle || '').trim() || (is113
+        ? `जिला मुंगेली — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`
+        : `छत्तीसगढ़ 33 जिले — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`);
+      const pdfSourcesLine = data.participatingPdfs.map(({ ds, idx }) => `PDF-${idx + 1}: ${fixShudhHindiText(ds.title || ds.sourceName)}`).join(' | ');
+      const tbl = buildTableHTML(data.outRows, data.outCols, {
+        tableClass: 'pdf-table',
+        totalLabel: is113 ? 'जिला मुंगेली कुल योग' : 'छत्तीसगढ़ 33 जिले योग',
+        highlightMungeli: !is113
+      });
+      const sec = buildPdfSectionHtml(
+        title,
+        `दिनांक: ${new Date().toLocaleDateString('hi-IN')} | चयनित कॉलम: ${data.activeSels.length}`,
+        pdfSourcesLine,
+        tbl,
+        []
+      );
+      const orient = data.outCols.length > 7 ? 'landscape' : 'portrait';
+      const fname = is113 ? 'Mungeli_Multi_PDF_Merged_113.pdf' : 'CG_33_Jile_Multi_PDF_Merged.pdf';
+      generatePdfFromSections([sec], fname, action, orient);
+    }
+
+    function exportMergeExcel() {
+      const data = buildMergedMultiPdfData();
+      if (!data.outRows.length || !data.activeSels.length) {
+        showToast('कृपया पहले कम से कम एक PDF कॉलम चुनें।', 'error');
+        return;
+      }
+      const is113 = data.mode === '113';
+      const title = (state.merge.customTitle || '').trim() || (is113
+        ? `जिला मुंगेली — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`
+        : `छत्तीसगढ़ 33 जिले — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`);
+      exportExcelWorkbook([{
+        name: is113 ? 'मर्ज_113_केन्द्र' : 'मर्ज_33_जिले',
+        sectionTitle: title,
+        columns: data.outCols,
+        rows: data.outRows,
+        metaOverride: {
+          title,
+          dateStr: `दिनांक: ${new Date().toLocaleDateString('hi-IN')} | कुल पीडीएफ: ${data.participatingPdfs.length}`,
+          metaLines: []
+        }
+      }], is113 ? 'Mungeli_Multi_PDF_Merged_113.xlsx' : 'CG_33_Jile_Multi_PDF_Merged.xlsx');
+    }
+
     // =========================================================
     // 7D. ORIGINAL PDF FORMAT VIEWER (100% EXACT PORTAL FONT & LAYOUT)
     // =========================================================
@@ -5784,6 +6355,7 @@
     function renderAll() {
       renderHome();
       renderMasterSummaryView();
+      renderMergeView();
       renderVaultView();
       renderCentersView();
       renderAnubhagView();
@@ -5801,7 +6373,8 @@
       if (tab === 'install') { updatePwaInstallUi(); runPwaDiagnostics(); }
       if (tab === 'percent') { renderPercentView(); }
       if (tab === 'origpdf') { renderOrigPdfSelector(); renderOrigPdfCanvas(); }
-      ['home', 'summary', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'percent', 'origpdf', 'pdfpack', 'install'].forEach(t => {
+      if (tab === 'merge') { renderMergeView(); }
+      ['home', 'summary', 'merge', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'percent', 'origpdf', 'pdfpack', 'install'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -7399,6 +7972,72 @@
       document.getElementById('btn-percent-pdf')?.addEventListener('click', () => exportPercentPdf('download'));
       document.getElementById('btn-percent-share')?.addEventListener('click', () => exportPercentPdf('share'));
       document.getElementById('btn-percent-xlsx')?.addEventListener('click', () => exportPercentExcel());
+
+      // Multi-PDF Cross-Column Merger Listeners
+      document.querySelectorAll('input[name="merge-mode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          if (!radio.checked) return;
+          state.merge.mode = radio.value;
+          state.merge.selectedCols = [];
+          state.merge.userTouched = false;
+          state.merge.anubhag = '';
+          state.merge.tahsil = '';
+          state.merge.search = '';
+          const sInp = document.getElementById('merge-search-input');
+          if (sInp) sInp.value = '';
+          renderMergeView();
+        });
+      });
+      document.getElementById('merge-chk-anubhag')?.addEventListener('change', (e) => {
+        state.merge.showAnubhag = e.target.checked;
+        renderMergeView();
+      });
+      document.getElementById('merge-chk-tahsil')?.addEventListener('change', (e) => {
+        state.merge.showTahsil = e.target.checked;
+        renderMergeView();
+      });
+      document.getElementById('merge-filter-anubhag')?.addEventListener('change', (e) => {
+        state.merge.anubhag = e.target.value;
+        renderMergeView();
+      });
+      document.getElementById('merge-filter-tahsil')?.addEventListener('change', (e) => {
+        state.merge.tahsil = e.target.value;
+        renderMergeView();
+      });
+      document.getElementById('merge-search-input')?.addEventListener('input', (e) => {
+        state.merge.search = e.target.value;
+        renderMergeView();
+      });
+      document.getElementById('merge-custom-title')?.addEventListener('input', (e) => {
+        state.merge.customTitle = e.target.value;
+        renderMergeView();
+      });
+      document.getElementById('btn-merge-select-first-each')?.addEventListener('click', () => {
+        state.merge.userTouched = true;
+        state.merge.selectedCols = [];
+        getMergeDatasetsByMode(state.merge.mode).forEach(ds => {
+          const firstNum = (ds.columns || []).find(c => c.isNumeric);
+          if (firstNum) {
+            state.merge.selectedCols.push({ uid: `${ds.id}::${firstNum.key}`, dsId: ds.id, colKey: firstNum.key });
+          }
+        });
+        renderMergeView();
+      });
+      document.getElementById('btn-merge-clear-all')?.addEventListener('click', () => {
+        state.merge.userTouched = true;
+        state.merge.selectedCols = [];
+        renderMergeView();
+      });
+      document.getElementById('merge-quick-upload')?.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length) {
+          await handleMultipleFilesUpload(e.target.files);
+          switchTab('merge');
+          e.target.value = '';
+        }
+      });
+      document.getElementById('btn-merge-pdf')?.addEventListener('click', () => exportMergePdf('download'));
+      document.getElementById('btn-merge-share')?.addEventListener('click', () => exportMergePdf('share'));
+      document.getElementById('btn-merge-xlsx')?.addEventListener('click', () => exportMergeExcel());
 
       document.getElementById('origpdf-file-select')?.addEventListener('change', (e) => {
         state.activeOrigPdfId = e.target.value;
