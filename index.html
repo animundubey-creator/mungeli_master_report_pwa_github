@@ -102,6 +102,94 @@
       font-weight: 800 !important;
       border: 1px solid #94a3b8 !important;
     }
+    .col-dd { position: relative; display: inline-block; max-width: 100%; }
+    .col-dd > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #0f5132;
+      color: #064e3b;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 215px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      transition: background 0.15s;
+    }
+    .col-dd > summary::-webkit-details-marker { display: none; }
+    .col-dd > summary:hover { background: #ecfdf5; }
+    .col-dd[open] > summary { background: #0f5132; color: #ffffff; }
+    .col-dd-menu {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 5px);
+      z-index: 60;
+      width: min(420px, 92vw);
+      max-height: 360px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
+      padding: 8px;
+    }
+    .col-dd-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #0f172a;
+      border: 1px solid transparent;
+      line-height: 1.25;
+    }
+    .col-dd-item:hover { background: #f0fdf4; border-color: #bbf7d0; }
+    .col-dd-order-sel {
+      width: 44px;
+      padding: 2px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #064e3b;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 6px;
+      text-align: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .col-dd-move-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .col-dd-move-btn:hover { background: #0f5132; color: #ffffff; border-color: #0f5132; }
+    .col-dd-item:hover { background: #f0fdf4; }
+    .col-dd-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #0f5132;
+      margin-top: 1px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .col-dd-item.is-hidden { color: #94a3b8; text-decoration: line-through; }
     .report-table th.banner-th {
       background: #064e3b;
       color: #fef08a;
@@ -443,8 +531,11 @@
         <button data-tab="home" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> अपलोड / होम
         </button>
+        <button data-tab="summary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> मुंगेली सारांश <span id="summary-pdf-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/90 text-emerald-950 font-bold">0</span>
+        </button>
         <button data-tab="vault" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
-          <i data-lucide="archive" class="w-3.5 h-3.5"></i> वॉल्ट व सारांश <span id="vault-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">0</span>
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i> सेव्ड वॉल्ट <span id="vault-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">0</span>
         </button>
         <button data-tab="centers" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="building-2" class="w-3.5 h-3.5"></i> 113 केन्द्र
@@ -769,6 +860,63 @@
       </div>
     </section>
 
+    <!-- TAB: MUNGELI MASTER SUMMARY (ALL UPLOADED PDFs CONSOLIDATED) -->
+    <section id="view-summary" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> जिला मुंगेली — एकीकृत समग्र सारांश
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-emerald-950">समस्त अपलोड पीडीएफ का मुंगेली जिला सारांश</h2>
+            <p id="master-summary-meta" class="text-xs text-slate-600 mt-0.5">सभी अपलोड रिपोर्ट्स के अलग-अलग हेडिंग का मुंगेली जिला वार व्यवस्थित सारांश</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-master-summary-pdf" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> A4 PDF डाउनलोड
+            </button>
+            <button id="btn-master-summary-share" class="px-3 py-1.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp शेयर
+            </button>
+            <button id="btn-master-summary-xlsx" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Excel डाउनलोड
+            </button>
+          </div>
+        </div>
+
+        <!-- Uploaded PDF Selector Pills + Layout Toggle -->
+        <div class="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="files" class="w-3.5 h-3.5 text-emerald-700"></i>
+              सारांश में शामिल पीडीएफ / रिपोर्ट्स चुनें:
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-summary-dedupe" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition">✨ डुप्लिकेट हेडिंग हटाएँ</button>
+              <button id="btn-summary-select-all" type="button" class="text-[11px] font-semibold text-emerald-700 hover:underline">सभी पीडीएफ व हेडिंग चुनें</button>
+              <span class="text-slate-300">|</span>
+              <select id="master-summary-layout" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-slate-50 font-semibold text-slate-700">
+                <option value="unified">एकल व्यवस्थित समग्र सारणी (सभी पीडीएफ एक साथ)</option>
+                <option value="cards">अलग-अलग रिपोर्ट वार विवरण कार्ड (अनुभाग योग सहित)</option>
+              </select>
+            </div>
+          </div>
+          <div id="master-summary-dataset-chips" class="flex flex-wrap gap-1.5"></div>
+          <div class="mt-2 flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-emerald-900">हेडिंग फ़िल्टर (पीडीएफ वार):</span>
+            <div id="master-summary-heading-filters" class="flex flex-wrap items-center gap-2"></div>
+            <span id="master-summary-active-head-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">सभी सक्रिय</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Mungeli KPI Strip -->
+      <div id="master-summary-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+      <!-- Consolidated Mungeli Summary Output -->
+      <div id="master-summary-output" class="space-y-3"></div>
+    </section>
+
     <!-- TAB 2: 113 CENTERS (ALL / FILTERED) -->
     <section id="view-centers" class="hidden space-y-3">
       <div id="vault-switcher-centers" class="inline-vault-bar"></div>
@@ -849,6 +997,11 @@
           </div>
         </div>
         <div id="anubhag-meta-bar" class="text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100"></div>
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-emerald-900 shrink-0">हेडिंग फ़िल्टर:</span>
+          <div id="anubhag-heading-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
+          <button id="btn-anubhag-head-all" type="button" class="text-[11px] font-semibold text-emerald-700 underline shrink-0">सभी कॉलम</button>
+        </div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div id="table-anubhag-wrap" class="table-wrap max-h-[68vh]"></div>
@@ -879,6 +1032,11 @@
           </div>
         </div>
         <div id="tahsil-meta-bar" class="text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100"></div>
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-amber-900 shrink-0">हेडिंग फ़िल्टर:</span>
+          <div id="tahsil-heading-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
+          <button id="btn-tahsil-head-all" type="button" class="text-[11px] font-semibold text-amber-700 underline shrink-0">सभी कॉलम</button>
+        </div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div id="table-tahsil-wrap" class="table-wrap max-h-[68vh]"></div>
@@ -909,7 +1067,12 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-2.5 px-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-bold text-emerald-900 shrink-0">हेडिंग फ़िल्टर:</span>
+        <div id="ekjai-heading-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
+        <button id="btn-ekjai-head-all" type="button" class="text-[11px] font-semibold text-emerald-700 underline shrink-0">सभी कॉलम</button>
+      </div>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-100 font-bold text-xs sm:text-sm text-emerald-900">
           1. अनुभाग-वार एकजाई योग (3 अनुभाग)
         </div>
@@ -2361,7 +2524,13 @@
       vTahsil: { selected: 'पथरिया', sortCol: 'kendra', sortDir: 'asc' },
       f33: { search: '', sortCol: '', sortDir: 'asc' },
       selectedHeads113: [], // empty = all headings
-      selectedHeads33: []   // empty = all headings
+      selectedHeads33: [],  // empty = all headings
+      summaryExcludedIds: [], // empty = include ALL uploaded PDFs in Mungeli Master Summary
+      summaryHiddenHeadings: {}, // { 'dsId::colKey': true } -> excluded from Mungeli Master Summary
+      colOrder113: [], // custom user-selected column order for 113/Anubhag/Tahsil/Ekjai
+      colOrder33: [],  // custom user-selected column order for 33 Districts
+      summaryHeadingOrder: {}, // { dsId: [colKey1, colKey2, ...] } custom heading order per PDF in Master Summary
+      summaryLayout: 'unified'
     };
 
     function loadSavedFromStorage() {
@@ -4069,57 +4238,155 @@
     }
 
     function getColHeadingKey(c) {
-      const sg = (c.superGroup || '').trim();
-      const g = (c.group || '').trim();
-      if (sg && g) return `${sg} — ${g}`;
-      if (g) return g;
-      return c.label;
+      const parts = [];
+      if (c.superGroup && c.superGroup.trim()) parts.push(c.superGroup.trim());
+      if (c.group && c.group.trim()) parts.push(c.group.trim());
+      if (c.label && c.label.trim()) parts.push(c.label.trim());
+      return parts.join(' → ') || c.key;
     }
 
-    function getHeadingOptions(columns) {
-      const opts = [];
+    const LOCKED_PRIMARY_KEYS = new Set(['name', 'count']);
+
+    function getOrderedHeadingNames(columns, modeTag, includeNonPrimaryText = true) {
+      const baseOpts = [];
       const seen = new Set();
       columns.forEach(c => {
-        if (!c.isNumeric) return;
+        if (LOCKED_PRIMARY_KEYS.has(c.key)) return;
+        if (!c.isNumeric && !includeNonPrimaryText) return;
         const hName = getColHeadingKey(c);
         if (!seen.has(hName)) {
           seen.add(hName);
-          opts.push(hName);
+          baseOpts.push({ name: hName, key: c.key, isMeta: !c.isNumeric });
         }
       });
-      return opts;
+      const orderArr = modeTag === '33' ? (state.colOrder33 || []) : (state.colOrder113 || []);
+      if (!orderArr.length) return baseOpts;
+      const byName = new Map(baseOpts.map(o => [o.name, o]));
+      const ordered = [];
+      orderArr.forEach(n => { if (byName.has(n)) { ordered.push(byName.get(n)); byName.delete(n); } });
+      byName.forEach(o => ordered.push(o));
+      return ordered;
     }
 
+    function getHeadingOptions(columns, includeNonPrimaryText = true) {
+      return getOrderedHeadingNames(columns, '113', includeNonPrimaryText);
+    }
+
+    function reorderHeadingPosition(modeTag, hName, targetIdx) {
+      const ds = modeTag === '33' ? state.ds33 : state.ds113;
+      const list = getOrderedHeadingNames(ds.columns || [], modeTag, true).map(o => o.name);
+      const curIdx = list.indexOf(hName);
+      if (curIdx === -1) return;
+      const clamped = Math.max(0, Math.min(list.length - 1, targetIdx));
+      if (curIdx === clamped) return;
+      list.splice(curIdx, 1);
+      list.splice(clamped, 0, hName);
+      if (modeTag === '33') state.colOrder33 = list;
+      else state.colOrder113 = list;
+      renderAll();
+    }
+
+    // Filters columns AND applies user's custom column sequence (क्रमांक) seamlessly across UI, PDF & Excel!
     function filterColumnsByHeadings(columns, selectedHeads, keepNonNumeric = true) {
-      if (!selectedHeads || !selectedHeads.length) return columns;
-      return columns.filter(c => {
-        if (!c.isNumeric) return keepNonNumeric;
-        const hName = getColHeadingKey(c);
-        return selectedHeads.includes(hName) || selectedHeads.includes(c.group) || selectedHeads.includes(c.label);
+      const is33Cols = columns.some(c => c.key === 'jila');
+      const orderArr = is33Cols ? (state.colOrder33 || []) : (state.colOrder113 || []);
+      let filtered = columns;
+      if (selectedHeads && selectedHeads.length) {
+        const hiddenSet = new Set(selectedHeads.filter(x => x.startsWith('HIDE::')).map(x => x.slice(6)));
+        if (hiddenSet.size > 0) {
+          filtered = columns.filter(c => {
+            if (LOCKED_PRIMARY_KEYS.has(c.key)) return keepNonNumeric || c.isNumeric;
+            if (!c.isNumeric) {
+              if (!keepNonNumeric) return false;
+              return !hiddenSet.has(getColHeadingKey(c));
+            }
+            return !hiddenSet.has(getColHeadingKey(c));
+          });
+        } else {
+          filtered = columns.filter(c => {
+            if (!c.isNumeric) return keepNonNumeric;
+            const hName = getColHeadingKey(c);
+            return selectedHeads.includes(hName) || selectedHeads.includes(c.group) || selectedHeads.includes(c.label);
+          });
+        }
+      }
+      if (!orderArr.length) return filtered;
+      const lockedCols = filtered.filter(c => LOCKED_PRIMARY_KEYS.has(c.key));
+      const movableCols = filtered.filter(c => !LOCKED_PRIMARY_KEYS.has(c.key));
+      const rankMap = new Map(orderArr.map((n, i) => [n, i]));
+      movableCols.sort((a, b) => {
+        const ra = rankMap.has(getColHeadingKey(a)) ? rankMap.get(getColHeadingKey(a)) : 9999;
+        const rb = rankMap.has(getColHeadingKey(b)) ? rankMap.get(getColHeadingKey(b)) : 9999;
+        return ra - rb;
       });
+      return [...lockedCols, ...movableCols];
     }
 
     function renderHeadingChips(containerId, columns, selectedArr, modeTag) {
       const el = document.getElementById(containerId);
       if (!el) return;
-      const opts = getHeadingOptions(columns);
-      el.innerHTML = opts.map(h => {
-        const active = selectedArr.length === 0 || selectedArr.includes(h);
-        const explicit = selectedArr.includes(h);
-        const cls = explicit
-          ? 'bg-emerald-700 text-white border-emerald-700 font-bold shadow-xs'
-          : (active ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-emerald-50' : 'bg-white text-slate-400 border-slate-200 line-through');
-        return `<button type="button" data-head-mode="${modeTag}" data-head-name="${h.replace(/"/g, '&quot;')}" class="head-chip-btn text-[11px] px-2.5 py-1 rounded-lg border transition ${cls}">${h}</button>`;
+      const wasOpen = !!el.querySelector('details.col-dd[open]');
+      const isEkjai = containerId === 'ekjai-heading-chips';
+      const opts = getOrderedHeadingNames(columns, modeTag, !isEkjai);
+      const hiddenSet = new Set((selectedArr || []).filter(x => x.startsWith('HIDE::')).map(x => x.slice(6)));
+      const activeCount = opts.filter(o => !hiddenSet.has(o.name)).length;
+      const hasCustomOrder = (modeTag === '33' ? state.colOrder33 : state.colOrder113).length > 0;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      const totalOpts = opts.length;
+      const itemsHtml = opts.map((o, idx) => {
+        const isVis = !hiddenSet.has(o.name);
+        const posOpts = Array.from({ length: totalOpts }, (_, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${n + 1}</option>`).join('');
+        const tag = o.isMeta ? '<span class="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-800 font-bold shrink-0">कॉलम</span>' : '';
+        return `
+          <div class="col-dd-item ${isVis ? '' : 'is-hidden'}">
+            <input type="checkbox" class="head-dd-chk" data-head-mode="${modeTag}" data-head-name="${esc(o.name)}" ${isVis ? 'checked' : ''} />
+            <select class="col-dd-order-sel head-dd-order" title="कॉलम क्रमांक चुनें" data-head-mode="${modeTag}" data-head-name="${esc(o.name)}">${posOpts}</select>
+            <span class="flex-1 text-[11.5px] leading-tight cursor-pointer head-dd-label" data-head-mode="${modeTag}" data-head-name="${esc(o.name)}">${esc(o.name)}</span>
+            ${tag}
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" class="col-dd-move-btn head-dd-move" title="ऊपर ले जाएँ" data-head-mode="${modeTag}" data-head-name="${esc(o.name)}" data-move-idx="${idx - 1}" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+              <button type="button" class="col-dd-move-btn head-dd-move" title="नीचे ले जाएँ" data-head-mode="${modeTag}" data-head-name="${esc(o.name)}" data-move-idx="${idx + 1}" ${idx === totalOpts - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+            </div>
+          </div>
+        `;
       }).join('');
+
+      el.innerHTML = `
+        <details class="col-dd" ${wasOpen ? 'open' : ''}>
+          <summary>
+            <span>📋 कॉलम चुनें व क्रम जमाएँ (${activeCount}/${totalOpts})${hasCustomOrder ? ' ★' : ''}</span>
+            <span style="font-size:10px;">▾</span>
+          </summary>
+          <div class="col-dd-menu">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+              <span class="text-[11px] font-bold text-emerald-900">क्रमांक चुनें या टिक हटाएँ</span>
+              <div class="flex items-center gap-2">
+                <button type="button" class="head-dd-all text-[11px] font-bold text-emerald-700 hover:underline" data-head-mode="${modeTag}">सभी व मूल क्रम</button>
+                <button type="button" class="head-dd-close text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
+              </div>
+            </div>
+            <div class="space-y-0.5">${itemsHtml}</div>
+          </div>
+        </details>
+      `;
     }
 
     function toggleHeadingSelection(modeTag, hName) {
       const key = modeTag === '33' ? 'selectedHeads33' : 'selectedHeads113';
-      const cur = state[key];
-      if (cur.includes(hName)) {
-        state[key] = cur.filter(x => x !== hName);
+      const ds = modeTag === '33' ? state.ds33 : state.ds113;
+      const allOpts = getOrderedHeadingNames(ds.columns || [], modeTag, true);
+      const token = 'HIDE::' + hName;
+      const cur = (state[key] || []).filter(x => x.startsWith('HIDE::'));
+      if (cur.includes(token)) {
+        state[key] = cur.filter(x => x !== token);
       } else {
-        state[key] = [...cur, hName];
+        if (cur.length + 1 >= allOpts.length) {
+          showToast('कम से कम 1 कॉलम चयनित रहना आवश्यक है।', 'error');
+          renderAll();
+          return;
+        }
+        state[key] = [...cur, token];
       }
       renderAll();
     }
@@ -4131,12 +4398,14 @@
       state.vAnubhag.sortCol = defaultKey;
       state.vTahsil.sortCol = defaultKey;
       state.selectedHeads113 = [];
+      state.colOrder113 = [];
     }
 
     function reset33SortDefaults() {
       state.f33.sortCol = '';
       state.f33.sortDir = 'asc';
       state.selectedHeads33 = [];
+      state.colOrder33 = [];
     }
 
     function renderHome() {
@@ -4228,6 +4497,433 @@
         ${buildTableHTML([], filteredAnubhagCols, { tableClass: tblCls, customRows: aRows, showTotal: false })}
       `;
       return { html33, html113 };
+    }
+
+
+    // =========================================================
+    // 7B. DEDICATED MUNGELI MASTER SUMMARY (ALL UPLOADED PDFs)
+    // =========================================================
+    function getAllSummaryDatasets() {
+      const list = [];
+      const seen = new Set();
+      const pushDs = (ds) => {
+        if (!ds || !ds.id || seen.has(ds.id)) return;
+        seen.add(ds.id);
+        list.push(ds);
+      };
+      // Include all uploaded/saved Vault datasets first (newest first)
+      (state.savedDatasets || []).forEach(pushDs);
+      // Always include currently active 113 & 33 datasets if not already in Vault
+      if (state.ds113) pushDs(state.ds113);
+      if (state.ds33) pushDs(state.ds33);
+      return list;
+    }
+
+    function getOrderedSummaryCols(ds) {
+      const base = (ds.columns || []).filter(c => c.isNumeric);
+      const ord = (state.summaryHeadingOrder && state.summaryHeadingOrder[ds.id]) || [];
+      if (!ord.length) return base;
+      const byKey = new Map(base.map(c => [c.key, c]));
+      const out = [];
+      ord.forEach(k => { if (byKey.has(k)) { out.push(byKey.get(k)); byKey.delete(k); } });
+      byKey.forEach(c => out.push(c));
+      return out;
+    }
+
+    function reorderSummaryHeading(dsId, colKey, targetIdx) {
+      const allDs = getAllSummaryDatasets();
+      const ds = allDs.find(x => x.id === dsId);
+      if (!ds) return;
+      const keys = getOrderedSummaryCols(ds).map(c => c.key);
+      const curIdx = keys.indexOf(colKey);
+      if (curIdx === -1) return;
+      const clamped = Math.max(0, Math.min(keys.length - 1, targetIdx));
+      if (curIdx === clamped) return;
+      keys.splice(curIdx, 1);
+      keys.splice(clamped, 0, colKey);
+      state.summaryHeadingOrder[dsId] = keys;
+      renderMasterSummaryView();
+    }
+
+    function extractMungeliSummaryForDataset(ds, applyFilter = true) {
+      const allNumCols = getOrderedSummaryCols(ds);
+      const numCols = applyFilter
+        ? allNumCols.filter(c => !(state.summaryHiddenHeadings && state.summaryHiddenHeadings[`${ds.id}::${c.key}`]))
+        : allNumCols;
+      const is33 = ds.mode === '33';
+      const items = [];
+      if (is33) {
+        const mungeliRow = (ds.rows || []).find(r => normHi(r.jila) === normHi('मुंगेली'));
+        const tot33 = computeTotalsRow(ds.rows || [], ds.columns || [], 'jila', 'राज्य योग');
+        if (ds.pdfTotalRow) {
+          numCols.forEach(c => {
+            if (ds.pdfTotalRow[c.key] !== undefined && ds.pdfTotalRow[c.key] !== null) tot33[c.key] = ds.pdfTotalRow[c.key];
+          });
+        }
+        numCols.forEach(c => {
+          const fullHeading = [c.superGroup, c.group, c.label].filter(Boolean).join(' → ');
+          let rankTxt = '—';
+          if (mungeliRow) {
+            const sorted = sortRows(ds.rows || [], c.key, 'desc', ds.columns || []);
+            const rIdx = sorted.findIndex(r => normHi(r.jila) === normHi('मुंगेली'));
+            if (rIdx >= 0) rankTxt = `राज्य रैंक: #${rIdx + 1}/${ds.rows.length} (छ.ग. योग: ${fmtVal(tot33[c.key], c)})`;
+          }
+          items.push({
+            heading: fixShudhHindiText(fullHeading),
+            mungeliVal: mungeliRow ? fmtVal(mungeliRow[c.key], c) : '—',
+            detail: rankTxt,
+            rawVal: mungeliRow ? mungeliRow[c.key] : null,
+            col: c
+          });
+        });
+      } else {
+        const totMungeli = computeTotalsRow(ds.rows || [], ds.columns || [], 'kendra', 'मुंगेली जिला योग');
+        const anubhagNames = ['पथरिया', 'मुंगेली', 'लोरमी'];
+        const anubhagTots = {};
+        anubhagNames.forEach(a => {
+          const aRows = (ds.rows || []).filter(r => r.anubhag === a);
+          anubhagTots[a] = computeTotalsRow(aRows, ds.columns || [], 'kendra', a);
+        });
+        numCols.forEach(c => {
+          const fullHeading = [c.superGroup, c.group, c.label].filter(Boolean).join(' → ');
+          const breakdown = anubhagNames.map(a => `${a}: ${fmtVal(anubhagTots[a][c.key], c)}`).join(' | ');
+          items.push({
+            heading: fixShudhHindiText(fullHeading),
+            mungeliVal: fmtVal(totMungeli[c.key], c),
+            detail: breakdown,
+            rawVal: totMungeli[c.key],
+            col: c
+          });
+        });
+      }
+      return {
+        ds,
+        modeLabel: is33 ? '33 जिले रिपोर्ट (मुंगेली पंक्ति)' : `113 उपार्जन केन्द्र (${(ds.rows || []).length} केन्द्र)`,
+        items
+      };
+    }
+
+    function buildMasterSummaryUnifiedTable(selectedDsList, forPdf = false) {
+      const tblCls = forPdf ? 'pdf-table' : 'report-table';
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let bodyRows = '';
+      let globalSn = 0;
+
+      let visibleDsIdx = 0;
+      selectedDsList.forEach((ds) => {
+        const summary = extractMungeliSummaryForDataset(ds, true);
+        if (!summary.items.length) return;
+        const dsIdx = visibleDsIdx++;
+        const cleanTitle = fixShudhHindiText(ds.title || ds.sourceName || 'रिपोर्ट');
+        const cleanDate = fixShudhHindiText(ds.dateStr || '');
+        bodyRows += `
+          <tr class="subtotal-row">
+            <td class="center-col font-extrabold">${dsIdx + 1}</td>
+            <td colspan="3" style="text-align:left; font-weight:800; color:#064e3b; background:#dcfce7 !important;">
+              ${esc(cleanTitle)} <span style="font-weight:600; color:#334155;">(${esc(summary.modeLabel)}${cleanDate ? ' • ' + esc(cleanDate) : ''})</span>
+            </td>
+          </tr>
+        `;
+        summary.items.forEach(it => {
+          globalSn++;
+          bodyRows += `
+            <tr>
+              <td class="center-col font-medium">${globalSn}</td>
+              <td class="kendra-col" style="white-space:normal; line-height:1.3;">${esc(it.heading)}</td>
+              <td class="num-col font-bold" style="color:#065f46; background:#f0fdf4;">${esc(it.mungeliVal)}</td>
+              <td class="kendra-col" style="white-space:normal; font-size:${forPdf ? '8px' : '11.5px'}; color:#334155; line-height:1.3;">${esc(it.detail)}</td>
+            </tr>
+          `;
+        });
+      });
+
+      const colgroup = forPdf
+        ? '<colgroup><col style="width:5%"><col style="width:37%"><col style="width:18%"><col style="width:40%"></colgroup>'
+        : '';
+
+      return `
+        <table class="${tblCls}">
+          ${colgroup}
+          <thead>
+            <tr>
+              <th colspan="4" class="banner-th">जिला मुंगेली (छ.ग.) — समस्त अपलोड पीडीएफ का एकीकृत सारांश (${selectedDsList.length} रिपोर्ट्स)</th>
+            </tr>
+            <tr>
+              <th class="center-col">क्र.</th>
+              <th>रिपोर्ट हेडिंग / मद का विवरण</th>
+              <th class="num-col">मुंगेली जिला मान / योग</th>
+              <th>अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी) एवं राज्य स्थिति</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bodyRows || '<tr><td colspan="4" class="center-col py-6 text-slate-500">कृपया सारांश देखने के लिए ऊपर से कम से कम एक रिपोर्ट चुनें।</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderMasterSummaryView() {
+      const allDs = getAllSummaryDatasets();
+      const badgeEl = document.getElementById('summary-pdf-count-badge');
+      if (badgeEl) badgeEl.textContent = String(allDs.length);
+
+      const chipsEl = document.getElementById('master-summary-dataset-chips');
+      const kpiEl = document.getElementById('master-summary-kpi-strip');
+      const outEl = document.getElementById('master-summary-output');
+      const metaEl = document.getElementById('master-summary-meta');
+      if (!chipsEl || !outEl) return;
+
+      const selectedDs = allDs.filter(ds => !state.summaryExcludedIds.includes(ds.id));
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      if (metaEl) {
+        metaEl.textContent = `कुल उपलब्ध रिपोर्ट्स: ${allDs.length} • चयनित: ${selectedDs.length} • केवल जिला मुंगेली (113 उपार्जन केन्द्र एवं राज्य तुलना)`;
+      }
+
+      chipsEl.innerHTML = allDs.map(ds => {
+        const active = !state.summaryExcludedIds.includes(ds.id);
+        const tag = ds.mode === '33' ? '33 जिले' : '113 केन्द्र';
+        return `
+          <button type="button" data-sum-ds-id="${esc(ds.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition flex items-center gap-1.5 ${active ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+            <span>${active ? '✓' : '+'}</span>
+            <span class="truncate max-w-[220px]">${esc(ds.title || ds.sourceName)}</span>
+            <span class="text-[9px] px-1.5 py-0.2 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${tag}</span>
+          </button>
+        `;
+      }).join('');
+
+      chipsEl.querySelectorAll('[data-sum-ds-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-sum-ds-id');
+          if (state.summaryExcludedIds.includes(id)) {
+            state.summaryExcludedIds = state.summaryExcludedIds.filter(x => x !== id);
+          } else {
+            state.summaryExcludedIds.push(id);
+          }
+          renderMasterSummaryView();
+        });
+      });
+
+      // Render Per-PDF Heading Filters as sleek Checkbox Dropdown Boxes!
+      const headFilterWrap = document.getElementById('master-summary-heading-filters');
+      let activeHeadingsTotal = 0;
+      let allHeadingsTotal = 0;
+      if (headFilterWrap) {
+        const openDsIds = new Set([...headFilterWrap.querySelectorAll('details.col-dd[open]')].map(d => d.getAttribute('data-sum-dd-id')));
+        headFilterWrap.innerHTML = selectedDs.map((ds, dsIdx) => {
+          const numCols = getOrderedSummaryCols(ds);
+          allHeadingsTotal += numCols.length;
+          const activeCnt = numCols.filter(c => !state.summaryHiddenHeadings[`${ds.id}::${c.key}`]).length;
+          activeHeadingsTotal += activeCnt;
+          const shortTitle = fixShudhHindiText(ds.title || ds.sourceName || 'रिपोर्ट').slice(0, 28);
+          const totN = numCols.length;
+          const items = numCols.map((c, idx) => {
+            const hKey = `${ds.id}::${c.key}`;
+            const isVis = !state.summaryHiddenHeadings[hKey];
+            const lbl = fixShudhHindiText([c.superGroup, c.group, c.label].filter(Boolean).join(' → '));
+            const posOpts = Array.from({ length: totN }, (_, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${n + 1}</option>`).join('');
+            return `
+              <div class="col-dd-item ${isVis ? '' : 'is-hidden'}">
+                <input type="checkbox" data-sum-head-key="${esc(hKey)}" ${isVis ? 'checked' : ''} />
+                <select class="col-dd-order-sel" title="क्रमांक चुनें" data-sum-ord-ds="${esc(ds.id)}" data-sum-ord-col="${esc(c.key)}">${posOpts}</select>
+                <span class="flex-1 text-[11.5px] leading-tight">${esc(lbl)}</span>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="col-dd-move-btn" title="ऊपर" data-sum-mv-ds="${esc(ds.id)}" data-sum-mv-col="${esc(c.key)}" data-sum-mv-idx="${idx - 1}" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+                  <button type="button" class="col-dd-move-btn" title="नीचे" data-sum-mv-ds="${esc(ds.id)}" data-sum-mv-col="${esc(c.key)}" data-sum-mv-idx="${idx + 1}" ${idx === totN - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          return `
+            <details class="col-dd" data-sum-dd-id="${esc(ds.id)}" ${openDsIds.has(ds.id) ? 'open' : ''}>
+              <summary>
+                <span class="truncate max-w-[190px]">${dsIdx + 1}. ${esc(shortTitle)} (${activeCnt}/${numCols.length})</span>
+                <span style="font-size:10px;">▾</span>
+              </summary>
+              <div class="col-dd-menu">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                  <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <button type="button" data-sum-ds-all="${esc(ds.id)}" class="text-emerald-700 hover:underline">सभी चुनें</button>
+                    <span class="text-slate-300">|</span>
+                    <button type="button" data-sum-ds-none="${esc(ds.id)}" class="text-rose-600 hover:underline">सब हटाएँ</button>
+                  </div>
+                  <button type="button" class="head-dd-close text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
+                </div>
+                <div class="space-y-0.5">${items}</div>
+              </div>
+            </details>
+          `;
+        }).join('') || '<span class="text-xs text-slate-500">पहले ऊपर से पीडीएफ चुनें</span>';
+
+        const activeBadge = document.getElementById('master-summary-active-head-badge');
+        if (activeBadge) activeBadge.textContent = `${activeHeadingsTotal} / ${allHeadingsTotal} हेडिंग सक्रिय`;
+
+        headFilterWrap.querySelectorAll('input[data-sum-head-key]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const k = chk.getAttribute('data-sum-head-key');
+            if (chk.checked) delete state.summaryHiddenHeadings[k];
+            else state.summaryHiddenHeadings[k] = true;
+            renderMasterSummaryView();
+          });
+        });
+        headFilterWrap.querySelectorAll('select[data-sum-ord-ds]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            reorderSummaryHeading(sel.getAttribute('data-sum-ord-ds'), sel.getAttribute('data-sum-ord-col'), Number(sel.value));
+          });
+        });
+        headFilterWrap.querySelectorAll('button[data-sum-mv-ds]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            reorderSummaryHeading(btn.getAttribute('data-sum-mv-ds'), btn.getAttribute('data-sum-mv-col'), Number(btn.getAttribute('data-sum-mv-idx')));
+          });
+        });
+        headFilterWrap.querySelectorAll('[data-sum-ds-all]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-sum-ds-all');
+            Object.keys(state.summaryHiddenHeadings).forEach(k => { if (k.startsWith(id + '::')) delete state.summaryHiddenHeadings[k]; });
+            renderMasterSummaryView();
+          });
+        });
+        headFilterWrap.querySelectorAll('[data-sum-ds-none]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-sum-ds-none');
+            const targetDs = allDs.find(x => x.id === id);
+            if (targetDs) (targetDs.columns || []).filter(c => c.isNumeric).forEach(c => { state.summaryHiddenHeadings[`${id}::${c.key}`] = true; });
+            renderMasterSummaryView();
+          });
+        });
+      }
+      const totalHeadingsCount = activeHeadingsTotal;
+      const count113 = selectedDs.filter(ds => ds.mode === '113').length;
+      const count33 = selectedDs.filter(ds => ds.mode === '33').length;
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <div class="text-[11px] text-slate-500 font-semibold">चयनित पीडीएफ / रिपोर्ट्स</div>
+            <div class="text-lg font-extrabold text-emerald-900 mt-0.5">${selectedDs.length} रिपोर्ट्स</div>
+          </div>
+          <div class="bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <div class="text-[11px] text-slate-500 font-semibold">मुंगेली 113-केन्द्र रिपोर्ट्स</div>
+            <div class="text-lg font-extrabold text-emerald-800 mt-0.5">${count113}</div>
+          </div>
+          <div class="bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <div class="text-[11px] text-slate-500 font-semibold">33-जिला तुलना रिपोर्ट्स</div>
+            <div class="text-lg font-extrabold text-amber-800 mt-0.5">${count33}</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <div class="text-[11px] text-slate-500 font-semibold">कुल संकलित हेडिंग / मानक</div>
+            <div class="text-lg font-extrabold text-slate-800 mt-0.5">${totalHeadingsCount}</div>
+          </div>
+        `;
+      }
+
+      if (state.summaryLayout === 'cards') {
+        outEl.innerHTML = selectedDs.map((ds, idx) => {
+          const sum = extractMungeliSummaryForDataset(ds);
+          const rowsHtml = sum.items.map((it, i) => `
+            <tr>
+              <td class="center-col font-medium">${i + 1}</td>
+              <td class="kendra-col" style="white-space:normal;">${esc(it.heading)}</td>
+              <td class="num-col font-bold text-emerald-900 bg-emerald-50/60">${esc(it.mungeliVal)}</td>
+              <td class="kendra-col text-xs text-slate-600" style="white-space:normal;">${esc(it.detail)}</td>
+            </tr>
+          `).join('');
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="bg-emerald-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold">${idx + 1}. ${esc(fixShudhHindiText(ds.title || ds.sourceName))}</div>
+                  <div class="text-[11px] text-emerald-100 mt-0.5">${esc(fixShudhHindiText(ds.dateStr || ''))} • ${esc(sum.modeLabel)}</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th class="center-col">क्र.</th>
+                      <th>हेडिंग / मानक</th>
+                      <th class="num-col">जिला मुंगेली</th>
+                      <th>अनुभाग वार / राज्य स्थिति</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">कोई रिपोर्ट चयनित नहीं है।</div>';
+      } else {
+        outEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="table-wrap">
+              ${buildMasterSummaryUnifiedTable(selectedDs, false)}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function exportMasterSummaryPdf(action) {
+      const allDs = getAllSummaryDatasets();
+      const selectedDs = allDs.filter(ds => !state.summaryExcludedIds.includes(ds.id));
+      if (!selectedDs.length) {
+        showToast('कृपया सारांश के लिए कम से कम एक रिपोर्ट चुनें।', 'error');
+        return;
+      }
+      const todayStr = new Date().toLocaleDateString('hi-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const tbl = buildMasterSummaryUnifiedTable(selectedDs, true);
+      const sec = buildPdfSectionHtml(
+        'जिला मुंगेली — समस्त अपलोड पीडीएफ का एकीकृत समग्र सारांश',
+        `दिनांक :- ${todayStr} | कुल संकलित रिपोर्ट्स: ${selectedDs.length}`,
+        '',
+        tbl,
+        selectedDs.map((d, i) => `${i + 1}. ${fixShudhHindiText(d.title || d.sourceName)}`)
+      );
+      generatePdfFromSections([sec], 'Mungeli_Samagra_Saransh_Report.pdf', action, 'portrait');
+    }
+
+    function exportMasterSummaryExcel() {
+      const allDs = getAllSummaryDatasets();
+      const selectedDs = allDs.filter(ds => !state.summaryExcludedIds.includes(ds.id));
+      if (!selectedDs.length) {
+        showToast('कृपया सारांश के लिए कम से कम एक रिपोर्ट चुनें।', 'error');
+        return;
+      }
+      const flatRows = [];
+      selectedDs.forEach((ds, idx) => {
+        const sum = extractMungeliSummaryForDataset(ds);
+        flatRows.push({
+          _rowType: 'subtotal',
+          reportName: `${idx + 1}. ${fixShudhHindiText(ds.title || ds.sourceName)}`,
+          heading: fixShudhHindiText(ds.dateStr || sum.modeLabel),
+          mungeliVal: '',
+          detail: sum.modeLabel
+        });
+        sum.items.forEach(it => {
+          flatRows.push({
+            reportName: fixShudhHindiText(ds.sourceName || ds.title || ''),
+            heading: it.heading,
+            mungeliVal: it.mungeliVal,
+            detail: it.detail
+          });
+        });
+      });
+      const cols = [
+        { key: 'reportName', label: 'पीडीएफ / रिपोर्ट का नाम', isNumeric: false },
+        { key: 'heading', label: 'हेडिंग / मद का विवरण', isNumeric: false },
+        { key: 'mungeliVal', label: 'मुंगेली जिला मान / योग', isNumeric: false },
+        { key: 'detail', label: 'अनुभाग-वार विवरण एवं राज्य स्थिति', isNumeric: false }
+      ];
+      exportExcelWorkbook([{
+        name: 'मुंगेली_समग्र_सारांश',
+        sectionTitle: `समस्त ${selectedDs.length} अपलोड रिपोर्ट्स का एकीकृत सारांश`,
+        columns: cols,
+        rows: flatRows,
+        metaOverride: {
+          title: 'जिला मुंगेली — समस्त अपलोड पीडीएफ का एकीकृत समग्र सारांश',
+          dateStr: `कुल संकलित रिपोर्ट्स: ${selectedDs.length} • केवल जिला मुंगेली`,
+          metaLines: []
+        }
+      }], 'Mungeli_Samagra_Saransh_Report.xlsx');
     }
 
     function renderVaultView() {
@@ -4353,7 +5049,9 @@
 
       const rows = sortRows(d.rows.filter(r => r.anubhag === state.vAnubhag.selected), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
       document.getElementById('anubhag-meta-bar').innerHTML = `<span><strong>जिला: मुंगेली | अनुभाग: ${state.vAnubhag.selected}</strong> (${rows.length} उपार्जन केन्द्र)</span><span>${d.dateStr}</span>`;
-      document.getElementById('table-anubhag-wrap').innerHTML = buildTableHTML(rows, d.columns, {
+      renderHeadingChips('anubhag-heading-chips', d.columns, state.selectedHeads113, '113');
+      const visColsAnubhag = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
+      document.getElementById('table-anubhag-wrap').innerHTML = buildTableHTML(rows, visColsAnubhag, {
         sortCol: state.vAnubhag.sortCol,
         sortDir: state.vAnubhag.sortDir,
         onHeaderClickId: 'anubhag',
@@ -4380,7 +5078,9 @@
       const rows = sortRows(d.rows.filter(r => r.tahsil === state.vTahsil.selected), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
       const anubhagName = rows[0]?.anubhag || '';
       document.getElementById('tahsil-meta-bar').innerHTML = `<span><strong>अनुभाग: ${anubhagName} | तहसील: ${state.vTahsil.selected}</strong> (${rows.length} उपार्जन केन्द्र)</span><span>${d.dateStr}</span>`;
-      document.getElementById('table-tahsil-wrap').innerHTML = buildTableHTML(rows, d.columns, {
+      renderHeadingChips('tahsil-heading-chips', d.columns, state.selectedHeads113, '113');
+      const visColsTahsil = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
+      document.getElementById('table-tahsil-wrap').innerHTML = buildTableHTML(rows, visColsTahsil, {
         sortCol: state.vTahsil.sortCol,
         sortDir: state.vTahsil.sortDir,
         onHeaderClickId: 'tahsil',
@@ -4390,7 +5090,7 @@
 
     function getEkjaiTables() {
       const d = state.ds113;
-      const numCols = d.columns.filter(c => c.isNumeric);
+      const numCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, false).filter(c => c.isNumeric);
 
       const anubhagCols = [
         { key: 'name', label: 'अनुभाग का नाम', isNumeric: false },
@@ -4435,6 +5135,7 @@
 
     function renderEkjaiView() {
       const d = state.ds113;
+      renderHeadingChips('ekjai-heading-chips', d.columns, state.selectedHeads113, '113');
       document.getElementById('ekjai-sub').textContent = `${d.title} | ${d.dateStr}`;
       const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
       document.getElementById('table-ekjai-anubhag').innerHTML = buildTableHTML([], anubhagCols, { customRows: aRows, showTotal: false });
@@ -4558,6 +5259,7 @@
 
     function renderAll() {
       renderHome();
+      renderMasterSummaryView();
       renderVaultView();
       renderCentersView();
       renderAnubhagView();
@@ -4571,7 +5273,7 @@
     function switchTab(tab) {
       state.activeTab = tab;
       if (tab === 'install') { updatePwaInstallUi(); runPwaDiagnostics(); }
-      ['home', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'pdfpack', 'install'].forEach(t => {
+      ['home', 'summary', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'pdfpack', 'install'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -5754,7 +6456,48 @@
       });
 
       // Clickable table header sorting + heading chip toggles
+      document.querySelector('main').addEventListener('change', e => {
+        const chk = e.target.closest('.head-dd-chk');
+        if (chk) {
+          toggleHeadingSelection(chk.dataset.headMode, chk.dataset.headName);
+          return;
+        }
+        const ordSel = e.target.closest('.head-dd-order');
+        if (ordSel) {
+          reorderHeadingPosition(ordSel.dataset.headMode, ordSel.dataset.headName, Number(ordSel.value));
+          return;
+        }
+      });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('details.col-dd')) {
+          document.querySelectorAll('details.col-dd[open]').forEach(d => d.removeAttribute('open'));
+        }
+      });
       document.querySelector('main').addEventListener('click', e => {
+        const ddClose = e.target.closest('.head-dd-close');
+        if (ddClose) {
+          const det = ddClose.closest('details.col-dd');
+          if (det) det.removeAttribute('open');
+          return;
+        }
+        const mvBtn = e.target.closest('.head-dd-move');
+        if (mvBtn) {
+          reorderHeadingPosition(mvBtn.dataset.headMode, mvBtn.dataset.headName, Number(mvBtn.dataset.moveIdx));
+          return;
+        }
+        const lblSpan = e.target.closest('.head-dd-label');
+        if (lblSpan) {
+          toggleHeadingSelection(lblSpan.dataset.headMode, lblSpan.dataset.headName);
+          return;
+        }
+        const ddAll = e.target.closest('.head-dd-all');
+        if (ddAll) {
+          const is33Mode = ddAll.dataset.headMode === '33';
+          state[is33Mode ? 'selectedHeads33' : 'selectedHeads113'] = [];
+          state[is33Mode ? 'colOrder33' : 'colOrder113'] = [];
+          renderAll();
+          return;
+        }
         const chip = e.target.closest('.head-chip-btn');
         if (chip) {
           toggleHeadingSelection(chip.dataset.headMode, chip.dataset.headName);
@@ -5804,8 +6547,9 @@
       function exportAnubhag(action) {
         const a = state.vAnubhag.selected;
         const d = state.ds113;
+        const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const rows = sortRows(d.rows.filter(r => r.anubhag === a), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
-        const tbl = buildTableHTML(rows, d.columns, { tableClass: 'pdf-table', totalLabel: `${a} अनुभाग योग` });
+        const tbl = buildTableHTML(rows, visCols, { tableClass: 'pdf-table', totalLabel: `${a} अनुभाग योग` });
         const sec = buildPdfSectionHtml(`${d.title} — अनुभाग: ${a} (${rows.length} केन्द्र)`, d.dateStr, getSortBadgeText(d.columns, state.vAnubhag.sortCol, state.vAnubhag.sortDir), tbl);
         generatePdfFromSections([sec], `Anubhag_${a}.pdf`, action, 'portrait');
       }
@@ -5814,16 +6558,18 @@
       document.getElementById('btn-anubhag-xlsx').addEventListener('click', () => {
         const a = state.vAnubhag.selected;
         const d = state.ds113;
+        const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const rows = sortRows(d.rows.filter(r => r.anubhag === a), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
-        exportExcelWorkbook([{ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: d.columns, rows }], `Anubhag_${a}.xlsx`);
+        exportExcelWorkbook([{ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: visCols, rows }], `Anubhag_${a}.xlsx`);
       });
       document.getElementById('btn-anubhag-all-xlsx').addEventListener('click', () => {
         const d = state.ds113;
+        const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const { anubhagCols, aRows } = getEkjaiTables();
         const sheets = [{ name: 'एकजाई_अनुभाग', sectionTitle: 'तीनों अनुभाग एकजाई योग', columns: anubhagCols, rows: aRows }];
         ANUBHAG_ORDER.forEach(a => {
           const rows = sortRows(d.rows.filter(r => r.anubhag === a), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
-          sheets.push({ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: d.columns, rows });
+          sheets.push({ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: visCols, rows });
         });
         exportExcelWorkbook(sheets, 'Mungeli_All_3_Anubhag_Report.xlsx');
       });
@@ -5831,8 +6577,9 @@
       function exportTahsil(action) {
         const t = state.vTahsil.selected;
         const d = state.ds113;
+        const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const rows = sortRows(d.rows.filter(r => r.tahsil === t), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
-        const tbl = buildTableHTML(rows, d.columns, { tableClass: 'pdf-table', totalLabel: `${t} तहसील योग` });
+        const tbl = buildTableHTML(rows, visCols, { tableClass: 'pdf-table', totalLabel: `${t} तहसील योग` });
         const sec = buildPdfSectionHtml(`${d.title} — तहसील: ${t} (${rows.length} केन्द्र)`, d.dateStr, getSortBadgeText(d.columns, state.vTahsil.sortCol, state.vTahsil.sortDir), tbl);
         generatePdfFromSections([sec], `Tahsil_${t}.pdf`, action, 'portrait');
       }
@@ -5841,16 +6588,18 @@
       document.getElementById('btn-tahsil-xlsx').addEventListener('click', () => {
         const t = state.vTahsil.selected;
         const d = state.ds113;
+        const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const rows = sortRows(d.rows.filter(r => r.tahsil === t), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
-        exportExcelWorkbook([{ name: `तहसील_${t}`, sectionTitle: `तहसील: ${t} (${rows.length} केन्द्र)`, columns: d.columns, rows }], `Tahsil_${t}.xlsx`);
+        exportExcelWorkbook([{ name: `तहसील_${t}`, sectionTitle: `तहसील: ${t} (${rows.length} केन्द्र)`, columns: visCols, rows }], `Tahsil_${t}.xlsx`);
       });
       document.getElementById('btn-tahsil-all-xlsx').addEventListener('click', () => {
         const d = state.ds113;
+        const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const { tahsilCols, tRows } = getEkjaiTables();
         const sheets = [{ name: 'एकजाई_तहसील', sectionTitle: 'सभी 6 तहसील एकजाई योग', columns: tahsilCols, rows: tRows }];
         TAHSIL_ORDER.forEach(x => {
           const rows = sortRows(d.rows.filter(r => r.tahsil === x.tahsil), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
-          sheets.push({ name: `तहसील_${x.tahsil}`, sectionTitle: `तहसील: ${x.tahsil} (${rows.length} केन्द्र)`, columns: d.columns, rows });
+          sheets.push({ name: `तहसील_${x.tahsil}`, sectionTitle: `तहसील: ${x.tahsil} (${rows.length} केन्द्र)`, columns: visCols, rows });
         });
         exportExcelWorkbook(sheets, 'Mungeli_All_6_Tahsil_Report.xlsx');
       });
@@ -5903,6 +6652,51 @@
         const sec = buildPdfSectionHtml(d.title, d.dateStr, getSortBadgeText(d.columns, state.f33.sortCol, state.f33.sortDir), tbl);
         generatePdfFromSections([sec], 'CG_33_Jile_Report.pdf', action, 'portrait');
       }
+
+      // Dedicated Mungeli Master Summary Tab Handlers
+      document.getElementById('btn-master-summary-pdf')?.addEventListener('click', () => exportMasterSummaryPdf('download'));
+      document.getElementById('btn-master-summary-share')?.addEventListener('click', () => exportMasterSummaryPdf('share'));
+      document.getElementById('btn-master-summary-xlsx')?.addEventListener('click', () => exportMasterSummaryExcel());
+      document.getElementById('btn-summary-select-all')?.addEventListener('click', () => {
+        state.summaryExcludedIds = [];
+        state.summaryHiddenHeadings = {};
+        state.summaryHeadingOrder = {};
+        renderMasterSummaryView();
+      });
+      document.getElementById('btn-summary-dedupe')?.addEventListener('click', () => {
+        const allDs = getAllSummaryDatasets();
+        const selectedDs = allDs.filter(ds => !state.summaryExcludedIds.includes(ds.id));
+        const seenNorm = new Set();
+        let removedCount = 0;
+        selectedDs.forEach(ds => {
+          (ds.columns || []).filter(c => c.isNumeric).forEach(c => {
+            const hKey = `${ds.id}::${c.key}`;
+            if (state.summaryHiddenHeadings[hKey]) return;
+            const normLbl = normHi([c.group, c.label].filter(Boolean).join(' '));
+            const normShort = normHi(c.label || '');
+            if (seenNorm.has(normLbl) || (normShort.length >= 6 && seenNorm.has(normShort))) {
+              state.summaryHiddenHeadings[hKey] = true;
+              removedCount++;
+            } else {
+              seenNorm.add(normLbl);
+              if (normShort.length >= 6) seenNorm.add(normShort);
+            }
+          });
+        });
+        renderMasterSummaryView();
+        showToast(removedCount > 0 ? `${removedCount} डुप्लिकेट हेडिंग हटा दिए गए।` : 'कोई डुप्लिकेट हेडिंग नहीं मिला।', 'success');
+      });
+      ['btn-anubhag-head-all', 'btn-tahsil-head-all', 'btn-ekjai-head-all'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          state.selectedHeads113 = [];
+          renderAll();
+        });
+      });
+      document.getElementById('master-summary-layout')?.addEventListener('change', (e) => {
+        state.summaryLayout = e.target.value || 'unified';
+        renderMasterSummaryView();
+      });
+
       document.getElementById('btn-33-pdf').addEventListener('click', () => export33('download'));
       document.getElementById('btn-33-share').addEventListener('click', () => export33('share'));
       document.getElementById('btn-33-xlsx').addEventListener('click', () => {
