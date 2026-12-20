@@ -552,6 +552,12 @@
         <button data-tab="districts" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="map" class="w-3.5 h-3.5"></i> 33 जिले
         </button>
+        <button data-tab="percent" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="percent" class="w-3.5 h-3.5"></i> प्रतिशत विश्लेषण
+        </button>
+        <button data-tab="origpdf" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> मूल PDF प्रारूप
+        </button>
         <button data-tab="pdfpack" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF / Excel पैक
         </button>
@@ -1130,6 +1136,95 @@
     </section>
 
     <!-- TAB 7: SELECTIVE PDF PACK / SHARE BUILDER -->
+    <!-- TAB: PERCENTAGE ANALYSIS (जिलेवार एवं उपार्जन केन्द्र वार प्रतिशत विश्लेषण) -->
+    <section id="view-percent" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+              <i data-lucide="percent" class="w-3.5 h-3.5"></i> प्रतिशत विश्लेषण (Percentage Analytics)
+            </div>
+            <h2 id="percent-view-title" class="text-base sm:text-lg font-extrabold text-emerald-950">जिलेवार एवं उपार्जन केन्द्र वार प्रतिशत विश्लेषण</h2>
+            <p id="percent-view-sub" class="text-xs text-slate-600 mt-0.5">किसी भी अपलोड पीडीएफ का स्वतः प्रतिशत (%) विश्लेषण — आधार कॉलम के सापेक्ष</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-percent-pdf" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> A4 PDF डाउनलोड
+            </button>
+            <button id="btn-percent-share" class="px-3 py-1.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp शेयर
+            </button>
+            <button id="btn-percent-xlsx" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Excel डाउनलोड
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">1. रिपोर्ट / पीडीएफ चुनें:</label>
+            <select id="percent-ds-select" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-2 bg-slate-50 font-semibold text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">2. आधार कॉलम (100% बेस) चुनें:</label>
+            <select id="percent-base-select" class="w-full text-xs border border-emerald-300 rounded-xl px-2.5 py-2 bg-emerald-50 font-semibold text-emerald-900"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">3. स्तर / व्यू चुनें:</label>
+            <select id="percent-scope-select" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-2 bg-slate-50 font-semibold text-slate-800">
+              <option value="rows">सभी पंक्तियाँ (33 जिले / 113 केन्द्र)</option>
+              <option value="anubhag">अनुभाग वार (3 अनुभाग — केवल 113 केन्द्र)</option>
+              <option value="tahsil">तहसील वार (6 तहसील — केवल 113 केन्द्र)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="table-percent-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ORIGINAL PDF FORMAT VIEWER (मूल पीडीएफ फॉन्ट व प्रारूप में देखें / प्रिंट करें) -->
+    <section id="view-origpdf" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+              <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> 100% मूल पोर्टल फॉन्ट एवं प्रारूप
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-emerald-950">अपलोड पीडीएफ का मूल प्रारूप (बिना किसी फॉंट बदलाव के)</h2>
+            <p class="text-xs text-slate-600 mt-0.5">अपलोड किए गए पीडीएफ को ठीक उसी फॉन्ट, मात्रा और टेबल प्रारूप में देखें, ज़ूम करें या डाउनलोड करें।</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> नया PDF चुनें
+              <input id="origpdf-quick-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+            </label>
+            <button id="btn-origpdf-zoom-out" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">− ज़ूम</button>
+            <button id="btn-origpdf-zoom-in" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">+ ज़ूम</button>
+            <button id="btn-origpdf-share" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp शेयर (PDF)
+            </button>
+            <button id="btn-origpdf-download" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> मूल PDF डाउनलोड
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-bold text-slate-700">अपलोड पीडीएफ चुनें:</span>
+          <select id="origpdf-file-select" class="text-xs border border-slate-300 rounded-xl px-2.5 py-1.5 bg-slate-50 font-semibold text-slate-800 min-w-[220px]"></select>
+          <span id="origpdf-page-info" class="text-xs text-slate-500 ml-auto"></span>
+        </div>
+      </div>
+
+      <div id="origpdf-canvas-container" class="bg-slate-100 rounded-2xl border border-slate-200 p-3 sm:p-4 overflow-auto flex flex-col items-center gap-4 min-h-[380px]">
+        <div class="text-center py-12 text-slate-500 text-sm">
+          अभी कोई पीडीएफ अपलोड नहीं हुआ है। ऊपर <strong>"नया PDF चुनें"</strong> या होम टैब से कोई भी PDF अपलोड करें — उसका 100% मूल फॉन्ट प्रारूप यहाँ दिखेगा।
+        </div>
+      </div>
+    </section>
+
     <section id="view-pdfpack" class="hidden space-y-4">
       <div id="vault-switcher-pdfpack" class="inline-vault-bar"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -1476,39 +1571,52 @@
     </div>
   </div>
 
-  <!-- DIRECT WHATSAPP SHARE READY MODAL (Zero-Delay Fresh Gesture for Android + WhatsApp Web for Desktop) -->
-  <div id="wa-share-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <i data-lucide="send" class="w-5 h-5"></i>
+  <!-- LIVE FULL-SCREEN PDF PREVIEW & WHATSAPP SHARE STUDIO -->
+  <div id="wa-share-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[60] flex items-center justify-center p-1.5 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full h-[94vh] shadow-2xl flex flex-col overflow-hidden border border-emerald-200">
+      <!-- Top Header -->
+      <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 flex items-center justify-center shrink-0">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
           </div>
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">PDF तैयार है — WhatsApp पर भेजें</h3>
-            <p id="wa-share-fname" class="text-[11px] text-slate-500 break-all"></p>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-extrabold leading-tight truncate">PDF प्रीव्यू एवं WhatsApp शेयर</h3>
+            <p id="wa-share-fname" class="text-[11px] text-emerald-200/90 truncate"></p>
           </div>
         </div>
-        <button id="btn-close-wa-modal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-pdf-prev-zoom-out" type="button" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold" title="ज़ूम कम करें">−</button>
+          <span id="pdf-prev-zoom-label" class="text-[11px] font-bold text-emerald-100 min-w-[38px] text-center">100%</span>
+          <button id="btn-pdf-prev-zoom-in" type="button" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold" title="ज़ूम बढ़ाएँ">+</button>
+          <button id="btn-close-wa-modal" type="button" class="p-1.5 ml-1 rounded-lg bg-white/15 hover:bg-rose-600 text-white transition" title="बंद करें">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
-      <div id="wa-share-hint" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 leading-relaxed"></div>
+      <!-- Sticky Action Bar -->
+      <div class="bg-slate-50 border-b border-slate-200 px-3 py-2 flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-wa-native-share" type="button" class="flex-1 min-w-[150px] text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white px-3 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i> WhatsApp पर PDF फ़ाइल शेयर करें
+        </button>
+        <a id="btn-wa-just-download" href="#" download="" class="flex-1 min-w-[130px] text-xs font-bold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white px-3 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5 no-underline transition">
+          <i data-lucide="download" class="w-4 h-4"></i> PDF डाउनलोड करें
+        </a>
+        <button id="btn-wa-print-pdf" type="button" class="text-xs font-bold bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-emerald-950 px-3 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i> प्रिंट / Save PDF
+        </button>
+        <a id="btn-wa-open-tab" href="#" target="_blank" rel="noopener" class="text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 px-2.5 py-2.5 rounded-xl flex items-center justify-center gap-1 no-underline" title="नए टैब में PDF खोलें">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
 
-      <div class="space-y-2">
-        <button id="btn-wa-native-share" class="w-full text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
-          <i data-lucide="share-2" class="w-4 h-4"></i> सीधे WhatsApp पर PDF शेयर करें (मोबाइल / PWA)
-        </button>
-        <button id="btn-wa-web-open" class="w-full text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2">
-          <i data-lucide="message-circle" class="w-4 h-4"></i> PDF डाउनलोड करें व WhatsApp Web खोलें (कंप्यूटर)
-        </button>
-        <a id="btn-wa-just-download" href="#" download="" class="w-full text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 no-underline">
-          <i data-lucide="file-down" class="w-4 h-4"></i> सीधे फ़ोन / कंप्यूटर में PDF डाउनलोड करें
-        </a>
-        <a id="btn-wa-open-tab" href="#" target="_blank" rel="noopener" class="w-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-xl flex items-center justify-center gap-2 no-underline">
-          <i data-lucide="external-link" class="w-4 h-4"></i> नए टैब में PDF खोलें / प्रिंट करें (मोबाइल व्यू)
-        </a>
+      <!-- Subtle Inline Status / Info Strip -->
+      <div id="wa-share-hint" class="bg-emerald-50/90 border-b border-emerald-200 px-3.5 py-1.5 text-[11px] sm:text-xs text-emerald-900 leading-snug shrink-0"></div>
+
+      <!-- Live Scrollable A4 PDF Pages Preview -->
+      <div id="pdf-preview-scroll" class="flex-1 overflow-auto bg-slate-200/90 p-2.5 sm:p-5">
+        <div id="pdf-preview-pages" class="mx-auto flex flex-col items-center gap-4 transition-all duration-150" style="width:100%;"></div>
       </div>
     </div>
   </div>
@@ -1919,10 +2027,48 @@
     function fixShudhHindiText(str) {
       if (str === null || str === undefined) return '';
       let t = String(str)
-        .replace(/\u0000/g, '')
+        .replace(/\uFFFD/g, '\u0000')
         .replace(/[\u200B-\u200D\uFEFF]/g, '')
         .replace(/\u00A0/g, ' ')
         .normalize('NFC');
+
+      // 0A. UNIVERSAL CID-Devanagari \u0000 Reconstruction Engine (for ALL cgpaddyonline.co.in PDFs!)
+      // Before stripping \u0000, reconstruct missing ligatures, vowels (ी, ों, ें), reph (र्) & visual-order chhoti-i (ि)
+      const nullFixes = [
+        [/केन्?द्र\u0000+/g, 'केन्द्रों'],
+        [/किसान\u0000+/g, 'किसानों'],
+        [/उपाज\u0000+न/g, 'उपार्जन'],
+        [/उपा\u0000*ज\u0000+त/g, 'उपार्जित'],
+        [/\u0000+रपोट\u0000+|रपोट\u0000+/g, 'रिपोर्ट'],
+        [/वष\u0000+/g, 'वर्ष'],
+        [/खरीद\u0000+/g, 'खरीदी'],
+        [/चौक\u0000+/g, 'चौकी'],
+        [/मै\u0000+प\u0000+ग/g, 'मैपिंग'],
+        [/ल\u0000+य/g, 'लक्ष्य'],
+        [/\u0000+ंमाक|\u0000+मांक/g, 'क्रमांक'],
+        [/\u0000+ं\s*:/g, 'क्रं:'],
+        [/क\u0000+(?=[\s\)\.,:;\-]|$)/g, 'की'],
+        [/म\u0000+(?=[\s\)\.,:;\-]|$)/g, 'में'],
+        [/क\u0000+डागांव/g, 'कोंडागांव'],
+        [/का\u0000+केर/g, 'कांकेर'],
+        [/दुग\u0000+/g, 'दुर्ग'],
+        [/कवधा\u0000+/g, 'कवर्धा'],
+        [/पे\u0000+ा/g, 'पेन्ड्रा'],
+        [/चा\u0000+ा/g, 'चाम्पा'],
+        [/स\u0000{2,}/g, 'सक्ती'],
+        [/\u0000+ारा/g, 'द्वारा'],
+        [/\u0000+स्थित/g, 'स्थिति'],
+        [/\u0000+मलस\u0000+|िमलस\u0000+/g, 'मिलर्स'],
+        [/सम\u0000+प\u0000+त|स\u0000+म\u0000+र्?प\u0000+त/g, 'समर्पित'],
+        [/अव\u0000+ध/g, 'अवधि']
+      ];
+      nullFixes.forEach(([re, rep]) => { t = t.replace(re, rep); });
+
+      // 0B. Universal Visual-Order chhoti-i matra (ि): in Chrome/wkhtmltopdf CID Devanagari PDFs,
+      // \u0000 immediately BEFORE a consonant (like \u0000जलेवार, भौ\u0000तक, अ\u0000धक, \u0000दनांक) is ALWAYS 'ि' on that consonant!
+      t = t.replace(/\u0000+(([\u0915-\u0939\u0958-\u095F]\u094D)*[\u0915-\u0939\u0958-\u095F])/g, '$1\u093F');
+      // Strip any remaining unmapped null placeholders
+      t = t.replace(/\u0000+/g, '');
       // 1. Fix Chrome PDF word-initial visual-order chhoti-i matra & broken "द्वारा" BEFORE stripping spaces before matras
       t = t.replace(/(^|[\s\(\[\-\/])\u093F(([\u0915-\u0939\u0958-\u095F]\u094D)*[\u0915-\u0939\u0958-\u095F])/g, '$1$2\u093F');
       t = t.replace(/(^|\s)ारा(?=\s|$)/g, '$1द्वारा');
@@ -1933,7 +2079,7 @@
       const spacedFixes = [
         [/प्र\s*ति\s*द\s*न|प्रित\s*दन|प्रित\s*दिन/g, 'प्रतिदिन'],
         [/द\s*ना\s*ं?\s*क|दनां\s*क|दनांक/g, 'दिनांक'],
-        [/कु\s*ल\s+उ\s*पा(?:\s*र्जि\s*त|\s*ज\s*त)?/g, 'कुल उपार्जित'],
+        [/कु\s*ल\s+उ\s*पा(?:\s*र्जि\s*त|\s*ज\s*त)(?=\s|$)/g, 'कुल उपार्जित'],
         [/कु\s*ल/g, 'कुल'],
         [/ख\s*री\s*दी?/g, 'खरीदी'],
         [/उ\s*ठा\s*व/g, 'उठाव'],
@@ -1979,7 +2125,19 @@
         [/बफर\s*िलिमट/g, 'बफर लिमिट'],
         [/स\s*म\s*य\s*:-/g, 'समय :-'],
         [/स्थि\s*ति\s+म(?![ें])/g, 'स्थिति में'],
-        [/जा\s*न\s*का\s*री/g, 'जानकारी']
+        [/जा\s*न\s*का\s*री/g, 'जानकारी'],
+        [/भौ\s*ति?\s*क(?![ा-ौ])/g, 'भौतिक'],
+        [/(^|\s)ज\s*ले\s*वा\s*र/g, '$1जिलेवार'],
+        [/नि?\s*री?\s*क्ष\s*ण|न\s+रक्ष\s+ण|नरक्षण/g, 'निरीक्षण'],
+        [/मै\s*पिं?\s*ग|मै\s+पग|मैपग(?![ा-ौ])/g, 'मैपिंग'],
+        [/(^|\s)अ\s*धि?\s*क(?=\s|$)/g, '$1अधिक'],
+        [/उ\s*पा\s*ज\s*न/g, 'उपार्जन'],
+        [/(^|\s)ं\s*मा\s*क/g, '$1क्रमांक'],
+        [/केन्द्र\s+क(?=\s*$|\s+संख्या)/g, 'केन्द्र की'],
+        [/(^|\s)क(?=\s+(?:संख्या|जानकारी|स्थिति|तुलना|मात्रा|खरीदी|आवक|वसूली|बचत))/g, '$1की'],
+        [/हो\s+चुके\s+उपार्जन\s+केन्द्र\s+की\s+संख्या/g, 'हो चुके उपार्जन केन्द्रों की संख्या'],
+        [/शेष\s+उपार्जन\s+केन्द्र\s+की\s+संख्या/g, 'शेष उपार्जन केन्द्रों की संख्या'],
+        [/^\*\*+|\*\*+$/g, '']
       ];
       spacedFixes.forEach(([re, rep]) => { t = t.replace(re, rep); });
       return t.replace(/\s+/g, ' ').trim();
@@ -2161,7 +2319,23 @@
       if (ds.mode === '33' && Array.isArray(ds.columns)) {
         const numCols33 = ds.columns.filter(c => c.isNumeric);
         const blob33 = [ds.title || '', ds.dateStr || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.group || ''} ${c.label || ''}`)].join(' ');
-        if (numCols33.length === 14) {
+        if (numCols33.length === 5 && (/भौ\s*ति?क|सत्यापन|नि?\s*रक्ष\s*ण|मै\s*पिं?ग|रिपोर्ट\s*क्रं\.?\s*:\s*19|inspection/i.test(blob33))) {
+          ds.title = 'जिलेवार उपार्जन केन्द्र के भौतिक सत्यापन की जानकारी (खरीदी उपरांत) — रिपोर्ट क्रं. 19';
+          const r19Spec = [
+            'कुल उपार्जन केन्द्र की संख्या',
+            'एक बार भौतिक सत्यापन हो चुके उपार्जन केन्द्रों की संख्या',
+            'एक से अधिक बार भौतिक सत्यापन हो चुके उपार्जन केन्द्रों की संख्या',
+            'भौतिक सत्यापन हेतु शेष उपार्जन केन्द्रों की संख्या',
+            'आज दिनांक को भौतिक सत्यापन हो चुके उपार्जन केन्द्रों की संख्या'
+          ];
+          numCols33.forEach((cm, i) => {
+            cm.superGroup = '';
+            cm.group = '';
+            cm.label = r19Spec[i];
+            cm.isInt = true;
+            cm.isPercent = false;
+          });
+        } else if (numCols33.length === 14) {
           const dmMatch = blob33.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
           const dateDash = dmMatch ? `${dmMatch[1].padStart(2, '0')}-${dmMatch[2].padStart(2, '0')}-${dmMatch[3]}` : '';
           ds.title = 'वर्ष 2026-27 में धान उपार्जन की जानकारी (धान खरीदी हेतु के.पी.आई. KPI रिपोर्ट : रिपोर्ट क्रं: 5)';
@@ -2202,8 +2376,18 @@
         }
       }
       if (ds.mode === '33' && Array.isArray(ds.rows) && ds.rows.length > 0) {
-        const usedJilas = new Set();
         const firstNumCol = (ds.columns || []).find(c => c.isNumeric);
+        // Strip any stray "योग / कुल" row that slipped in as a 34th row (prevents 34/34 rank & doubled 6,190 state total!)
+        ds.rows = ds.rows.filter(r => r && !/(?:^|\s)(?:योग|कुल\s*योग|महायोग|total)(?:\s*[:-]|\s|$)/i.test(String(r.jila || '')));
+        if (ds.rows.length === 34 && firstNumCol) {
+          const lastRow = ds.rows[33];
+          const lastVal = parseNum(lastRow[firstNumCol.key]);
+          const sum33 = ds.rows.slice(0, 33).reduce((acc, r) => acc + (parseNum(r[firstNumCol.key]) || 0), 0);
+          if (lastVal !== null && sum33 > 0 && Math.abs(lastVal - sum33) <= Math.max(2, sum33 * 0.02)) {
+            ds.rows = ds.rows.slice(0, 33);
+          }
+        }
+        const usedJilas = new Set();
         // Pass 1: exact/clean matches — mark duplicates with _needsHeal so Pass 2 fixes them (e.g. duplicate दुर्ग -> सूरजपुर)
         ds.rows.forEach((r) => {
           if (!r) return;
@@ -2530,6 +2714,12 @@
       colOrder113: [], // custom user-selected column order for 113/Anubhag/Tahsil/Ekjai
       colOrder33: [],  // custom user-selected column order for 33 Districts
       summaryHeadingOrder: {}, // { dsId: [colKey1, colKey2, ...] } custom heading order per PDF in Master Summary
+      percentDsId: '',
+      percentBaseCol: '',
+      percentScope: 'rows',
+      uploadedOriginalPdfs: [], // [{ id, name, data: Uint8Array, uploadedAt }]
+      activeOrigPdfId: '',
+      origPdfScale: 1.35,
       summaryLayout: 'unified'
     };
 
@@ -3292,9 +3482,9 @@
         const joined = fixShudhHindiText(nonEmpty.join(' ').trim());
         if (!joined) continue;
         // Stop collecting top meta once we hit the actual table header ("क्र.") or first numeric data row
-        if (nonEmpty.length >= 3 && (/^क्र\.?$/.test(nonEmpty[0]) || /^\d{1,3}$/.test(nonEmpty[0]))) break;
+        if (nonEmpty.length >= 3 && (/^(क्र\.?|क्रमांक)$/.test(nonEmpty[0]) || /^\d{1,3}$/.test(nonEmpty[0]))) break;
         // Skip browser print header/footer noise (e.g. "12/20/26, 10:21 AM Report of Rakba samarpan", URLs, radio buttons)
-        if (/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)/i.test(joined) || /^Report\s+of\s+/i.test(joined) || /^https?:\/\//i.test(joined) || /^Page\s+\d+/i.test(joined) || /चयनित\s*दिनांक\s*तक\s*आज\s*दिनांक\s*तक|^रिपोर्ट\s*देखें$/i.test(joined)) continue;
+        if (/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)/i.test(joined) || /^Report\s+of\s+/i.test(joined) || /^Show\s+Report$/i.test(joined) || /^दिनांक\s*(से|तक)\s*:/i.test(joined) || /^https?:\/\//i.test(joined) || /^Page\s+\d+/i.test(joined) || /चयनित\s*दिनांक\s*तक\s*आज\s*दिनांक\s*तक|^रिपोर्ट\s*देखें$/i.test(joined)) continue;
         if (nonEmpty.length <= 4 || /दिनांक|Date\s*:-|वर्ष\s*202|खरीफ\s*वर्ष|जिला\s*:-|मात्रा\s*(क्विंटल|मे\.टन)|हे\.में|प्रपत्र|रिपोर्ट\s*क्रं|जानकारी|\d{1,2}:\d{2}\s*(AM|PM)/i.test(joined)) {
           const cleanMeta = joined.replace(/रिपोर्ट\s*देखें/g, '').trim();
           if (cleanMeta && !metaLines.includes(cleanMeta) && !/^PDF$|^Excel$/i.test(cleanMeta)) metaLines.push(cleanMeta);
@@ -3476,7 +3666,7 @@
       for (let r = firstDataIdx; r < cleanRows.length; r++) {
         const row = cleanRows[r];
         const rowText = row.join(' ');
-        if (/कुल\s*(योग|एकजाई)|महायोग|grand\s*total|^\s*total\b|^\s*योग/i.test(rowText)) {
+        if (/कुल\s*(योग|एकजाई)|महायोग|grand\s*total|(?:^|\s)total(?:\s|$)|(?:^|\s)योग(?:\s*[:-]|\s|$)/i.test(rowText)) {
           capturedTotalRawRow = row;
           continue;
         }
@@ -3885,6 +4075,18 @@
         setLoading(true, `मल्टीपल अपलोड (${i + 1} / ${files.length}): ${file.name} पढ़ा जा रहा है...`);
         try {
           const buf = await readFileAsArrayBuffer(file);
+      try {
+        if (/\.pdf$/i.test(file.name || '') || (file.type || '').includes('pdf')) {
+          const rawCopy = new Uint8Array(buf.slice(0));
+          const pdfEntryId = 'orig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          const existingIdx = state.uploadedOriginalPdfs.findIndex(p => p.name === file.name);
+          const entry = { id: pdfEntryId, name: file.name, data: rawCopy, uploadedAt: new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }) };
+          if (existingIdx >= 0) state.uploadedOriginalPdfs[existingIdx] = entry;
+          else state.uploadedOriginalPdfs.unshift(entry);
+          state.activeOrigPdfId = entry.id;
+          if (typeof renderOrigPdfSelector === 'function') renderOrigPdfSelector();
+        }
+      } catch (e) {}
           const ext = (file.name || '').split('.').pop().toLowerCase();
           const headBytes = new Uint8Array(buf.slice(0, 5));
           const isPdfMagic = headBytes[0] === 0x25 && headBytes[1] === 0x50 && headBytes[2] === 0x44 && headBytes[3] === 0x46;
@@ -4662,9 +4864,21 @@
             const rIdx = sorted.findIndex(r => normHi(r.jila) === normHi('मुंगेली'));
             if (rIdx >= 0) rankTxt = `राज्य रैंक: #${rIdx + 1}/${ds.rows.length} (छ.ग. योग: ${fmtVal(tot33[c.key], c)})`;
           }
+          const baseCol33 = allNumCols.find(x => !x.isPercent) || allNumCols[0];
+          let pctTxt = c.isPercent ? (mungeliRow ? fmtVal(mungeliRow[c.key], c) : '—') : '—';
+          if (!c.isPercent && mungeliRow && baseCol33 && baseCol33.key !== c.key) {
+            const numV = parseNum(mungeliRow[c.key]);
+            const denV = parseNum(mungeliRow[baseCol33.key]);
+            if (numV !== null && denV && denV > 0 && numV <= denV * 1.5) {
+              pctTxt = ((numV / denV) * 100).toFixed(2) + '%';
+            }
+          } else if (!c.isPercent && baseCol33 && baseCol33.key === c.key) {
+            pctTxt = '100.00% (आधार)';
+          }
           items.push({
             heading: fixShudhHindiText(fullHeading),
             mungeliVal: mungeliRow ? fmtVal(mungeliRow[c.key], c) : '—',
+            pctVal: pctTxt,
             detail: rankTxt,
             rawVal: mungeliRow ? mungeliRow[c.key] : null,
             col: c
@@ -4681,9 +4895,21 @@
         numCols.forEach(c => {
           const fullHeading = [c.superGroup, c.group, c.label].filter(Boolean).join(' → ');
           const breakdown = anubhagNames.map(a => `${a}: ${fmtVal(anubhagTots[a][c.key], c)}`).join(' | ');
+          const baseCol113 = allNumCols.find(x => !x.isPercent) || allNumCols[0];
+          let pctTxt113 = c.isPercent ? fmtVal(totMungeli[c.key], c) : '—';
+          if (!c.isPercent && baseCol113 && baseCol113.key !== c.key) {
+            const numV = parseNum(totMungeli[c.key]);
+            const denV = parseNum(totMungeli[baseCol113.key]);
+            if (numV !== null && denV && denV > 0 && numV <= denV * 1.5) {
+              pctTxt113 = ((numV / denV) * 100).toFixed(2) + '%';
+            }
+          } else if (!c.isPercent && baseCol113 && baseCol113.key === c.key) {
+            pctTxt113 = '100.00% (आधार)';
+          }
           items.push({
             heading: fixShudhHindiText(fullHeading),
             mungeliVal: fmtVal(totMungeli[c.key], c),
+            pctVal: pctTxt113,
             detail: breakdown,
             rawVal: totMungeli[c.key],
             col: c
@@ -4713,7 +4939,7 @@
         bodyRows += `
           <tr class="subtotal-row">
             <td class="center-col font-extrabold">${dsIdx + 1}</td>
-            <td colspan="3" style="text-align:left; font-weight:800; color:#064e3b; background:#dcfce7 !important;">
+            <td colspan="4" style="text-align:left; font-weight:800; color:#064e3b; background:#dcfce7 !important;">
               ${esc(cleanTitle)} <span style="font-weight:600; color:#334155;">(${esc(summary.modeLabel)}${cleanDate ? ' • ' + esc(cleanDate) : ''})</span>
             </td>
           </tr>
@@ -4725,14 +4951,23 @@
               <td class="center-col font-medium">${globalSn}</td>
               <td class="kendra-col" style="white-space:normal; line-height:1.3;">${esc(it.heading)}</td>
               <td class="num-col font-bold" style="color:#065f46; background:#f0fdf4;">${esc(it.mungeliVal)}</td>
+              <td class="num-col font-bold" style="color:#92400e; background:#fffbeb;">${esc(it.pctVal || '—')}</td>
               <td class="kendra-col" style="white-space:normal; font-size:${forPdf ? '8px' : '11.5px'}; color:#334155; line-height:1.3;">${esc(it.detail)}</td>
             </tr>
           `;
         });
       });
 
+      const has33Sel = selectedDsList.some(d => d.mode === '33');
+      const has113Sel = selectedDsList.some(d => d.mode === '113');
+      const detailColHeader = (has33Sel && !has113Sel)
+        ? 'राज्य में जिले की स्थिति (रैंक एवं छ.ग. योग)'
+        : (!has33Sel && has113Sel)
+          ? 'अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी)'
+          : 'अनुभाग-वार विवरण / राज्य में जिले की स्थिति';
+
       const colgroup = forPdf
-        ? '<colgroup><col style="width:5%"><col style="width:37%"><col style="width:18%"><col style="width:40%"></colgroup>'
+        ? '<colgroup><col style="width:5%"><col style="width:33%"><col style="width:15%"><col style="width:12%"><col style="width:35%"></colgroup>'
         : '';
 
       return `
@@ -4740,17 +4975,18 @@
           ${colgroup}
           <thead>
             <tr>
-              <th colspan="4" class="banner-th">जिला मुंगेली (छ.ग.) — समस्त अपलोड पीडीएफ का एकीकृत सारांश (${selectedDsList.length} रिपोर्ट्स)</th>
+              <th colspan="5" class="banner-th">जिला मुंगेली (छ.ग.) — समस्त अपलोड पीडीएफ का एकीकृत सारांश एवं प्रतिशत विश्लेषण (${selectedDsList.length} रिपोर्ट्स)</th>
             </tr>
             <tr>
               <th class="center-col">क्र.</th>
               <th>रिपोर्ट हेडिंग / मद का विवरण</th>
-              <th class="num-col">मुंगेली जिला मान / योग</th>
-              <th>अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी) एवं राज्य स्थिति</th>
+              <th class="num-col">मुंगेली मान / योग</th>
+              <th class="num-col">प्रतिशत (%)</th>
+              <th>${detailColHeader}</th>
             </tr>
           </thead>
           <tbody>
-            ${bodyRows || '<tr><td colspan="4" class="center-col py-6 text-slate-500">कृपया सारांश देखने के लिए ऊपर से कम से कम एक रिपोर्ट चुनें।</td></tr>'}
+            ${bodyRows || '<tr><td colspan="5" class="center-col py-6 text-slate-500">कृपया सारांश देखने के लिए ऊपर से कम से कम एक रिपोर्ट चुनें।</td></tr>'}
           </tbody>
         </table>
       `;
@@ -4936,7 +5172,7 @@
                       <th class="center-col">क्र.</th>
                       <th>हेडिंग / मानक</th>
                       <th class="num-col">जिला मुंगेली</th>
-                      <th>अनुभाग वार / राज्य स्थिति</th>
+                      <th>${ds.mode === '33' ? 'राज्य में जिले की स्थिति (रैंक एवं छ.ग. योग)' : 'अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी)'}</th>
                     </tr>
                   </thead>
                   <tbody>${rowsHtml}</tbody>
@@ -5005,7 +5241,7 @@
         { key: 'reportName', label: 'पीडीएफ / रिपोर्ट का नाम', isNumeric: false },
         { key: 'heading', label: 'हेडिंग / मद का विवरण', isNumeric: false },
         { key: 'mungeliVal', label: 'मुंगेली जिला मान / योग', isNumeric: false },
-        { key: 'detail', label: 'अनुभाग-वार विवरण एवं राज्य स्थिति', isNumeric: false }
+        { key: 'detail', label: (selectedDs.every(d => d.mode === '33') ? 'राज्य में जिले की स्थिति (रैंक एवं छ.ग. योग)' : (selectedDs.every(d => d.mode === '113') ? 'अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी)' : 'अनुभाग-वार विवरण / राज्य में जिले की स्थिति')), isNumeric: false }
       ];
       exportExcelWorkbook([{
         name: 'मुंगेली_समग्र_सारांश',
@@ -5018,6 +5254,200 @@
           metaLines: []
         }
       }], 'Mungeli_Samagra_Saransh_Report.xlsx');
+    }
+
+
+    // =========================================================
+    // 7C. DEDICATED PERCENTAGE ANALYSIS ENGINE (33 DISTRICTS & 113 CENTERS)
+    // =========================================================
+    function buildPercentAnalysisData() {
+      const allDs = getAllSummaryDatasets();
+      if (!allDs.length) return null;
+      let ds = allDs.find(x => x.id === state.percentDsId) || allDs[0];
+      state.percentDsId = ds.id;
+      const numCols = (ds.columns || []).filter(c => c.isNumeric);
+      if (!numCols.length) return null;
+      const nonPctCols = numCols.filter(c => !c.isPercent);
+      let baseCol = numCols.find(c => c.key === state.percentBaseCol) || nonPctCols[0] || numCols[0];
+      state.percentBaseCol = baseCol.key;
+
+      let sourceRows = ds.rows || [];
+      let idKey = ds.mode === '33' ? 'jila' : 'kendra';
+      let idLabel = ds.mode === '33' ? 'जिला' : 'उपार्जन केन्द्र';
+      let scopeTitle = ds.mode === '33' ? 'जिलेवार प्रतिशत विश्लेषण (33 जिले)' : 'उपार्जन केन्द्र वार प्रतिशत विश्लेषण (113 केन्द्र)';
+
+      if (ds.mode === '113' && (state.percentScope === 'anubhag' || state.percentScope === 'tahsil')) {
+        const isAnu = state.percentScope === 'anubhag';
+        idKey = 'groupName';
+        idLabel = isAnu ? 'अनुभाग' : 'तहसील';
+        scopeTitle = isAnu ? 'अनुभाग वार प्रतिशत विश्लेषण (3 अनुभाग)' : 'तहसील वार प्रतिशत विश्लेषण (6 तहसील)';
+        const groups = isAnu ? ANUBHAG_ORDER : TAHSIL_ORDER.map(x => x.tahsil);
+        sourceRows = groups.map(g => {
+          const gRows = (ds.rows || []).filter(r => (isAnu ? r.anubhag : r.tahsil) === g);
+          const tot = computeTotalsRow(gRows, ds.columns, 'kendra', g);
+          tot.groupName = `${g} (${gRows.length} केन्द्र)`;
+          return tot;
+        });
+      }
+
+      const outCols = [
+        { key: idKey, label: idLabel, isNumeric: false },
+        { key: baseCol.key, label: `${fixShudhHindiText(baseCol.label)} (आधार 100%)`, isNumeric: true, isInt: !!baseCol.isInt, isPercent: !!baseCol.isPercent }
+      ];
+      const targetCols = numCols.filter(c => c.key !== baseCol.key);
+      targetCols.forEach(c => {
+        const lbl = fixShudhHindiText(c.group ? `${c.group} — ${c.label}` : c.label);
+        if (c.isPercent) {
+          outCols.push({ key: c.key, label: lbl, isNumeric: true, isPercent: true });
+        } else {
+          outCols.push({ key: c.key, label: lbl, isNumeric: true, isInt: !!c.isInt });
+          outCols.push({
+            key: c.key + '__pct',
+            label: `${fixShudhHindiText(c.label)} (%)`,
+            isNumeric: true,
+            isPercent: true,
+            ratioNum: c.key,
+            ratioDen: baseCol.key
+          });
+        }
+      });
+
+      const outRows = sourceRows.map(r => {
+        const obj = { [idKey]: r[idKey] || r.jila || r.kendra || '' };
+        const baseVal = parseNum(r[baseCol.key]) || 0;
+        obj[baseCol.key] = baseVal;
+        targetCols.forEach(c => {
+          const val = parseNum(r[c.key]) || 0;
+          obj[c.key] = val;
+          if (!c.isPercent) {
+            obj[c.key + '__pct'] = baseVal > 0 ? Number(((val / baseVal) * 100).toFixed(2)) : 0;
+          }
+        });
+        return obj;
+      });
+
+      return { ds, baseCol, scopeTitle, outCols, outRows };
+    }
+
+    function renderPercentView() {
+      const allDs = getAllSummaryDatasets();
+      const dsSel = document.getElementById('percent-ds-select');
+      const baseSel = document.getElementById('percent-base-select');
+      const scopeSel = document.getElementById('percent-scope-select');
+      const wrap = document.getElementById('table-percent-wrap');
+      if (!dsSel || !baseSel || !wrap) return;
+
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      dsSel.innerHTML = allDs.map(d => `<option value="${esc(d.id)}" ${d.id === state.percentDsId ? 'selected' : ''}>[${d.mode === '33' ? '33 जिले' : '113 केन्द्र'}] ${esc(fixShudhHindiText(d.title || d.sourceName))}</option>`).join('');
+      const data = buildPercentAnalysisData();
+      if (!data) {
+        wrap.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">प्रतिशत विश्लेषण हेतु कोई संख्यात्मक रिपोर्ट उपलब्ध नहीं है।</div>';
+        return;
+      }
+      dsSel.value = data.ds.id;
+      const numCols = (data.ds.columns || []).filter(c => c.isNumeric && !c.isPercent);
+      const baseList = numCols.length ? numCols : (data.ds.columns || []).filter(c => c.isNumeric);
+      baseSel.innerHTML = baseList.map(c => `<option value="${esc(c.key)}" ${c.key === data.baseCol.key ? 'selected' : ''}>${esc(fixShudhHindiText(c.group ? `${c.group} → ${c.label}` : c.label))}</option>`).join('');
+      baseSel.value = data.baseCol.key;
+      if (scopeSel) {
+        scopeSel.disabled = data.ds.mode === '33';
+        if (data.ds.mode === '33') scopeSel.value = 'rows';
+      }
+      document.getElementById('percent-view-title').textContent = `${fixShudhHindiText(data.ds.title || data.ds.sourceName)} — ${data.scopeTitle}`;
+      document.getElementById('percent-view-sub').textContent = `${fixShudhHindiText(data.ds.dateStr || '')} • आधार (100%): ${fixShudhHindiText(data.baseCol.label)}`;
+      wrap.innerHTML = buildTableHTML(data.outRows, data.outCols, {
+        tableClass: 'report-table',
+        totalLabel: data.ds.mode === '33' ? 'समस्त जिले योग (%)' : 'मुंगेली जिला योग (%)',
+        highlightMungeli: data.ds.mode === '33'
+      });
+    }
+
+    function exportPercentPdf(action) {
+      const data = buildPercentAnalysisData();
+      if (!data) return;
+      const tbl = buildTableHTML(data.outRows, data.outCols, {
+        tableClass: 'pdf-table',
+        totalLabel: data.ds.mode === '33' ? 'समस्त जिले योग (%)' : 'मुंगेली जिला योग (%)',
+        highlightMungeli: data.ds.mode === '33'
+      });
+      const sec = buildPdfSectionHtml(
+        `${fixShudhHindiText(data.ds.title || data.ds.sourceName)} — प्रतिशत विश्लेषण`,
+        `${fixShudhHindiText(data.ds.dateStr || '')} | आधार (100%): ${fixShudhHindiText(data.baseCol.label)}`,
+        '',
+        tbl,
+        []
+      );
+      generatePdfFromSections([sec], 'Mungeli_Pratishat_Vishleshan.pdf', action, data.outCols.length > 10 ? 'landscape' : 'portrait');
+    }
+
+    function exportPercentExcel() {
+      const data = buildPercentAnalysisData();
+      if (!data) return;
+      exportExcelWorkbook([{
+        name: 'प्रतिशत_विश्लेषण',
+        sectionTitle: `${data.scopeTitle} (आधार: ${fixShudhHindiText(data.baseCol.label)})`,
+        columns: data.outCols,
+        rows: data.outRows,
+        metaOverride: {
+          title: `${fixShudhHindiText(data.ds.title || data.ds.sourceName)} — प्रतिशत विश्लेषण`,
+          dateStr: fixShudhHindiText(data.ds.dateStr || ''),
+          metaLines: []
+        }
+      }], 'Mungeli_Pratishat_Vishleshan.xlsx');
+    }
+
+    // =========================================================
+    // 7D. ORIGINAL PDF FORMAT VIEWER (100% EXACT PORTAL FONT & LAYOUT)
+    // =========================================================
+    function renderOrigPdfSelector() {
+      const sel = document.getElementById('origpdf-file-select');
+      if (!sel) return;
+      const list = state.uploadedOriginalPdfs || [];
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (!list.length) {
+        sel.innerHTML = '<option value="">कोई अपलोड PDF उपलब्ध नहीं</option>';
+        return;
+      }
+      if (!state.activeOrigPdfId || !list.some(p => p.id === state.activeOrigPdfId)) {
+        state.activeOrigPdfId = list[0].id;
+      }
+      sel.innerHTML = list.map(p => `<option value="${esc(p.id)}" ${p.id === state.activeOrigPdfId ? 'selected' : ''}>${esc(p.name)} (${p.uploadedAt})</option>`).join('');
+      if (state.activeTab === 'origpdf') renderOrigPdfCanvas();
+    }
+
+    async function renderOrigPdfCanvas() {
+      const container = document.getElementById('origpdf-canvas-container');
+      const infoEl = document.getElementById('origpdf-page-info');
+      if (!container) return;
+      const entry = (state.uploadedOriginalPdfs || []).find(p => p.id === state.activeOrigPdfId);
+      if (!entry || !entry.data) {
+        container.innerHTML = '<div class="text-center py-12 text-slate-500 text-sm">कृपया ऊपर <strong>"नया PDF चुनें"</strong> या होम टैब से कोई भी PDF अपलोड करें — उसका 100% मूल फॉन्ट प्रारूप यहाँ दिखेगा।</div>';
+        if (infoEl) infoEl.textContent = '';
+        return;
+      }
+      if (!window.pdfjsLib) {
+        container.innerHTML = '<div class="p-6 text-rose-600 text-sm">PDF रेंडरर लोड हो रहा है...</div>';
+        return;
+      }
+      container.innerHTML = '<div class="p-6 text-emerald-800 text-sm font-semibold">मूल पीडीएफ प्रारूप रेंडर हो रहा है...</div>';
+      try {
+        const pdf = await window.pdfjsLib.getDocument({ data: entry.data.slice(0) }).promise;
+        container.innerHTML = '';
+        if (infoEl) infoEl.textContent = `कुल पृष्ठ: ${pdf.numPages} • ज़ूम: ${Math.round(state.origPdfScale * 100)}%`;
+        for (let pNum = 1; pNum <= pdf.numPages; pNum++) {
+          const page = await pdf.getPage(pNum);
+          const vp = page.getViewport({ scale: state.origPdfScale });
+          const canvas = document.createElement('canvas');
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          canvas.className = 'bg-white shadow-md rounded-lg border border-slate-300 max-w-full h-auto';
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          container.appendChild(canvas);
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="p-6 text-rose-600 text-sm">PDF दिखाने में त्रुटि: ${err.message}</div>`;
+      }
     }
 
     function renderVaultView() {
@@ -5360,6 +5790,8 @@
       renderTahsilView();
       renderEkjaiView();
       renderDistrictsView();
+      renderPercentView();
+      renderOrigPdfSelector();
       renderInlineVaultSwitchers();
       if (window.lucide) window.lucide.createIcons();
     }
@@ -5367,7 +5799,9 @@
     function switchTab(tab) {
       state.activeTab = tab;
       if (tab === 'install') { updatePwaInstallUi(); runPwaDiagnostics(); }
-      ['home', 'summary', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'pdfpack', 'install'].forEach(t => {
+      if (tab === 'percent') { renderPercentView(); }
+      if (tab === 'origpdf') { renderOrigPdfSelector(); renderOrigPdfCanvas(); }
+      ['home', 'summary', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'percent', 'origpdf', 'pdfpack', 'install'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -5587,6 +6021,7 @@
         }
 
         let isFirstPdfPage = true;
+        const pageImages = [];
         for (let i = 0; i < paginatedBlocks.length; i++) {
           staging.innerHTML = paginatedBlocks[i];
           await new Promise(r => setTimeout(r, 90));
@@ -5599,6 +6034,9 @@
             logging: false
           });
 
+          const pageDataUrl = canvas.toDataURL('image/png');
+          pageImages.push(pageDataUrl);
+
           let imgW = usableW;
           let imgH = (canvas.height * imgW) / canvas.width;
           if (imgH > usableH) {
@@ -5610,101 +6048,297 @@
 
           if (!isFirstPdfPage) pdf.addPage();
           isFirstPdfPage = false;
-          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', xPos, margin, imgW, imgH, undefined, 'FAST');
+          pdf.addImage(pageDataUrl, 'PNG', xPos, margin, imgW, imgH, undefined, 'FAST');
         }
         staging.innerHTML = '';
 
         const safeName = toSafeFileName(fileName, '.pdf');
-        const blob = pdf.output('blob');
+        const pdfArrayBuf = pdf.output('arraybuffer');
+        const blob = new Blob([pdfArrayBuf], { type: 'application/pdf' });
         if (state.readyPdfShare && state.readyPdfShare.blobUrl) {
           try { URL.revokeObjectURL(state.readyPdfShare.blobUrl); } catch (e) {}
         }
         const blobUrl = URL.createObjectURL(blob);
-        const file = new File([blob], safeName, { type: 'application/pdf' });
-        const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-        const supportsNativeFileShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
-
-        state.readyPdfShare = {
+        const file = new File([blob], safeName, { type: 'application/pdf', lastModified: Date.now() });
+        const cleanTitle = safeName.replace(/\.pdf$/i, '').replace(/_/g, ' ');
+        const shareItem = {
           pdf,
           blob,
           blobUrl,
           file,
           safeName,
-          summaryText: `मुंगेली धान उपार्जन रिपोर्ट: ${safeName.replace(/\.pdf$/i, '').replace(/_/g, ' ')} (${state.ds113.dateStr})`
+          cleanTitle,
+          pageImages,
+          orientation,
+          summaryText: `मुंगेली धान उपार्जन रिपोर्ट: ${cleanTitle} (${state.ds113.dateStr})`
         };
 
-        // Wire direct <a download> and <a target="_blank"> links with live Blob URL (0ms native mobile browser support!)
-        const dlAnchor = document.getElementById('btn-wa-just-download');
-        const openAnchor = document.getElementById('btn-wa-open-tab');
-        if (dlAnchor) { dlAnchor.href = blobUrl; dlAnchor.setAttribute('download', safeName); }
-        if (openAnchor) { openAnchor.href = blobUrl; }
-
-        const triggerBlobDownload = () => {
-          try {
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = safeName;
-            a.rel = 'noopener';
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => a.remove(), 500);
-          } catch (e) {
-            pdf.save(safeName);
-          }
-        };
-
-        if (action === 'share' || isMobileDevice) {
-          if (action === 'download') {
-            // Attempt automatic download first, AND show the 0ms fresh-tap modal so mobile Chrome/WebView NEVER fails!
-            triggerBlobDownload();
-          }
-          setLoading(false);
-          document.getElementById('wa-share-fname').textContent = `${safeName} (${(blob.size / 1024).toFixed(0)} KB)`;
-          document.getElementById('wa-share-hint').innerHTML = action === 'download'
-            ? '<strong>मोबाइल PDF तैयार:</strong> यदि डाउनलोड अपने-आप शुरू न हुआ हो, तो नीचे <strong>"सीधे फ़ोन में PDF डाउनलोड करें"</strong> या <strong>"सीधे WhatsApp पर शेयर करें"</strong> पर एक टैप करें — फ़ाइल तुरंत सेव या शेयर हो जाएगी।'
-            : (supportsNativeFileShare
-              ? '<strong>मोबाइल / PWA तैयार:</strong> नीचे हरे बटन पर टैप करते ही सीधे Android शेयर शीट / WhatsApp में यह PDF फ़ाइल अटैच होकर खुल जाएगी।'
-              : '<strong>कंप्यूटर / ब्राउज़र सूचना:</strong> डेस्कटॉप ब्राउज़र सीधे फ़ाइल शेयर सपोर्ट नहीं करते। नीचे <strong>"PDF डाउनलोड करें व WhatsApp Web खोलें"</strong> दबाएँ — फ़ाइल सेव होगी और WhatsApp Web खुल जाएगा।');
-          document.getElementById('wa-share-modal').classList.remove('hidden');
-          if (window.lucide) window.lucide.createIcons();
-          if (action === 'download') showToast(`PDF तैयार है: ${safeName}`, 'success');
-          return;
-        }
-        triggerBlobDownload();
         setLoading(false);
-        showToast(`PDF डाउनलोड सफल: ${safeName}`, 'success');
+        await openOrTriggerPdfShare(shareItem, action);
       } catch (err) {
         setLoading(false);
         showToast('PDF बनाने में त्रुटि हुई। कृपया "सीधा प्रिंट" विकल्प आज़माएँ।', 'error');
       }
     }
 
-    // Wraps PDF download/share with user permission to save record in Vault
+    // Helper: Convert DataURL to File for image-share fallback when WebView blocks PDF MIME
+    function dataUrlToFile(dataUrl, fileName) {
+      try {
+        const parts = dataUrl.split(',');
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new File([arr], fileName, { type: mime, lastModified: Date.now() });
+      } catch (e) { return null; }
+    }
+
+    // Helper: Render PDF pages inside Live Preview Modal (works 100% offline in Android WebView, Chrome & Desktop)
+    state.pdfPreviewZoom = 100;
+    function applyPdfPreviewZoom() {
+      const container = document.getElementById('pdf-preview-pages');
+      const label = document.getElementById('pdf-prev-zoom-label');
+      if (label) label.textContent = `${state.pdfPreviewZoom}%`;
+      if (container) {
+        container.style.width = `${state.pdfPreviewZoom}%`;
+        container.style.maxWidth = state.pdfPreviewZoom <= 100 ? '820px' : 'none';
+      }
+    }
+
+    async function renderLivePdfPreview(item) {
+      const container = document.getElementById('pdf-preview-pages');
+      if (!container) return;
+      state.pdfPreviewZoom = 100;
+      applyPdfPreviewZoom();
+      container.innerHTML = '<div class="py-10 text-xs font-semibold text-slate-600">PDF प्रीव्यू लोड हो रहा है...</div>';
+
+      // Case A: Pre-rendered A4 page PNGs from executePdfBuild (0ms crisp render!)
+      if (item.pageImages && item.pageImages.length) {
+        container.innerHTML = item.pageImages.map((src, idx) => `
+          <div class="w-full max-w-[800px] bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
+            <div class="bg-slate-100 border-b border-slate-200 px-3 py-1 flex items-center justify-between text-[11px] font-bold text-slate-600">
+              <span>पृष्ठ ${idx + 1} / ${item.pageImages.length}</span>
+              <span class="text-[10px] font-medium text-emerald-700">A4 प्रिंट-रेडी प्रीव्यू</span>
+            </div>
+            <img src="${src}" alt="PDF Page ${idx + 1}" class="w-full h-auto block select-none" />
+          </div>
+        `).join('');
+        return;
+      }
+
+      // Case B: Original uploaded PDF bytes -> render pages live via pdf.js canvas
+      if (item.blob && window.pdfjsLib) {
+        try {
+          const buf = await item.blob.arrayBuffer();
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+          const total = pdfDoc.numPages;
+          container.innerHTML = '';
+          item.pageImages = [];
+          for (let p = 1; p <= total; p++) {
+            const page = await pdfDoc.getPage(p);
+            const vp = page.getViewport({ scale: 1.7 });
+            const cv = document.createElement('canvas');
+            cv.width = vp.width;
+            cv.height = vp.height;
+            await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+            const dUrl = cv.toDataURL('image/png');
+            item.pageImages.push(dUrl);
+            const card = document.createElement('div');
+            card.className = 'w-full max-w-[800px] bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden';
+            card.innerHTML = `
+              <div class="bg-slate-100 border-b border-slate-200 px-3 py-1 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                <span>पृष्ठ ${p} / ${total}</span>
+                <span class="text-[10px] font-medium text-emerald-700">मूल PDF प्रीव्यू</span>
+              </div>
+              <img src="${dUrl}" alt="PDF Page ${p}" class="w-full h-auto block" />
+            `;
+            container.appendChild(card);
+          }
+          return;
+        } catch (e) {}
+      }
+
+      container.innerHTML = `<div class="p-6 text-center text-xs text-slate-600">प्रीव्यू तैयार नहीं हो सका — ऊपर के <strong>PDF डाउनलोड</strong> या <strong>प्रिंट / Save PDF</strong> बटन का उपयोग करें।</div>`;
+    }
+
+    // Native PDF File Share Engine (Android Chrome / Installed PWA / Samsung Internet / WebView)
+    async function sharePdfFileNative(item) {
+      if (!item || !item.file) return 'unsupported';
+      // Optional Android WebView native bridge support (if packaged as APK)
+      try {
+        if (window.Android && typeof window.Android.sharePdfBase64 === 'function') {
+          const b64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+            reader.onerror = reject;
+            reader.readAsDataURL(item.blob);
+          });
+          window.Android.sharePdfBase64(b64, item.safeName, item.summaryText || '');
+          return 'shared';
+        }
+      } catch (e) {}
+
+      if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+        return 'unsupported';
+      }
+
+      // Attempt 1 (BEST for Android Chrome / Installed PWA): Direct files-only PDF share!
+      // Passing files-only first preserves the 1-shot user gesture and avoids Android text+files rejections.
+      try {
+        await navigator.share({ files: [item.file] });
+        return 'shared';
+      } catch (err) {
+        if (err && err.name === 'AbortError') return 'aborted';
+        if (err && err.name === 'NotAllowedError') return 'needs_gesture';
+      }
+
+      // Attempt 2: PDF share with title
+      try {
+        await navigator.share({
+          files: [item.file],
+          title: item.cleanTitle || item.safeName.replace(/\.pdf$/i, '')
+        });
+        return 'shared';
+      } catch (err2) {
+        if (err2 && err2.name === 'AbortError') return 'aborted';
+        if (err2 && err2.name === 'NotAllowedError') return 'needs_gesture';
+      }
+
+      // Attempt 3: Page-image share fallback if browser blocks application/pdf MIME but allows image/png
+      if (item.pageImages && item.pageImages.length) {
+        const imgFiles = item.pageImages
+          .map((dUrl, i) => dataUrlToFile(dUrl, `${item.safeName.replace(/\.pdf$/i, '')}_P${i + 1}.png`))
+          .filter(Boolean);
+        if (imgFiles.length) {
+          try {
+            await navigator.share({ files: imgFiles, title: item.cleanTitle || item.safeName });
+            return 'shared';
+          } catch (err3) {
+            if (err3 && err3.name === 'AbortError') return 'aborted';
+            if (err3 && err3.name === 'NotAllowedError') return 'needs_gesture';
+          }
+        }
+      }
+
+      return 'unsupported';
+    }
+
+    // Bulletproof Multi-Method PDF Download (Blob URL + Base64 DataURI + jsPDF save)
+    async function triggerPdfBlobDownload(item) {
+      if (!item) return;
+      let triggered = false;
+      try {
+        const a = document.createElement('a');
+        a.href = item.blobUrl;
+        a.download = item.safeName;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 600);
+        triggered = true;
+      } catch (e) {}
+
+      // Secondary fallback for Android WebViews where blob: downloads are ignored
+      if (!triggered) {
+        try {
+          if (item.pdf && typeof item.pdf.save === 'function') {
+            item.pdf.save(item.safeName);
+            triggered = true;
+          } else if (item.blob) {
+            const dataUri = await new Promise((res, rej) => {
+              const r = new FileReader();
+              r.onloadend = () => res(r.result);
+              r.onerror = rej;
+              r.readAsDataURL(item.blob);
+            });
+            const a2 = document.createElement('a');
+            a2.href = dataUri;
+            a2.download = item.safeName;
+            document.body.appendChild(a2);
+            a2.click();
+            setTimeout(() => a2.remove(), 600);
+          }
+        } catch (e2) {}
+      }
+    }
+
+    function printPreviewedPdf(item) {
+      if (!item || !item.pageImages || !item.pageImages.length) {
+        window.print();
+        return;
+      }
+      const printArea = document.getElementById('print-area-direct');
+      if (!printArea) { window.print(); return; }
+      printArea.innerHTML = item.pageImages.map((src, i) => `
+        <div class="${i > 0 ? 'page-break' : ''}" style="text-align:center; padding:0; margin:0;">
+          <img src="${src}" style="width:100%; max-width:100%; height:auto; display:block; margin:0 auto;" />
+        </div>
+      `).join('');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function isSandboxedPreviewFrame() {
+      try {
+        return (window.self !== window.top);
+      } catch (e) {
+        return true;
+      }
+    }
+
+    // Always opens the Full-Screen Live PDF Preview Viewer immediately so user sees the PDF & shares/downloads right from it!
+    async function openOrTriggerPdfShare(item, action = 'share') {
+      state.readyPdfShare = item;
+      const dlAnchor = document.getElementById('btn-wa-just-download');
+      const openAnchor = document.getElementById('btn-wa-open-tab');
+      if (dlAnchor) {
+        dlAnchor.href = item.blobUrl;
+        dlAnchor.setAttribute('download', item.safeName);
+      }
+      if (openAnchor) {
+        openAnchor.href = item.blobUrl;
+      }
+
+      const pageCount = (item.pageImages && item.pageImages.length) ? item.pageImages.length : 1;
+      document.getElementById('wa-share-fname').textContent = `${item.safeName} • ${(item.blob.size / 1024).toFixed(0)} KB • ${pageCount} पृष्ठ`;
+
+      const inPreviewFrame = isSandboxedPreviewFrame();
+      const hintEl = document.getElementById('wa-share-hint');
+      if (hintEl) {
+        if (inPreviewFrame) {
+          hintEl.className = 'bg-amber-50 border-b border-amber-200 px-3.5 py-2 text-[11px] sm:text-xs text-amber-950 leading-snug shrink-0';
+          hintEl.innerHTML = '<strong>ℹ️ Gemini प्रीव्यू सूचना:</strong> आप अभी Gemini प्रीव्यू विंडो के अंदर हैं, जहाँ Android सुरक्षा के कारण डाउनलोड/WhatsApp फ़ाइल शेयर सीमित रहता है। <strong>1-क्लिक PDF डाउनलोड व सीधे WhatsApp PDF फ़ाइल शेयर</strong> के लिए कृपया ZIP फ़ाइल को अपने <strong>GitHub Pages / Chrome PWA</strong> में खोलें।';
+        } else {
+          hintEl.className = 'bg-emerald-50/90 border-b border-emerald-200 px-3.5 py-1.5 text-[11px] sm:text-xs text-emerald-900 leading-snug shrink-0';
+          hintEl.innerHTML = action === 'download'
+            ? '<strong>✅ PDF तैयार है:</strong> नीचे पूरी A4 रिपोर्ट देखें — ऊपर से <strong>WhatsApp पर PDF फ़ाइल शेयर करें</strong> या <strong>PDF डाउनलोड करें</strong> पर 1 टैप करें।'
+            : '<strong>✅ PDF प्रीव्यू तैयार है:</strong> नीचे रिपोर्ट जाँचें और ऊपर हरे बटन <strong>"WhatsApp पर PDF फ़ाइल शेयर करें"</strong> पर टैप करें — सीधे PDF फ़ाइल WhatsApp में अटैच होगी।';
+        }
+      }
+
+      document.getElementById('wa-share-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+      await renderLivePdfPreview(item);
+
+      // Update page count if rendered dynamically via pdf.js
+      if (item.pageImages && item.pageImages.length) {
+        document.getElementById('wa-share-fname').textContent = `${item.safeName} • ${(item.blob.size / 1024).toFixed(0)} KB • ${item.pageImages.length} पृष्ठ`;
+      }
+
+      if (action === 'download' && !inPreviewFrame) {
+        await triggerPdfBlobDownload(item);
+        showToast(`✅ PDF डाउनलोड शुरू: ${item.safeName}`, 'success');
+      }
+    }
+
+    // Direct 1-click PDF build & Live Preview Viewer for both Download & Share (zero blocking popups!)
     function generatePdfFromSections(sections, fileName, action = 'download', orientation = 'portrait') {
       if (!sections.length) {
         showToast('कृपया कम से कम एक रिपोर्ट चुनें।', 'error');
         return;
       }
-      if (action === 'print') {
-        executePdfBuild(sections, fileName, 'print', orientation);
-        return;
-      }
       fileName = toSafeFileName(fileName, '.pdf');
-      const cleanLabel = fileName.replace(/\.pdf$/i, '').replace(/_/g, ' ');
-      openPermissionModal({
-        type: 'pdf',
-        pdfPayload: { sections, fileName, action, orientation },
-        title: 'PDF डाउनलोड / शेयर एवं वॉल्ट सेव अनुमति',
-        subtitle: 'क्या इस PDF रिपोर्ट का रिकॉर्ड ऐप के सेव्ड वॉल्ट में भी सेव करना है?',
-        defaultName: cleanLabel,
-        allowText: action === 'share' ? 'हाँ, सेव करें और शेयर करें' : 'हाँ, सेव करें और डाउनलोड करें',
-        denyText: action === 'share' ? 'नहीं, सिर्फ शेयर करें' : 'नहीं, सिर्फ डाउनलोड करें',
-        detailsHtml: `
-          <div><strong>फ़ाइल का नाम:</strong> ${fileName}</div>
-          <div><strong>पेज सेटअप:</strong> ${orientation === 'landscape' ? 'A4 Landscape' : 'A4 Portrait'} (${sections.length} सेक्शन)</div>
-        `
-      });
+      executePdfBuild(sections, fileName, action, orientation);
     }
 
     function exportExcelWorkbook(sheetsArr, fileName, customMeta = null) {
@@ -6747,6 +7381,79 @@
         generatePdfFromSections([sec], 'CG_33_Jile_Report.pdf', action, 'portrait');
       }
 
+
+      // Percentage Analysis & Original PDF Viewer Handlers
+      document.getElementById('percent-ds-select')?.addEventListener('change', (e) => {
+        state.percentDsId = e.target.value;
+        state.percentBaseCol = '';
+        renderPercentView();
+      });
+      document.getElementById('percent-base-select')?.addEventListener('change', (e) => {
+        state.percentBaseCol = e.target.value;
+        renderPercentView();
+      });
+      document.getElementById('percent-scope-select')?.addEventListener('change', (e) => {
+        state.percentScope = e.target.value;
+        renderPercentView();
+      });
+      document.getElementById('btn-percent-pdf')?.addEventListener('click', () => exportPercentPdf('download'));
+      document.getElementById('btn-percent-share')?.addEventListener('click', () => exportPercentPdf('share'));
+      document.getElementById('btn-percent-xlsx')?.addEventListener('click', () => exportPercentExcel());
+
+      document.getElementById('origpdf-file-select')?.addEventListener('change', (e) => {
+        state.activeOrigPdfId = e.target.value;
+        renderOrigPdfCanvas();
+      });
+      document.getElementById('btn-origpdf-zoom-in')?.addEventListener('click', () => {
+        state.origPdfScale = Math.min(2.6, Number((state.origPdfScale + 0.25).toFixed(2)));
+        renderOrigPdfCanvas();
+      });
+      document.getElementById('btn-origpdf-zoom-out')?.addEventListener('click', () => {
+        state.origPdfScale = Math.max(0.75, Number((state.origPdfScale - 0.25).toFixed(2)));
+        renderOrigPdfCanvas();
+      });
+      document.getElementById('btn-origpdf-share')?.addEventListener('click', async () => {
+        const entry = (state.uploadedOriginalPdfs || []).find(p => p.id === state.activeOrigPdfId);
+        if (!entry) { showToast('कोई मूल PDF चयनित नहीं है।', 'error'); return; }
+        const safeName = toSafeFileName(entry.name || 'original_report.pdf', '.pdf');
+        const blob = new Blob([entry.data], { type: 'application/pdf' });
+        if (state.readyPdfShare && state.readyPdfShare.blobUrl) {
+          try { URL.revokeObjectURL(state.readyPdfShare.blobUrl); } catch (e) {}
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        const file = new File([blob], safeName, { type: 'application/pdf', lastModified: Date.now() });
+        const cleanTitle = safeName.replace(/\.pdf$/i, '').replace(/_/g, ' ');
+        await openOrTriggerPdfShare({
+          pdf: null,
+          blob,
+          blobUrl,
+          file,
+          safeName,
+          cleanTitle,
+          summaryText: `मुंगेली धान उपार्जन मूल PDF रिपोर्ट: ${cleanTitle}`
+        }, 'share');
+      });
+      document.getElementById('btn-origpdf-download')?.addEventListener('click', () => {
+        const entry = (state.uploadedOriginalPdfs || []).find(p => p.id === state.activeOrigPdfId);
+        if (!entry) { showToast('कोई मूल PDF चयनित नहीं है।', 'error'); return; }
+        const blob = new Blob([entry.data], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = entry.name || 'original_report.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      });
+      document.getElementById('origpdf-quick-input')?.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length) {
+          await handleMultipleFilesUpload(e.target.files);
+          switchTab('origpdf');
+          e.target.value = '';
+        }
+      });
+
       // Dedicated Mungeli Master Summary Tab Handlers
       document.getElementById('btn-master-summary-pdf')?.addEventListener('click', () => exportMasterSummaryPdf('download'));
       document.getElementById('btn-master-summary-share')?.addEventListener('click', () => exportMasterSummaryPdf('share'));
@@ -6848,46 +7555,53 @@
       document.getElementById('btn-wa-native-share').addEventListener('click', async () => {
         const item = state.readyPdfShare;
         if (!item) return;
-        if (navigator.share && navigator.canShare && navigator.canShare({ files: [item.file] })) {
-          try {
-            await navigator.share({
-              files: [item.file],
-              title: item.safeName.replace(/\.pdf$/i, ''),
-              text: item.summaryText
-            });
-            closeWaModal();
-            showToast('WhatsApp / शेयर शीट सफलतापूर्वक खुली!', 'success');
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
+        const res = await sharePdfFileNative(item);
+        if (res === 'shared') {
+          showToast('✅ PDF फ़ाइल WhatsApp / शेयर शीट में खुल गई!', 'success');
+          return;
         }
-        // Fallback on Desktop browsers where navigator.share(files) is blocked by OS/browser
-        item.pdf.save(item.safeName);
-        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(item.summaryText + '\n(कृपया डाउनलोड हुई PDF फ़ाइल अटैच करें: ' + item.safeName + ')');
-        window.open(waUrl, '_blank', 'noopener');
-        closeWaModal();
-        showToast('डेस्कटॉप ब्राउज़र में डायरेक्ट फ़ाइल शेयर बंद है — PDF डाउनलोड होकर WhatsApp Web खुल गया है।', 'info');
-      });
-
-      document.getElementById('btn-wa-web-open').addEventListener('click', () => {
-        const item = state.readyPdfShare;
-        if (!item) return;
-        item.pdf.save(item.safeName);
-        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(item.summaryText);
-        window.open(waUrl, '_blank', 'noopener');
-        closeWaModal();
-        showToast(`PDF डाउनलोड हुई (${item.safeName}) और WhatsApp Web खुल गया!`, 'success');
+        if (res === 'aborted') {
+          return;
+        }
+        // Do NOT open plain-text wa.me/?text= (which sends text without PDF!).
+        // Clearly tell the user why the current sandboxed preview/desktop browser blocked native file share.
+        const hintEl = document.getElementById('wa-share-hint');
+        if (hintEl) {
+          hintEl.className = 'bg-amber-50 border-b border-amber-300 px-3.5 py-2 text-[11px] sm:text-xs text-amber-950 leading-snug shrink-0';
+          hintEl.innerHTML = isSandboxedPreviewFrame()
+            ? '<strong>⚠️ Gemini प्रीव्यू विंडो में PDF शेयर ब्लॉक है:</strong> सीधे <strong>PDF फ़ाइल</strong> WhatsApp पर भेजने के लिए कृपया इस ऐप को अपने <strong>GitHub Pages लिंक / Chrome PWA</strong> में खोलें — वहाँ 1 क्लिक में सीधे PDF फ़ाइल WhatsApp में अटैच होगी।'
+            : '<strong>ℹ️ इस ब्राउज़र में डायरेक्ट फ़ाइल शेयर उपलब्ध नहीं है:</strong> कृपया ऊपर <strong>"PDF डाउनलोड करें"</strong> पर टैप कर फ़ाइल सेव करें (Android Chrome / PWA में सीधे PDF शेयर काम करता है)।';
+        }
+        showToast('सीधे PDF फ़ाइल शेयर के लिए कृपया ऐप को Chrome / GitHub Pages PWA में खोलें।', 'info');
       });
 
       document.getElementById('btn-wa-just-download').addEventListener('click', () => {
         const item = state.readyPdfShare;
         if (!item) return;
-        // Let the native <a href="blobUrl" download="safeName"> proceed cleanly on Mobile Chrome & Desktop!
-        setTimeout(() => {
-          closeWaModal();
-          showToast(`PDF डाउनलोड शुरू: ${item.safeName}`, 'success');
-        }, 250);
+        // Native <a href="blobUrl" download="safeName"> handles download at 0ms in Chrome/PWA/Desktop!
+        if (isSandboxedPreviewFrame()) {
+          showToast('Gemini प्रीव्यू में डाउनलोड सीमित है — कृपया GitHub Pages / Chrome PWA में खोलें।', 'info');
+        } else {
+          showToast(`✅ PDF डाउनलोड शुरू: ${item.safeName}`, 'success');
+        }
+      });
+
+      document.getElementById('btn-wa-print-pdf')?.addEventListener('click', () => {
+        const item = state.readyPdfShare;
+        if (!item) return;
+        if (isSandboxedPreviewFrame()) {
+          showToast('प्रिंट / Save PDF के लिए कृपया ऐप को Chrome / GitHub Pages PWA में खोलें।', 'info');
+        }
+        printPreviewedPdf(item);
+      });
+
+      document.getElementById('btn-pdf-prev-zoom-in')?.addEventListener('click', () => {
+        state.pdfPreviewZoom = Math.min(200, (state.pdfPreviewZoom || 100) + 20);
+        applyPdfPreviewZoom();
+      });
+      document.getElementById('btn-pdf-prev-zoom-out')?.addEventListener('click', () => {
+        state.pdfPreviewZoom = Math.max(60, (state.pdfPreviewZoom || 100) - 20);
+        applyPdfPreviewZoom();
       });
 
       // PWA Software Install & Update Handlers
