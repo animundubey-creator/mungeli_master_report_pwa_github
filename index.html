@@ -65,14 +65,26 @@
       background: #0f5132;
       color: #ffffff;
       font-weight: 600;
-      padding: 8px 7px;
+      padding: 7px 6px;
       border: 1px solid #14532d;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.25;
+      text-align: center;
+      vertical-align: middle;
+      min-width: 64px;
+      max-width: 155px;
       cursor: pointer;
       user-select: none;
       position: sticky;
       top: 0;
       z-index: 5;
+    }
+    .report-table th.center-col {
+      min-width: 38px;
+      max-width: 52px;
+      width: 44px;
     }
     .report-table th:hover { background: #146c43; }
     .report-table th.super-group-th {
@@ -89,6 +101,49 @@
       text-align: center !important;
       font-weight: 800 !important;
       border: 1px solid #94a3b8 !important;
+    }
+    .report-table th.banner-th {
+      background: #064e3b;
+      color: #fef08a;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 8px;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #34d399;
+      cursor: default;
+    }
+    .pdf-table th.banner-th {
+      background: #064e3b !important;
+      color: #ffffff !important;
+      text-align: center !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+      padding: 3px 4px 6px 4px !important;
+    }
+    .report-table tr.col-num-row th {
+      background: #14532d;
+      color: #ecfdf5;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 5px;
+      cursor: default;
+    }
+    .pdf-table tr.col-num-row th {
+      background: #14532d !important;
+      color: #ffffff !important;
+      text-align: center !important;
+      font-size: 8px !important;
+      font-weight: 700 !important;
+      padding: 1.5px 2px 4.5px 2px !important;
+    }
+    .report-table.wrap-headers th {
+      white-space: normal;
+      line-height: 1.25;
+      min-width: 68px;
+      max-width: 145px;
+      vertical-align: middle;
     }
     .report-table th.group-th {
       background: #0b3d26;
@@ -1747,7 +1802,21 @@
         [/\(मे\.टन\s+म\s*\)/g, '(मे.टन में)'],
         [/मे\.टन\s+म(?=\s|\)|$)/g, 'मे.टन में'],
         [/क्विंटल\s+म(?=\s|\)|$)/g, 'क्विंटल में'],
-        [/क्रं\s*:/g, 'क्रं.:']
+        [/क्रं\s*:/g, 'क्रं.:'],
+        [/रक\s+बा|(^|\s)रबा(?=\s|$)/g, '$1रकबा'],
+        [/सम\s*र्?पि\s*त|समिप\s*त|समर्िपत|समिर्पत/g, 'समर्पित'],
+        [/कि\s*सा\s*नों|िकसानों/g, 'किसानों'],
+        [/कि\s*सा\s*न|िकसान/g, 'किसान'],
+        [/खरीफ\s*वष(?![र्])/g, 'खरीफ वर्ष'],
+        [/सिमित|समि\s+ति/g, 'समिति'],
+        [/के\s*न्\s*द्र|के\s+न्द्र|केन्\s+द्र/g, 'केन्द्र'],
+        [/उपाज\s+न|उपाजर्न/g, 'उपार्जन'],
+        [/हे\.\s*म(?![ें])/g, 'हे.में'],
+        [/हेक्टेयर\s+म(?![ें])/g, 'हेक्टेयर में'],
+        [/बफर\s*िलिमट/g, 'बफर लिमिट'],
+        [/स\s*म\s*य\s*:-/g, 'समय :-'],
+        [/स्थि\s*ति\s+म(?![ें])/g, 'स्थिति में'],
+        [/जा\s*न\s*का\s*री/g, 'जानकारी']
       ];
       spacedFixes.forEach(([re, rep]) => { t = t.replace(re, rep); });
       return t.replace(/\s+/g, ' ').trim();
@@ -1787,6 +1856,11 @@
       if (ds.title) ds.title = fixShudhHindiText(ds.title);
       if (ds.dateStr) ds.dateStr = fixShudhHindiText(ds.dateStr);
       if (ds.sourceName) ds.sourceName = fixShudhHindiText(ds.sourceName);
+      if (Array.isArray(ds.metaLines)) {
+        ds.metaLines = ds.metaLines
+          .map(m => fixShudhHindiText(String(m || '').replace(/रिपोर्ट\s*देखें/g, '').trim()))
+          .filter(m => m && !/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)/i.test(m) && !/^Report\s+of\s+/i.test(m) && !/^https?:\/\//i.test(m) && !/^Page\s+\d+/i.test(m) && !/चयनित\s*दिनांक\s*तक\s*आज\s*दिनांक\s*तक/i.test(m));
+      }
       if (Array.isArray(ds.columns)) {
         ds.columns.forEach(c => {
           if (c.label) c.label = fixShudhHindiText(c.label);
@@ -1872,6 +1946,20 @@
           if (!ds.title || /दिनांक|मात्रा/i.test(ds.title)) {
             ds.title = 'उपार्जन केन्द्र वार टोकन की जानकारी';
           }
+        } else if (ds.mode === '113' && allSanNumCols.length === 2 && (/रकबा\s*समर्पित|समर्पित\s*रकबा|rakba\s*samarpan|हे\.में/i.test(allSanBlob))) {
+          allSanNumCols[0].superGroup = '';
+          allSanNumCols[0].group = '';
+          allSanNumCols[0].label = 'रकबा समर्पित करने वाले किसानों की संख्या';
+          allSanNumCols[0].isInt = true;
+          allSanNumCols[0].isPercent = false;
+          allSanNumCols[1].superGroup = '';
+          allSanNumCols[1].group = '';
+          allSanNumCols[1].label = 'समर्पित रकबा (हे.में)';
+          allSanNumCols[1].isInt = false;
+          allSanNumCols[1].isPercent = false;
+          if (!ds.title || /Report\s+of|दिनांक|खरीफ\s*वर्ष/i.test(ds.title)) {
+            ds.title = 'रकबा समर्पित करने वाले किसानों की जानकारी';
+          }
         }
 
         const looksLikeReport6 = ds.mode === '113' && (metricCols.length === 11 || metricCols.length === 10) && (
@@ -1903,6 +1991,94 @@
             ds.title = 'प्रतिदिन धान का उठाव एवं शेष की जानकारी (रिपोर्ट क्रं. 6)';
           }
         }
+      }
+      // Auto-heal 33-Districts datasets (both newly uploaded and previously saved in Vault):
+      // 1) Exact verbatim प्रपत्र - 1 (KPI Report 5, 14 numeric columns / 16 total columns) headers, groups & ratio formulas
+      // 2) 100% pure Shudh Hindi canonical district names + duplicate-district healing (e.g. duplicate दुर्ग -> सूरजपुर)
+      if (ds.mode === '33' && Array.isArray(ds.columns)) {
+        const numCols33 = ds.columns.filter(c => c.isNumeric);
+        const blob33 = [ds.title || '', ds.dateStr || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.group || ''} ${c.label || ''}`)].join(' ');
+        if (numCols33.length === 14) {
+          const dmMatch = blob33.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+          const dateDash = dmMatch ? `${dmMatch[1].padStart(2, '0')}-${dmMatch[2].padStart(2, '0')}-${dmMatch[3]}` : '';
+          ds.title = 'वर्ष 2026-27 में धान उपार्जन की जानकारी (धान खरीदी हेतु के.पी.आई. KPI रिपोर्ट : रिपोर्ट क्रं: 5)';
+          if (dateDash) ds.dateStr = `दिनांक :- ${dateDash} की स्थिति में ( धान मात्रा मे.टन में )`;
+          ds.tableBanner = 'प्रपत्र - 1';
+          ds.showColNumbers = true;
+          if (Array.isArray(ds.metaLines)) {
+            ds.metaLines = ds.metaLines.filter(m => !/चयनित\s*दिनांक\s*तक|आज\s*दिनांक\s*तक|रिपोर्ट\s*देखें/i.test(m));
+          }
+          const kpi14Spec = [
+            { g: '', l: 'कुल धान उपार्जन केन्द्र', isInt: true, isPercent: false },
+            { g: '', l: 'धान उपार्जन का अनुमानित लक्ष्य', isInt: false, isPercent: false },
+            { g: '', l: dateDash ? `दिनांक - ${dateDash} की आवक` : 'चयनित दिनांक की आवक', isInt: false, isPercent: false },
+            { g: dateDash ? `कुल खरीदी दिनांक - ${dateDash} तक` : 'कुल खरीदी चयनित दिनांक तक', l: 'मात्रा', isInt: false, isPercent: false },
+            { g: dateDash ? `कुल खरीदी दिनांक - ${dateDash} तक` : 'कुल खरीदी चयनित दिनांक तक', l: 'प्रतिशत', isInt: false, isPercent: true, rNum: 3, rDen: 1 },
+            { g: '', l: 'गत वर्ष की तुलना में चयनित अवधि तक उपार्जन का प्रतिशत', isInt: false, isPercent: true },
+            { g: 'पंजीकृत किसान', l: 'कुल पंजीयन संख्या', isInt: true, isPercent: false },
+            { g: 'पंजीकृत किसान', l: 'धान बेचने वाले किसानों की कुल संख्या', isInt: true, isPercent: false },
+            { g: 'पंजीकृत किसान', l: 'धान बेचने वाले किसानों का प्रतिशत', isInt: false, isPercent: true, rNum: 7, rDen: 6 },
+            { g: 'बफर लिमिट से अधिक धान वाले उपार्जन केन्द्र', l: 'उपार्जन केन्द्रों की संख्या', isInt: true, isPercent: false },
+            { g: 'बफर लिमिट से अधिक धान वाले उपार्जन केन्द्र', l: 'प्रतिशत', isInt: false, isPercent: true, rNum: 9, rDen: 0 },
+            { g: 'उठाव (कुल खरीदी से प्रतिशत)', l: 'मिलर्स द्वारा उठाव का प्रतिशत', isInt: false, isPercent: true },
+            { g: 'उठाव (कुल खरीदी से प्रतिशत)', l: 'संग्रहण केन्द्र को जारी धान का प्रतिशत', isInt: false, isPercent: true },
+            { g: 'उठाव (कुल खरीदी से प्रतिशत)', l: 'कुल उठाव का प्रतिशत', isInt: false, isPercent: true }
+          ];
+          numCols33.forEach((cm, i) => {
+            const sp = kpi14Spec[i];
+            cm.superGroup = '';
+            cm.group = sp.g;
+            cm.label = sp.l;
+            cm.isInt = sp.isInt;
+            cm.isPercent = sp.isPercent;
+            if (sp.rNum !== undefined && sp.rDen !== undefined) {
+              cm.ratioNum = numCols33[sp.rNum].key;
+              cm.ratioDen = numCols33[sp.rDen].key;
+            }
+          });
+        }
+      }
+      if (ds.mode === '33' && Array.isArray(ds.rows) && ds.rows.length > 0) {
+        const usedJilas = new Set();
+        const firstNumCol = (ds.columns || []).find(c => c.isNumeric);
+        // Pass 1: exact/clean matches — mark duplicates with _needsHeal so Pass 2 fixes them (e.g. duplicate दुर्ग -> सूरजपुर)
+        ds.rows.forEach((r) => {
+          if (!r) return;
+          delete r._needsHeal;
+          const dm = matchMasterDistrict(r.jila, null);
+          if (dm && !usedJilas.has(dm.jila)) {
+            r.jila = dm.jila;
+            usedJilas.add(dm.jila);
+          } else {
+            r._needsHeal = true;
+          }
+        });
+        // Pass 2: recover any empty/"—"/chopped/duplicate district names via exact kendraCount signature or 1..33 position!
+        ds.rows.forEach((r, idx) => {
+          if (!r) return;
+          if (!r._needsHeal && DISTRICT_NAMES_33.includes(r.jila)) return;
+          let healed = null;
+          if (firstNumCol) {
+            const kc = parseNum(r[firstNumCol.key]);
+            if (kc !== null && kc > 0) {
+              const kcMatches = SAMPLE_33.filter(s => s.kendraCount === Math.round(kc) && !usedJilas.has(s.jila));
+              if (kcMatches.length === 1) healed = kcMatches[0].jila;
+            }
+          }
+          if (!healed && ds.rows.length >= 28 && ds.rows.length <= 36) {
+            const posName = DISTRICT_NAMES_33[idx];
+            if (posName && !usedJilas.has(posName)) healed = posName;
+          }
+          if (!healed) {
+            const remaining = DISTRICT_NAMES_33.find(n => !usedJilas.has(n));
+            if (remaining) healed = remaining;
+          }
+          if (healed) {
+            r.jila = healed;
+            usedJilas.add(healed);
+          }
+          delete r._needsHeal;
+        });
       }
       return ds;
     }
@@ -2057,15 +2233,24 @@
     }
 
     function matchMasterDistrict(jilaRaw, serialNum = null) {
-      const nj = normHi(jilaRaw);
+      const cleanRaw = fixShudhHindiText(String(jilaRaw || '')).replace(/^—+$|^-+$/g, '').trim();
+      const nj = normHi(cleanRaw);
       if (nj) {
         if (DISTRICT_BY_NORM.has(nj)) return DISTRICT_BY_NORM.get(nj);
-        const sk = skeletonHi(jilaRaw);
+        const sk = skeletonHi(cleanRaw);
         if (sk && DISTRICT_BY_SKELETON.has(sk)) return DISTRICT_BY_SKELETON.get(sk);
         if (sk.length >= 3) {
           for (const [k, v] of DISTRICT_BY_SKELETON.entries()) {
             if (k.length >= 3 && (k.includes(sk) || sk.includes(k))) return v;
           }
+        }
+        // Handle chopped 2-char Devanagari suffixes (e.g. "कमा" -> "सुकमा", "केर" -> "कांकेर") when uniquely matched
+        if (sk.length === 2) {
+          const hits = [];
+          for (const [k, v] of DISTRICT_BY_SKELETON.entries()) {
+            if (k.endsWith(sk)) hits.push(v);
+          }
+          if (hits.length === 1) return hits[0];
         }
       }
       if (serialNum && serialNum >= 1 && serialNum <= DISTRICT_NAMES_33.length) {
@@ -2130,27 +2315,29 @@
       return {
         id: 'default-33',
         mode: '33',
-        title: 'वर्ष 2026-27 समस्त 33 जिलों की के.पी.आई. तुलनात्मक जानकारी (प्रपत्र - 1)',
-        dateStr: 'दिनांक :- 10-12-2026 की स्थिति में (धान मात्रा मे.टन में)',
+        title: 'वर्ष 2026-27 में धान उपार्जन की जानकारी (धान खरीदी हेतु के.पी.आई. KPI रिपोर्ट : रिपोर्ट क्रं: 5)',
+        dateStr: 'दिनांक :- 10-12-2026 की स्थिति में ( धान मात्रा मे.टन में )',
+        tableBanner: 'प्रपत्र - 1',
+        showColNumbers: true,
         sourceName: 'डिफ़ॉल्ट 33 जिले KPI (10-12-2026)',
         savedAt: 'डिफ़ॉल्ट मास्टर',
         columns: [
           { key: 'jila', label: 'जिला', isNumeric: false },
-          { key: 'kendraCount', label: 'कुल उपार्जन केन्द्र', isNumeric: true, isInt: true },
-          { key: 'lakshya', label: 'अनुमानित लक्ष्य (मे.टन)', isNumeric: true },
-          { key: 'aavak', label: 'दिनांक की आवक', isNumeric: true },
-          { key: 'kulKharidi', label: 'मात्रा (मे.टन)', group: 'कुल खरीदी', isNumeric: true },
-          { key: 'kharidiPct', label: 'प्रतिशत (%)', group: 'कुल खरीदी', isNumeric: true, isPercent: true, ratioNum: 'kulKharidi', ratioDen: 'lakshya' },
+          { key: 'kendraCount', label: 'कुल धान उपार्जन केन्द्र', isNumeric: true, isInt: true },
+          { key: 'lakshya', label: 'धान उपार्जन का अनुमानित लक्ष्य', isNumeric: true },
+          { key: 'aavak', label: 'दिनांक - 10-12-2026 की आवक', isNumeric: true },
+          { key: 'kulKharidi', label: 'मात्रा', group: 'कुल खरीदी दिनांक - 10-12-2026 तक', isNumeric: true },
+          { key: 'kharidiPct', label: 'प्रतिशत', group: 'कुल खरीदी दिनांक - 10-12-2026 तक', isNumeric: true, isPercent: true, ratioNum: 'kulKharidi', ratioDen: 'lakshya' },
           { key: 'gatVarshQty', label: 'उपार्जित मात्रा (मे.टन)', group: 'गत वर्ष की तुलना में चयनित अवधि तक', isNumeric: true },
-          { key: 'gatVarshPct', label: 'उपार्जन %', group: 'गत वर्ष की तुलना में चयनित अवधि तक', isNumeric: true, isPercent: true, ratioNum: 'kulKharidi', ratioDen: 'gatVarshQty' },
+          { key: 'gatVarshPct', label: 'गत वर्ष की तुलना में चयनित अवधि तक उपार्जन का प्रतिशत', group: 'गत वर्ष की तुलना में चयनित अवधि तक', isNumeric: true, isPercent: true, ratioNum: 'kulKharidi', ratioDen: 'gatVarshQty' },
           { key: 'panjikrit', label: 'कुल पंजीयन संख्या', group: 'पंजीकृत किसान', isNumeric: true, isInt: true },
-          { key: 'bechneWale', label: 'बेचने वाले किसान', group: 'पंजीकृत किसान', isNumeric: true, isInt: true },
-          { key: 'bechnePct', label: 'बेचने वाले %', group: 'पंजीकृत किसान', isNumeric: true, isPercent: true, ratioNum: 'bechneWale', ratioDen: 'panjikrit' },
-          { key: 'bufferCount', label: 'केन्द्रों की संख्या', group: 'बफर लिमिट से अधिक धान वाले उपार्जन केन्द्र', isNumeric: true, isInt: true },
-          { key: 'bufferPct', label: 'प्रतिशत (%)', group: 'बफर लिमिट से अधिक धान वाले उपार्जन केन्द्र', isNumeric: true, isPercent: true, ratioNum: 'bufferCount', ratioDen: 'kendraCount' },
-          { key: 'millerPct', label: 'मिलर्स द्वारा उठाव %', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true },
-          { key: 'sangrahanPct', label: 'संग्रहण केन्द्र जारी %', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true },
-          { key: 'kulUthavPct', label: 'कुल उठाव %', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true }
+          { key: 'bechneWale', label: 'धान बेचने वाले किसानों की कुल संख्या', group: 'पंजीकृत किसान', isNumeric: true, isInt: true },
+          { key: 'bechnePct', label: 'धान बेचने वाले किसानों का प्रतिशत', group: 'पंजीकृत किसान', isNumeric: true, isPercent: true, ratioNum: 'bechneWale', ratioDen: 'panjikrit' },
+          { key: 'bufferCount', label: 'उपार्जन केन्द्रों की संख्या', group: 'बफर लिमिट से अधिक धान वाले उपार्जन केन्द्र', isNumeric: true, isInt: true },
+          { key: 'bufferPct', label: 'प्रतिशत', group: 'बफर लिमिट से अधिक धान वाले उपार्जन केन्द्र', isNumeric: true, isPercent: true, ratioNum: 'bufferCount', ratioDen: 'kendraCount' },
+          { key: 'millerPct', label: 'मिलर्स द्वारा उठाव का प्रतिशत', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true },
+          { key: 'sangrahanPct', label: 'संग्रहण केन्द्र को जारी धान का प्रतिशत', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true },
+          { key: 'kulUthavPct', label: 'कुल उठाव का प्रतिशत', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true }
         ],
         rows: SAMPLE_33.map(r => ({ ...r }))
       };
@@ -2172,7 +2359,7 @@
       f113: { search: '', anubhag: '', tahsil: '', sortCol: 'kendra', sortDir: 'asc' },
       vAnubhag: { selected: 'पथरिया', sortCol: 'kendra', sortDir: 'asc' },
       vTahsil: { selected: 'पथरिया', sortCol: 'kendra', sortDir: 'asc' },
-      f33: { search: '', sortCol: 'jila', sortDir: 'asc' },
+      f33: { search: '', sortCol: '', sortDir: 'asc' },
       selectedHeads113: [], // empty = all headings
       selectedHeads33: []   // empty = all headings
     };
@@ -2335,9 +2522,18 @@
         const N = colAnchors.length;
         const assignCol = (item) => {
           const cx = item.x + item.w / 2;
-          let best = 0;
+          const rawStr = String(item.str || '').trim();
+          const isPureSerial = /^\d{1,3}$/.test(rawStr);
+          // Column 0 ("क्र.") is narrow and holds ONLY serial numbers near colAnchors[0].x!
+          // Left-aligned Hindi district/center names (बस्तर, बीजापुर, दन्तेवाड़ा, कांकेर, सुकमा) sit left of colAnchors[1].x center
+          // and MUST NEVER be misassigned into Column 0!
+          const col0RightLimit = colAnchors[0].x + Math.min(22, (colAnchors[1].x - colAnchors[0].x) * 0.30);
+          if (isPureSerial && cx <= col0RightLimit) return 0;
+          if (!isPureSerial && N >= 3 && cx > colAnchors[0].x + 4 && cx < (colAnchors[2].x - 10)) return 1;
+          let best = 1;
           let bestDist = Infinity;
-          for (let i = 0; i < N; i++) {
+          const startCol = isPureSerial ? 0 : 1;
+          for (let i = startCol; i < N; i++) {
             const d = Math.abs(cx - colAnchors[i].x);
             if (d < bestDist) { bestDist = d; best = i; }
           }
@@ -2922,21 +3118,22 @@
       let title = customTitle || '';
       let dateStr = '';
       const metaLines = [];
-      for (let i = 0; i < Math.min(10, cleanRows.length); i++) {
+      for (let i = 0; i < Math.min(12, cleanRows.length); i++) {
         const nonEmpty = cleanRows[i].filter(Boolean);
         const joined = fixShudhHindiText(nonEmpty.join(' ').trim());
         if (!joined) continue;
         // Stop collecting top meta once we hit the actual table header ("क्र.") or first numeric data row
-        if (nonEmpty.length >= 4 && (/^क्र\.?/.test(nonEmpty[0]) || /^\d{1,3}$/.test(nonEmpty[0]))) break;
-        if (nonEmpty.length <= 3 || /दिनांक|Date\s*:-|वर्ष\s*202|जिला\s*:-|मात्रा\s*(क्विंटल|मे\.टन)|प्रपत्र|रिपोर्ट\s*क्रं|\d{1,2}:\d{2}\s*(AM|PM)/i.test(joined)) {
-          if (!metaLines.includes(joined) && !/^PDF$|^Excel$/i.test(joined)) metaLines.push(joined);
+        if (nonEmpty.length >= 3 && (/^क्र\.?$/.test(nonEmpty[0]) || /^\d{1,3}$/.test(nonEmpty[0]))) break;
+        // Skip browser print header/footer noise (e.g. "12/20/26, 10:21 AM Report of Rakba samarpan", URLs, radio buttons)
+        if (/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(AM|PM)/i.test(joined) || /^Report\s+of\s+/i.test(joined) || /^https?:\/\//i.test(joined) || /^Page\s+\d+/i.test(joined) || /चयनित\s*दिनांक\s*तक\s*आज\s*दिनांक\s*तक|^रिपोर्ट\s*देखें$/i.test(joined)) continue;
+        if (nonEmpty.length <= 4 || /दिनांक|Date\s*:-|वर्ष\s*202|खरीफ\s*वर्ष|जिला\s*:-|मात्रा\s*(क्विंटल|मे\.टन)|हे\.में|प्रपत्र|रिपोर्ट\s*क्रं|जानकारी|\d{1,2}:\d{2}\s*(AM|PM)/i.test(joined)) {
+          const cleanMeta = joined.replace(/रिपोर्ट\s*देखें/g, '').trim();
+          if (cleanMeta && !metaLines.includes(cleanMeta) && !/^PDF$|^Excel$/i.test(cleanMeta)) metaLines.push(cleanMeta);
           if (!dateStr && (joined.includes('दिनांक') || /Date\s*:-/i.test(joined) || /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}/.test(joined))) {
-            // Preserve EXACT date + time + unit from the uploaded PDF/Excel!
-            const dtm = joined.match(/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?)?/i);
-            const hasUnit = /क्विंटल|मे\.टन/i.test(joined);
-            dateStr = hasUnit ? joined : (dtm ? `दिनांक एवं समय :- ${dtm[0]}` : joined);
-          } else if (!title && joined.length > 6 && !/^(जिला\s*:-|प्रपत्र|दिनांक|Date\s*:-|मात्रा\s*\(|\(मात्रा)/i.test(joined)) {
-            title = joined;
+            // Preserve EXACT full date/time/khareef/unit line from the uploaded PDF/Excel!
+            dateStr = cleanMeta;
+          } else if (!title && cleanMeta.length > 6 && !/^(जिला\s*:-|प्रपत्र|दिनांक|Date\s*:-|खरीफ\s*वर्ष|चयनित\s*दिनांक|मात्रा\s*\(|\(मात्रा)/i.test(cleanMeta)) {
+            title = cleanMeta;
           }
         }
       }
@@ -3106,10 +3303,14 @@
       }
 
       const rawDataRows = [];
+      let capturedTotalRawRow = null;
       for (let r = firstDataIdx; r < cleanRows.length; r++) {
         const row = cleanRows[r];
         const rowText = row.join(' ');
-        if (/कुल\s*(योग|एकजाई)|महायोग|grand\s*total|^\s*total\b|^\s*योग/i.test(rowText)) continue;
+        if (/कुल\s*(योग|एकजाई)|महायोग|grand\s*total|^\s*total\b|^\s*योग/i.test(rowText)) {
+          capturedTotalRawRow = row;
+          continue;
+        }
         if (row.filter(Boolean).length < 2) continue;
         rawDataRows.push(row);
       }
@@ -3291,12 +3492,12 @@
         const extraCols = colMeta.filter(cm => cm.idx !== jilaColIdx);
         extraCols.forEach(cm => columns.push(cm));
 
-        const useSerialFallback = rawDataRows.length === 33;
-        const rows = rawDataRows.map(row => {
-          const snNum = parseNum(row[0]);
-          const jVal = jilaColIdx >= 0 ? (row[jilaColIdx] || '') : (row[1] || '');
+        const useSerialFallback = rawDataRows.length >= 28 && rawDataRows.length <= 36;
+        const rows = rawDataRows.map((row, rIdx) => {
+          const snNum = parseNum(row[0]) || (useSerialFallback ? (rIdx + 1) : null);
+          const jVal = fixShudhHindiText(jilaColIdx >= 0 ? (row[jilaColIdx] || '') : (row[1] || ''));
           const dm = matchMasterDistrict(jVal, useSerialFallback ? snNum : null);
-          const obj = { jila: dm ? dm.jila : jVal };
+          const obj = { jila: dm ? dm.jila : (jVal || (snNum && DISTRICT_NAMES_33[snNum - 1]) || '') };
           extraCols.forEach(cm => {
             if (cm.isNumeric) {
               let n = parseNum(row[cm.idx]);
@@ -3309,6 +3510,28 @@
           return obj;
         });
 
+        let pdfTotalRow = null;
+        if (capturedTotalRawRow) {
+          pdfTotalRow = {};
+          const numTotalCells = capturedTotalRawRow.map(v => parseNum(v)).filter(v => v !== null);
+          const numericExtraCols = extraCols.filter(cm => cm.isNumeric);
+          if (numTotalCells.length === numericExtraCols.length) {
+            numericExtraCols.forEach((cm, i) => {
+              let n = numTotalCells[i];
+              if (cm.scaleBy100) n = n * 100;
+              pdfTotalRow[cm.key] = Number(n.toFixed(2));
+            });
+          } else {
+            extraCols.forEach(cm => {
+              if (!cm.isNumeric) return;
+              let n = parseNum(capturedTotalRawRow[cm.idx]);
+              if (n !== null) {
+                if (cm.scaleBy100) n = n * 100;
+                pdfTotalRow[cm.key] = Number(n.toFixed(2));
+              }
+            });
+          }
+        }
         newDs = {
           id: 'ds-' + Date.now(),
           mode: '33',
@@ -3318,7 +3541,8 @@
           sourceName,
           savedAt: nowTime,
           columns,
-          rows
+          rows,
+          pdfTotalRow
         };
       }
 
@@ -3593,6 +3817,7 @@
     // 6. SORTING & AGGREGATION ENGINE
     // =========================================================
     function sortRows(rows, colKey, dir, columns) {
+      if (!colKey) return [...rows];
       const col = columns.find(c => c.key === colKey);
       const mult = dir === 'desc' ? -1 : 1;
       return [...rows].sort((a, b) => {
@@ -3638,12 +3863,18 @@
         totalLabel = 'कुल योग',
         highlightMungeli = false,
         showTotal = true,
-        customRows = null
+        customRows = null,
+        tableBanner = '',
+        showColNumbers = false,
+        pdfTotalRow = null
       } = opts;
 
       const hasSuperGroups = columns.some(c => c.superGroup && c.superGroup.trim() !== '');
       const hasGroups = columns.some(c => c.group && c.group.trim() !== '');
       let thead = '<thead>';
+      if (tableBanner) {
+        thead += `<tr><th colspan="${columns.length + 1}" class="banner-th">${tableBanner}</th></tr>`;
+      }
       if (hasSuperGroups) {
         // 3-Level Nested Header: Level 1 (superGroup) -> Level 2 (group) -> Level 3 (label)
         thead += '<tr><th rowspan="3" class="center-col">क्र.</th>';
@@ -3742,6 +3973,11 @@
         });
         thead += '</tr>';
       }
+      if (showColNumbers) {
+        thead += '<tr class="col-num-row">';
+        for (let cn = 1; cn <= columns.length + 1; cn++) thead += `<th>${cn}</th>`;
+        thead += '</tr>';
+      }
       thead += '</thead>';
 
       let tbody = '<tbody>';
@@ -3764,7 +4000,14 @@
 
       if (showTotal && !customRows && rows.length > 0) {
         const firstTextCol = columns.find(c => !c.isNumeric)?.key || columns[0].key;
-        const tot = computeTotalsRow(rows, columns, firstTextCol, `${totalLabel} (${rows.length})`);
+        const tot = computeTotalsRow(rows, columns, firstTextCol, totalLabel === 'योग:-' ? 'योग:-' : `${totalLabel} (${rows.length})`);
+        if (pdfTotalRow) {
+          columns.forEach(c => {
+            if (c.isNumeric && pdfTotalRow[c.key] !== undefined && pdfTotalRow[c.key] !== null) {
+              tot[c.key] = pdfTotalRow[c.key];
+            }
+          });
+        }
         tbody += '<tr class="total-row"><td class="center-col">—</td>';
         columns.forEach(c => {
           const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'center-col' : 'kendra-col');
@@ -3775,21 +4018,37 @@
       tbody += '</tbody>';
       let colgroup = '';
       if (tableClass === 'pdf-table') {
-        const numCount = columns.filter(c => c.isNumeric).length;
-        const snPct = numCount >= 22 ? 2.3 : (numCount >= 12 ? 3.5 : 4.5);
+        const numColsList = columns.filter(c => c.isNumeric);
+        const numCount = numColsList.length;
+        const snPct = numCount >= 22 ? 2.3 : (numCount >= 12 ? 3.5 : (numCount <= 4 ? 5.5 : 4.5));
         let usedPct = snPct;
         const colPcts = columns.map(c => {
           if (c.isNumeric) return 0;
           const k = (c.key || '').toLowerCase();
-          if (k === 'anubhag') { const p = numCount >= 22 ? 4.2 : (numCount >= 12 ? 6.2 : 8.5); usedPct += p; return p; }
-          if (k === 'tahsil') { const p = numCount >= 22 ? 4.6 : (numCount >= 12 ? 6.8 : 9.0); usedPct += p; return p; }
-          const p = numCount >= 22 ? 8.4 : (numCount >= 12 ? 12.5 : (numCount >= 8 ? 16.0 : 22.0));
+          if (k === 'anubhag') {
+            const p = numCount >= 22 ? 4.2 : (numCount >= 12 ? 6.2 : (numCount <= 4 ? 13.0 : 8.5));
+            usedPct += p; return p;
+          }
+          if (k === 'tahsil') {
+            const p = numCount >= 22 ? 4.6 : (numCount >= 12 ? 6.8 : (numCount <= 4 ? 13.5 : 9.0));
+            usedPct += p; return p;
+          }
+          const p = numCount >= 22 ? 8.4 : (numCount >= 12 ? 12.5 : (numCount >= 8 ? 16.0 : (numCount <= 4 ? 32.0 : 22.0)));
           usedPct += p;
           return p;
         });
         const remPct = Math.max(20, 100 - usedPct);
-        const perNumPct = numCount > 0 ? (remPct / numCount) : 0;
-        const widths = [snPct, ...colPcts.map((p, idx) => columns[idx].isNumeric ? perNumPct : p)];
+        // Proportional numeric column weighting based on header word length so longer Hindi headers wrap cleanly without bloating!
+        const weights = numColsList.map(c => {
+          const len = (c.label || '').length;
+          return Math.min(1.45, Math.max(0.75, 0.75 + (len / 42)));
+        });
+        const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+        let numIdx = 0;
+        const widths = [snPct, ...colPcts.map((p, idx) => {
+          if (!columns[idx].isNumeric) return p;
+          return remPct * (weights[numIdx++] / totalW);
+        })];
         colgroup = '<colgroup>' + widths.map(w => `<col style="width:${w.toFixed(2)}%">`).join('') + '</colgroup>';
       }
       return `<table class="${tableClass}">${colgroup}${thead}${tbody}</table>`;
@@ -3801,9 +4060,12 @@
     function populateSortDropdown(selectId, columns, currentVal) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
-      sel.innerHTML = columns.map(c => `<option value="${c.key}">${c.group ? `${c.group} — ${c.label}` : c.label}</option>`).join('');
-      if (columns.some(c => c.key === currentVal)) sel.value = currentVal;
-      else if (columns.length) sel.value = columns[0].key;
+      const is33Sel = selectId === 'sort-col-33';
+      const baseOpt = is33Sel ? '<option value="">मूल क्रम (PDF क्रम 1–33)</option>' : '';
+      sel.innerHTML = baseOpt + columns.map(c => `<option value="${c.key}">${c.group ? `${c.group} — ${c.label}` : c.label}</option>`).join('');
+      if (is33Sel && !currentVal) sel.value = '';
+      else if (columns.some(c => c.key === currentVal)) sel.value = currentVal;
+      else if (columns.length) sel.value = is33Sel ? '' : columns[0].key;
     }
 
     function getColHeadingKey(c) {
@@ -3872,8 +4134,8 @@
     }
 
     function reset33SortDefaults() {
-      const cols = state.ds33.columns;
-      state.f33.sortCol = cols.some(c => c.key === 'jila') ? 'jila' : cols[0].key;
+      state.f33.sortCol = '';
+      state.f33.sortDir = 'asc';
       state.selectedHeads33 = [];
     }
 
@@ -4061,7 +4323,8 @@
 
       const rows = getFiltered113Rows();
       document.getElementById('centers-heading').textContent = `${d.title} — ${rows.length} केन्द्र`;
-      document.getElementById('centers-sub').textContent = `${d.dateStr}${state.f113.anubhag ? ' | अनुभाग: ' + state.f113.anubhag : ''}${state.f113.tahsil ? ' | तहसील: ' + state.f113.tahsil : ''}`;
+      const extraM113 = (d.metaLines || []).filter(m => m && !d.title.includes(m) && !d.dateStr.includes(m)).join(' | ');
+      document.getElementById('centers-sub').textContent = [d.dateStr, extraM113, state.f113.anubhag ? ('अनुभाग: ' + state.f113.anubhag) : '', state.f113.tahsil ? ('तहसील: ' + state.f113.tahsil) : ''].filter(Boolean).join(' | ');
 
       renderHeadingChips('centers-heading-chips', d.columns, state.selectedHeads113, '113');
       const visCols113 = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
@@ -4190,15 +4453,21 @@
       document.getElementById('sort-dir-33-label').textContent = state.f33.sortDir === 'asc' ? 'आरोही (Asc) ↑' : 'अवरोही (Desc) ↓';
       const rows = getFiltered33Rows();
       document.getElementById('districts-heading').textContent = `${d.title} (${rows.length} जिले)`;
-      document.getElementById('districts-sub').textContent = d.dateStr;
+      const extraM33 = (d.metaLines || []).filter(m => m && !d.title.includes(m) && !d.dateStr.includes(m)).join(' | ');
+      document.getElementById('districts-sub').textContent = [d.dateStr, extraM33].filter(Boolean).join(' | ');
       renderHeadingChips('districts-heading-chips', d.columns, state.selectedHeads33, '33');
       const visCols33 = filterColumnsByHeadings(d.columns, state.selectedHeads33, true);
+      const isUnfiltered33 = !state.f33.search && rows.length === d.rows.length;
       document.getElementById('table-districts-wrap').innerHTML = buildTableHTML(rows, visCols33, {
+        tableClass: 'report-table wrap-headers',
         sortCol: state.f33.sortCol,
         sortDir: state.f33.sortDir,
         onHeaderClickId: 'districts',
-        totalLabel: 'समस्त जिले योग',
-        highlightMungeli: true
+        totalLabel: d.tableBanner ? 'योग:-' : 'समस्त जिले योग',
+        highlightMungeli: true,
+        tableBanner: d.tableBanner || '',
+        showColNumbers: !!d.showColNumbers,
+        pdfTotalRow: isUnfiltered33 ? (d.pdfTotalRow || null) : null
       });
     }
 
@@ -4322,9 +4591,10 @@
       const cleanTitle = fixShudhHindiText(title);
       const cleanSub = fixShudhHindiText(subtitle);
       const cleanSort = sortInfo ? fixShudhHindiText(sortInfo) : '';
+      const is33PdfTitle = /33\s*जिले|के\.पी\.आई\.|KPI\s*रिपोर्ट\s*:\s*रिपोर्ट\s*क्रं\s*:\s*5/i.test(cleanTitle);
       const srcMeta = Array.isArray(extraMetaLines)
         ? extraMetaLines
-        : (cleanTitle.includes('33 जिले') ? (state.ds33.metaLines || []) : (state.ds113.metaLines || []));
+        : (is33PdfTitle ? (state.ds33.metaLines || []) : (state.ds113.metaLines || []));
       const filteredMeta = srcMeta
         .map(m => fixShudhHindiText(m))
         .filter(m => m && !cleanTitle.includes(m) && !cleanSub.includes(m));
@@ -4711,6 +4981,9 @@
           extraMeta.forEach(m => pushMergedBanner(m, 'meta', 17));
           aoa.push(new Array(totalCols).fill(''));
           rowMeta.push({ kind: 'spacer', hpt: 6 });
+          if (mSrc && mSrc.tableBanner) {
+            pushMergedBanner(fixShudhHindiText(mSrc.tableBanner), 'headerSuper', 22);
+          }
 
           // 2. Build 3-level, 2-level, or 1-level grouped headers
           const hasSuperGroups = columns.some(c => c.superGroup && c.superGroup.trim() !== '');
@@ -4823,6 +5096,13 @@
 
           // 3. Data rows (strictly 1, 2, 3, 4... sequential serial numbers)
           let excelSeq = 0;
+          if (mSrc && mSrc.showColNumbers) {
+            const numRow = [];
+            for (let cn = 1; cn <= totalCols; cn++) numRow.push(cn);
+            aoa.push(numRow);
+            rowMeta.push({ kind: 'headerSub', hpt: 18 });
+            filterHeaderRowIdx = aoa.length - 1;
+          }
           const dataStartIdx = aoa.length;
           rows.forEach((r) => {
             const isTotal = r._rowType === 'total';
@@ -4839,7 +5119,15 @@
           const alreadyHasTotal = rows.some(r => r._rowType === 'total');
           if (!alreadyHasTotal && rows.length > 0 && columns.some(c => c.isNumeric)) {
             const firstTextCol = columns.find(c => !c.isNumeric)?.key || columns[0].key;
-            const tot = computeTotalsRow(rows, columns, firstTextCol, `कुल योग (${rows.length})`);
+            const useExactTot = mSrc && mSrc.pdfTotalRow && rows.length === (activeDs.rows || []).length;
+            const tot = computeTotalsRow(rows, columns, firstTextCol, (mSrc && mSrc.tableBanner) ? 'योग:-' : `कुल योग (${rows.length})`);
+            if (useExactTot) {
+              columns.forEach(c => {
+                if (c.isNumeric && mSrc.pdfTotalRow[c.key] !== undefined && mSrc.pdfTotalRow[c.key] !== null) {
+                  tot[c.key] = mSrc.pdfTotalRow[c.key];
+                }
+              });
+            }
             aoa.push(['—', ...columns.map(c => cleanExcelCell(tot[c.key], c))]);
             rowMeta.push({ kind: 'total', hpt: 23 });
           }
@@ -5020,6 +5308,7 @@
     }
 
     function getSortBadgeText(columns, colKey, dir) {
+      if (!colKey) return '';
       const col = columns.find(c => c.key === colKey);
       return `क्रम: ${col ? col.label : colKey} (${dir === 'asc' ? 'आरोही ↑' : 'अवरोही ↓'})`;
     }
@@ -5069,7 +5358,15 @@
           sections.push(buildPdfSectionHtml(`${d113.title} — समस्त 113 केन्द्र`, d113.dateStr, getSortBadgeText(d113.columns, sortCol, sortDir), tbl));
         } else if (val === 'districts33') {
           const rows = getFiltered33Rows();
-          const tbl = buildTableHTML(rows, d33.columns, { tableClass: 'pdf-table', totalLabel: 'समस्त 33 जिले योग', highlightMungeli: true });
+          const isUnfiltered33 = !state.f33.search && rows.length === d33.rows.length;
+          const tbl = buildTableHTML(rows, d33.columns, {
+            tableClass: 'pdf-table',
+            totalLabel: d33.tableBanner ? 'योग:-' : 'समस्त 33 जिले योग',
+            highlightMungeli: true,
+            tableBanner: d33.tableBanner || '',
+            showColNumbers: !!d33.showColNumbers,
+            pdfTotalRow: isUnfiltered33 ? (d33.pdfTotalRow || null) : null
+          });
           sections.push(buildPdfSectionHtml(d33.title, d33.dateStr, getSortBadgeText(d33.columns, state.f33.sortCol, state.f33.sortDir), tbl));
         }
       });
@@ -5594,7 +5891,15 @@
       function export33(action) {
         const d = state.ds33;
         const rows = getFiltered33Rows();
-        const tbl = buildTableHTML(rows, filterColumnsByHeadings(d.columns, state.selectedHeads33, true), { tableClass: 'pdf-table', totalLabel: 'समस्त जिले योग', highlightMungeli: true });
+        const isUnfiltered33 = !state.f33.search && rows.length === d.rows.length;
+        const tbl = buildTableHTML(rows, filterColumnsByHeadings(d.columns, state.selectedHeads33, true), {
+          tableClass: 'pdf-table',
+          totalLabel: d.tableBanner ? 'योग:-' : 'समस्त जिले योग',
+          highlightMungeli: true,
+          tableBanner: d.tableBanner || '',
+          showColNumbers: !!d.showColNumbers,
+          pdfTotalRow: isUnfiltered33 ? (d.pdfTotalRow || null) : null
+        });
         const sec = buildPdfSectionHtml(d.title, d.dateStr, getSortBadgeText(d.columns, state.f33.sortCol, state.f33.sortDir), tbl);
         generatePdfFromSections([sec], 'CG_33_Jile_Report.pdf', action, 'portrait');
       }
