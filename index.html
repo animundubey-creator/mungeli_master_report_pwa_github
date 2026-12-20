@@ -3718,7 +3718,17 @@
       sanitizeDatasetHindi(newDs);
       if (silentReturn) return newDs;
 
-      // Ask User Permission Before Saving to Vault!
+      // Smart Auto-Replace: if same name or same report data already exists in Saved Vault, auto-replace immediately!
+      const matchedExisting = findMatchingVaultDataset(newDs);
+      if (matchedExisting) {
+        if (!customTitle && matchedExisting.sourceName) {
+          newDs.sourceName = matchedExisting.sourceName;
+        }
+        applyLoadedDataset(newDs, true);
+        return true;
+      }
+
+      // Ask User Permission Before Saving a brand-new report to Vault!
       const modeLabel = newDs.mode === '113' ? '113 उपार्जन केन्द्र (मुंगेली)' : '33 जिले (छत्तीसगढ़)';
       const defaultVaultName = customTitle || `${newDs.mode === '113' ? '113 केन्द्र' : '33 जिले'} — ${sourceName.replace(/\.(pdf|xlsx|xls|csv)$/i, '')}`;
       openPermissionModal({
@@ -3738,8 +3748,76 @@
       return true;
     }
 
+    // =========================================================
+    // SMART AUTO-REPLACE IN SAVED VAULT (SAME NAME OR SAME DATA)
+    // =========================================================
+    function stripDateAndCopyNoise(str) {
+      const cleaned = fixShudhHindiText(String(str || ''))
+        .replace(/\.(pdf|xlsx|xls|csv)$/i, '')
+        .replace(/^(113\s*केन्द्र|33\s*जिले)\s*[—\-:]\s*/i, '')
+        .replace(/\(\s*\d+\s*\)/g, '')
+        .replace(/\d{1,2}[\/\-_]\d{1,2}[\/\-_]\d{2,4}/g, '')
+        .replace(/\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?/gi, '')
+        .replace(/दिनांक\s*[:-]?/g, '')
+        .trim();
+      return normHi(cleaned);
+    }
+
+    function findMatchingVaultDataset(newDs) {
+      if (!newDs || !Array.isArray(state.savedDatasets) || !state.savedDatasets.length) return null;
+      const newSrcNorm = stripDateAndCopyNoise(newDs.sourceName);
+      const newTitleNorm = stripDateAndCopyNoise(newDs.title);
+      const newNumCols = (newDs.columns || []).filter(c => c.isNumeric).map(c => stripDateAndCopyNoise(c.label || ''));
+
+      for (const oldDs of state.savedDatasets) {
+        if (!oldDs || oldDs.mode !== newDs.mode) continue;
+        const oldSrcNorm = stripDateAndCopyNoise(oldDs.sourceName);
+        const oldTitleNorm = stripDateAndCopyNoise(oldDs.title);
+
+        // 1. Exact same normalized file / Vault name (ignoring date & (1)/(2) copy suffixes)
+        if (newSrcNorm.length >= 4 && oldSrcNorm.length >= 4 && newSrcNorm === oldSrcNorm) return oldDs;
+
+        // 2. Exact same normalized report title (ignoring dates)
+        if (newTitleNorm.length >= 6 && oldTitleNorm.length >= 6 && newTitleNorm === oldTitleNorm) return oldDs;
+
+        // 3. Same report structure / information (same mode, same numeric col count >= 2, >= 75% heading match)
+        const oldNumCols = (oldDs.columns || []).filter(c => c.isNumeric).map(c => stripDateAndCopyNoise(c.label || ''));
+        if (newNumCols.length >= 2 && newNumCols.length === oldNumCols.length) {
+          let matchCnt = 0;
+          newNumCols.forEach((lbl, idx) => {
+            if (lbl && oldNumCols[idx] && (lbl === oldNumCols[idx] || lbl.includes(oldNumCols[idx]) || oldNumCols[idx].includes(lbl))) {
+              matchCnt++;
+            }
+          });
+          if (matchCnt / newNumCols.length >= 0.75) return oldDs;
+        }
+      }
+      return null;
+    }
+
+    function upsertVaultDataset(ds) {
+      const existing = findMatchingVaultDataset(ds);
+      if (existing) {
+        // Preserve existing Vault ID so user's Master Summary heading filters/order stay intact!
+        ds.id = existing.id;
+        const idx = state.savedDatasets.findIndex(x => x.id === existing.id);
+        if (idx >= 0) {
+          state.savedDatasets.splice(idx, 1);
+        }
+        state.savedDatasets.unshift(ds);
+        return { replaced: true, oldName: existing.sourceName || existing.title || ds.sourceName, ds };
+      }
+      state.savedDatasets = [ds, ...state.savedDatasets.filter(x => x.id !== ds.id)];
+      return { replaced: false, oldName: '', ds };
+    }
+
     function applyLoadedDataset(ds, saveToVault) {
       sanitizeDatasetHindi(ds);
+      let replaceInfo = { replaced: false, oldName: '' };
+      if (saveToVault) {
+        replaceInfo = upsertVaultDataset(ds);
+        persistVault();
+      }
       if (ds.mode === '113') {
         state.ds113 = ds;
         reset113SortDefaults();
@@ -3748,9 +3826,11 @@
         reset33SortDefaults();
       }
       if (saveToVault) {
-        state.savedDatasets = [ds, ...state.savedDatasets.filter(x => x.id !== ds.id)];
-        persistVault();
-        showToast(`वॉल्ट में सेव हुआ: "${ds.sourceName}" (${ds.rows.length} पंक्तियाँ)।`, 'success');
+        if (replaceInfo.replaced) {
+          showToast(`🔄 ऑटो-रिप्लेस सफल: "${ds.sourceName}" का नया डेटा पुरानी वॉल्ट फ़ाइल पर अपडेट हो गया!`, 'success');
+        } else {
+          showToast(`वॉल्ट में सेव हुआ: "${ds.sourceName}" (${ds.rows.length} पंक्तियाँ)।`, 'success');
+        }
       } else {
         showToast(`डेटा लोड हुआ (वॉल्ट में सेव नहीं किया गया): ${ds.rows.length} पंक्तियाँ।`, 'info');
       }
@@ -3761,20 +3841,30 @@
     function applyBatchDatasets(datasets, saveToVault) {
       if (!datasets || !datasets.length) return;
       datasets.forEach(ds => sanitizeDatasetHindi(ds));
+
+      if (saveToVault) {
+        let replacedCnt = 0;
+        let addedCnt = 0;
+        datasets.forEach(ds => {
+          const res = upsertVaultDataset(ds);
+          if (res.replaced) replacedCnt++;
+          else addedCnt++;
+        });
+        persistVault();
+        if (replacedCnt > 0 && addedCnt > 0) {
+          showToast(`🔄 ${replacedCnt} पुरानी रिपोर्ट ऑटो-रिप्लेस (अपडेट) हुईं • ${addedCnt} नई रिपोर्ट वॉल्ट में सेव हुईं!`, 'success');
+        } else if (replacedCnt > 0) {
+          showToast(`🔄 सभी ${replacedCnt} पुरानी रिपोर्ट्स का नया डेटा वॉल्ट में ऑटो-रिप्लेस हो गया!`, 'success');
+        } else {
+          showToast(`सभी ${addedCnt} नई रिपोर्ट्स वॉल्ट में सुरक्षित हो गईं!`, 'success');
+        }
+      } else {
+        showToast(`${datasets.length} रिपोर्ट्स लोड हुईं (वॉल्ट में सेव नहीं की गईं)।`, 'info');
+      }
       const latest113 = [...datasets].reverse().find(d => d.mode === '113');
       const latest33 = [...datasets].reverse().find(d => d.mode === '33');
       if (latest113) { state.ds113 = latest113; reset113SortDefaults(); }
       if (latest33) { state.ds33 = latest33; reset33SortDefaults(); }
-
-      if (saveToVault) {
-        // Store EVERY uploaded PDF/Excel as its own separate slot in Saved Vault (newest first)!
-        const newIds = new Set(datasets.map(d => d.id));
-        state.savedDatasets = [...datasets.slice().reverse(), ...state.savedDatasets.filter(x => !newIds.has(x.id))];
-        persistVault();
-        showToast(`सभी ${datasets.length} रिपोर्ट्स वॉल्ट में अलग-अलग सुरक्षित हो गईं!`, 'success');
-      } else {
-        showToast(`${datasets.length} रिपोर्ट्स लोड हुईं (वॉल्ट में सेव नहीं की गईं)।`, 'info');
-      }
       renderAll();
       switchTab('home');
     }
@@ -3850,6 +3940,10 @@
         </div>
       `).join('');
 
+      if (parsedDatasets.every(ds => !!findMatchingVaultDataset(ds))) {
+        applyBatchDatasets(parsedDatasets, true);
+        return;
+      }
       openPermissionModal({
         type: 'batch',
         datasets: parsedDatasets,
