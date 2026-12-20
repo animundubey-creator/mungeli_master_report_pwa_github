@@ -2736,6 +2736,7 @@
     function buildDefault113Dataset() {
       return {
         id: 'default-113',
+        isDefaultMaster: true,
         mode: '113',
         title: 'वर्ष 2026-27 धान उपार्जन KPI रिपोर्ट (रिपोर्ट क्रं. 5)',
         dateStr: 'दिनांक :- 09/12/2026 की स्थिति में (धान मात्रा मे.टन में)',
@@ -2764,6 +2765,7 @@
     function buildDefault33Dataset() {
       return {
         id: 'default-33',
+        isDefaultMaster: true,
         mode: '33',
         title: 'वर्ष 2026-27 में धान उपार्जन की जानकारी (धान खरीदी हेतु के.पी.आई. KPI रिपोर्ट : रिपोर्ट क्रं: 5)',
         dateStr: 'दिनांक :- 10-12-2026 की स्थिति में ( धान मात्रा मे.टन में )',
@@ -2837,13 +2839,19 @@
       }
     };
 
+    function isDefaultMasterDataset(ds) {
+      if (!ds) return true;
+      return ds.id === 'default-113' || ds.id === 'default-33' || ds.isDefaultMaster === true;
+    }
+
     function loadSavedFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_VAULT);
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr) && arr.length) {
-            state.savedDatasets = arr.map(x => sanitizeDatasetHindi(x));
+            // Keep default 113/33 datasets hidden strictly as background master data — show ONLY user-uploaded reports in Vault/Summary/Merge!
+            state.savedDatasets = arr.map(x => sanitizeDatasetHindi(x)).filter(x => !isDefaultMasterDataset(x));
             const latest113 = state.savedDatasets.find(x => x.mode === '113');
             const latest33 = state.savedDatasets.find(x => x.mode === '33');
             if (latest113) state.ds113 = latest113;
@@ -2856,9 +2864,6 @@
           if (Array.isArray(pArr)) state.savedPdfRecords = pArr;
         }
       } catch (e) {}
-      if (!state.savedDatasets.length) {
-        state.savedDatasets = [state.ds113, state.ds33];
-      }
     }
 
     function persistVault() {
@@ -4917,13 +4922,12 @@
       const list = [];
       const seen = new Set();
       const pushDs = (ds) => {
-        if (!ds || !ds.id || seen.has(ds.id)) return;
+        if (!ds || !ds.id || isDefaultMasterDataset(ds) || seen.has(ds.id)) return;
         seen.add(ds.id);
         list.push(ds);
       };
-      // Include all uploaded/saved Vault datasets first (newest first)
+      // Include ONLY user-uploaded Vault & active datasets (hidden default 113/33 stay strictly as background master data)
       (state.savedDatasets || []).forEach(pushDs);
-      // Always include currently active 113 & 33 datasets if not already in Vault
       if (state.ds113) pushDs(state.ds113);
       if (state.ds33) pushDs(state.ds33);
       return list;
@@ -5100,7 +5104,7 @@
             </tr>
           </thead>
           <tbody>
-            ${bodyRows || '<tr><td colspan="5" class="center-col py-6 text-slate-500">कृपया सारांश देखने के लिए ऊपर से कम से कम एक रिपोर्ट चुनें।</td></tr>'}
+            ${bodyRows || '<tr><td colspan="5" class="center-col py-6 text-slate-600">अभी कोई पीडीएफ अपलोड नहीं है — कृपया होम या सेव्ड वॉल्ट से अपनी PDF रिपोर्ट अपलोड करें। (113 केन्द्र एवं 33 जिले का मास्टर डेटा बैकग्राउंड में सुरक्षित है।)</td></tr>'}
           </tbody>
         </table>
       `;
@@ -7514,7 +7518,7 @@
         } catch (e) {}
         state.ds113 = buildDefault113Dataset();
         state.ds33 = buildDefault33Dataset();
-        state.savedDatasets = [state.ds113, state.ds33];
+        state.savedDatasets = [];
         state.savedPdfRecords = [];
         reset113SortDefaults();
         reset33SortDefaults();
