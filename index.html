@@ -8,7 +8,39 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="मुंगेली रिपोर्ट" />
   <title>मुंगेली धान उपार्जन मास्टर रिपोर्ट PWA (113 केन्द्र एवं 33 जिले)</title>
-  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-manifest" rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <script>
+    // EARLY PWA CAPTURE (Runs before CDN scripts so Chrome/Android/Windows beforeinstallprompt is NEVER missed!)
+    window.__deferredPwaPrompt = null;
+    window.__swReg = null;
+    window.__swError = '';
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      window.__deferredPwaPrompt = e;
+      if (typeof window.__onPwaPromptReady === 'function') window.__onPwaPromptReady(e);
+    });
+    window.addEventListener('appinstalled', function() {
+      window.__deferredPwaPrompt = null;
+      if (typeof window.__onPwaInstalled === 'function') window.__onPwaInstalled();
+    });
+    (function() {
+      var isHosted = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (isHosted && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(function(reg) {
+            window.__swReg = reg;
+            try { reg.update(); } catch (e) {}
+            if (typeof window.__onSwReady === 'function') window.__onSwReady(reg);
+          })
+          .catch(function(err) {
+            window.__swError = (err && err.message) ? err.message : 'SW registration failed';
+          });
+      }
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -220,7 +252,8 @@
 
   <!-- SECURE LOGIN GATE (App stays 100% hidden until authenticated) -->
   <div id="login-gate" class="fixed inset-0 z-[9999] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-emerald-200/40 space-y-5">
+    <div class="max-w-sm w-full space-y-4 my-auto">
+    <div class="bg-white rounded-3xl w-full p-6 sm:p-7 shadow-2xl border border-emerald-200/40 space-y-5">
       <div class="text-center space-y-2">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 text-amber-300 flex items-center justify-center shadow-lg">
           <i data-lucide="shield-check" class="w-8 h-8"></i>
@@ -253,6 +286,28 @@
         </button>
       </form>
       <p class="text-[11px] text-center text-slate-400">जिला मुंगेली (छ.ग.) • केवल अधिकृत उपयोग हेतु</p>
+    </div>
+
+    <!-- EXACT Dark-Green Mobile PWA Install Card (Matching User Reference) -->
+    <div id="login-pwa-box" class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 border border-emerald-600/60 rounded-2xl p-4 shadow-2xl text-white space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="text-sm font-extrabold tracking-tight flex items-center gap-1.5 text-white">
+            <span>📲</span>
+            <span>मोबाइल में ऐप इंस्टॉल करें (PWA)</span>
+          </div>
+          <p class="text-[11.5px] text-emerald-100 leading-snug">
+            होम स्क्रीन पर आइकन बनाएँ — बिना APK के सीधे ऐप की तरह चलाएँ
+          </p>
+        </div>
+        <button type="button" id="btn-login-install-pwa" class="shrink-0 bg-amber-400 hover:bg-amber-300 active:scale-95 text-emerald-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md transition whitespace-nowrap">
+          इंस्टॉल करें
+        </button>
+      </div>
+      <p class="text-[11px] text-emerald-100/95 leading-relaxed pt-1 border-t border-emerald-700/60">
+        👉 यदि पॉपअप न खुले, तो Chrome के ऊपर दाईं ओर <strong>⋮ (3 डॉट्स)</strong> दबाएँ → <strong>"Install app"</strong> या <strong>"Add to Home screen"</strong> चुनें।
+      </p>
+    </div>
     </div>
   </div>
 
@@ -320,9 +375,9 @@
           <button id="btn-logout-app" class="text-[11px] font-semibold bg-rose-500/80 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition" title="लॉगआउट / लॉक करें">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">लॉगआउट</span>
           </button>
-          <button id="btn-pwa-info" class="flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white text-xs px-2.5 py-1.5 rounded-lg transition" title="मोबाइल ऐप (PWA) इंस्टॉल करें">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">PWA ऐप</span>
+          <button id="btn-pwa-info" class="flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-2.5 py-1.5 rounded-lg shadow-sm transition" title="मोबाइल या कंप्यूटर में PWA सॉफ्टवेयर इंस्टॉल करें">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span id="hdr-pwa-btn-label" class="hidden sm:inline">ऐप इंस्टॉल</span>
         </button>
       </div>
     </div>
@@ -354,9 +409,35 @@
         <button data-tab="pdfpack" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF / Excel पैक
         </button>
+        <button data-tab="install" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5 transition bg-amber-400/20 text-amber-200 hover:bg-amber-400/30">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> ऐप इंस्टॉल
+        </button>
       </div>
     </nav>
   </header>
+
+  <!-- 1-Click Native PWA Software Install Banner (auto-appears on Android/Windows Chrome & Edge) -->
+  <div id="pwa-install-banner" class="hidden bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white border-b border-emerald-600 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="smartphone" class="w-4 h-4 text-amber-300"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold leading-tight">मुंगेली रिपोर्ट सॉफ्टवेयर (PWA) इंस्टॉल करें</div>
+          <div class="text-[11px] text-emerald-100 truncate">एक क्लिक में मोबाइल होम स्क्रीन या कंप्यूटर पर ऐप की तरह इंस्टॉल करें</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-banner-install-now" class="text-xs font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 px-3.5 py-1.5 rounded-lg shadow flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> अभी इंस्टॉल करें
+        </button>
+        <button type="button" id="btn-banner-install-close" class="p-1 rounded-lg hover:bg-white/15 text-emerald-100" title="बंद करें">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Content -->
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-4 flex-1">
@@ -498,6 +579,27 @@
           <div class="text-amber-900 font-bold text-sm">मास्टर PDF पैक / शेयर</div>
           <div class="text-[11px] text-amber-700 mt-0.5">चुनकर WhatsApp पर सीधे भेजें</div>
         </button>
+      </div>
+
+      <!-- Mobile & Computer PWA Install Card inside Home Tab -->
+      <div id="home-pwa-install-card" class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 border border-emerald-700 rounded-2xl p-4 shadow-md text-white space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 space-y-0.5">
+            <div class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">
+              <span>📲</span>
+              <span>मोबाइल में ऐप इंस्टॉल करें (PWA)</span>
+            </div>
+            <p class="text-xs text-emerald-100">
+              होम स्क्रीन / डेस्कटॉप पर आइकन बनाएँ — बिना APK या थर्ड पार्टी ऐप के सीधे ऐप की तरह चलाएँ
+            </p>
+          </div>
+          <button type="button" class="btn-trigger-install-any shrink-0 bg-amber-400 hover:bg-amber-300 active:scale-95 text-emerald-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition">
+            इंस्टॉल करें
+          </button>
+        </div>
+        <p class="text-[11px] text-emerald-100/95 leading-relaxed pt-1.5 border-t border-emerald-700/60">
+          👉 यदि पॉपअप न खुले, तो Chrome के ऊपर दाईं ओर <strong>⋮ (3 डॉट्स)</strong> दबाएँ → <strong>"Install app"</strong> या <strong>"Add to Home screen"</strong> चुनें।
+        </p>
       </div>
     </section>
 
@@ -920,6 +1022,97 @@
       </div>
     </section>
 
+    <!-- TAB 9: DEDICATED PWA SOFTWARE INSTALL CENTER (Mobile & Computer, Zero Third-Party Apps) -->
+    <section id="view-install" class="hidden space-y-4">
+      <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+              <i data-lucide="smartphone" class="w-7 h-7 text-amber-300"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold leading-tight">मुंगेली धान उपार्जन मास्टर रिपोर्ट — डायरेक्ट सॉफ्टवेयर इंस्टॉल</h2>
+              <p class="text-xs sm:text-sm text-emerald-100 mt-0.5">बिना किसी थर्ड पार्टी ऐप या Play Store के सीधे Android मोबाइल और Windows कंप्यूटर में इंस्टॉल करें</p>
+            </div>
+          </div>
+          <span id="tab-install-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-400 text-emerald-950 shadow">तैयार हो रहा है...</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button type="button" id="btn-tab-install-now" class="flex-1 sm:flex-none text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-emerald-950 px-5 py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+            <i data-lucide="download" class="w-4 h-4"></i> अभी मोबाइल / कंप्यूटर में इंस्टॉल करें (1-Click Install)
+          </button>
+          <button type="button" id="btn-tab-check-update" class="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> GitHub से नया अपडेट चेक करें
+          </button>
+        </div>
+
+        <div id="tab-install-status-msg" class="text-xs text-emerald-50 bg-black/20 rounded-xl px-3.5 py-2.5 border border-white/15 leading-relaxed">
+          इंस्टॉलेशन स्थिति जाँची जा रही है...
+        </div>
+      </div>
+
+      <!-- Live 4-Point PWA Technical Health Dashboard -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
+            लाइव PWA इंस्टॉलेशन स्टेटस (इन-बिल्ट सिस्टम)
+          </h3>
+          <span class="text-[11px] text-slate-500">सभी 4 हरे निशान दिखने पर 1-क्लिक इंस्टॉल तुरंत चलता है</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+          <div id="tab-diag-https" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">HTTPS होस्ट: जाँच...</div>
+          <div id="tab-diag-manifest" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">Manifest: जाँच...</div>
+          <div id="tab-diag-sw" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">Service Worker: जाँच...</div>
+          <div id="tab-diag-prompt" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">1-क्लिक इंस्टॉल: जाँच...</div>
+        </div>
+      </div>
+
+      <!-- Two-Column Device Cards: Android Mobile & Windows/Mac Computer -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Android मोबाइल में इंस्टॉल करें</h3>
+              <p class="text-[11px] text-slate-500">बिना APK या थर्ड पार्टी ऐप के — सीधे Chrome से असली ऐप की तरह</p>
+            </div>
+          </div>
+          <ol class="list-decimal pl-5 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>अपने <strong>GitHub Pages (HTTPS)</strong> लिंक को मोबाइल के <strong>Google Chrome</strong> में खोलें।</li>
+            <li>ऊपर दिए <strong>"अभी मोबाइल / कंप्यूटर में इंस्टॉल करें"</strong> बटन पर टैप करें और पॉपअप में <strong>Install</strong> चुनें।</li>
+            <li>यदि पॉपअप पहले से बंद हो, तो Chrome के ऊपर दाएँ <strong>⋮ (तीन बिंदु) → "Install app" / "ऐप इंस्टॉल करें"</strong> पर टैप करें।</li>
+          </ol>
+          <button type="button" class="btn-trigger-install-any w-full text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Android में इंस्टॉल शुरू करें
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+              <i data-lucide="monitor" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Windows / Laptop कंप्यूटर में इंस्टॉल करें</h3>
+              <p class="text-[11px] text-slate-500">सीधे डेस्कटॉप व Start Menu में स्वतंत्र सॉफ्टवेयर विंडो के रूप में</p>
+            </div>
+          </div>
+          <ol class="list-decimal pl-5 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>अपने <strong>GitHub Pages (HTTPS)</strong> लिंक को कंप्यूटर के <strong>Chrome</strong> या <strong>Microsoft Edge</strong> में खोलें।</li>
+            <li>ऊपर दिए <strong>"अभी मोबाइल / कंप्यूटर में इंस्टॉल करें"</strong> बटन पर क्लिक करें और <strong>Install</strong> दबाएँ।</li>
+            <li>या ब्राउज़र के एड्रेस बार के दाईं ओर दिखने वाले <strong>Install (⊕ / 💻↓)</strong> आइकन पर क्लिक करें।</li>
+          </ol>
+          <button type="button" class="btn-trigger-install-any w-full text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+            <i data-lucide="monitor-down" class="w-3.5 h-3.5"></i> कंप्यूटर में इंस्टॉल शुरू करें
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -1010,29 +1203,57 @@
     </div>
   </div>
 
-  <!-- PWA Install Guide Modal -->
-  <div id="pwa-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+  <!-- PWA Software Install & Update Modal -->
+  <div id="pwa-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[10000] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <i data-lucide="smartphone" class="w-5 h-5 text-emerald-700"></i>
-          मोबाइल में PWA ऐप की तरह इंस्टॉल करें
+          PWA सॉफ्टवेयर इंस्टॉल व अपडेट सेंटर
         </h3>
         <button id="btn-close-pwa-modal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="text-xs text-slate-700 space-y-2 leading-relaxed">
-        <p>यह एक सिंगल-फ़ाइल <strong>PWA (Progressive Web App)</strong> है। इसे अपने Android मोबाइल पर ऐप आइकन के रूप में सेव करने के लिए:</p>
-        <ol class="list-decimal pl-5 space-y-1.5">
-          <li>इस HTML फ़ाइल को <strong>GitHub Pages</strong> या किसी भी HTTPS लिंक पर होस्ट करें (या मोबाइल Chrome में खोलें)।</li>
-          <li>Chrome के दाईं ओर ऊपर <strong>⋮ (तीन बिंदु)</strong> पर टैप करें।</li>
-          <li><strong>"Add to Home screen" / "ऐप इंस्टॉल करें"</strong> पर टैप करें।</li>
-          <li>होम स्क्रीन पर <strong>मुंगेली रिपोर्ट</strong> का आइकन बन जाएगा — बिना बार-बार Excel में कॉपी-पेस्ट किए सीधे ऑनलाइन PDF/Excel अपलोड कर WhatsApp पर शेयर कर सकेंगे।</li>
-        </ol>
+
+      <!-- Live Install Status Badge -->
+      <div id="pwa-status-box" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/70 flex items-start gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
+        <div class="text-xs text-emerald-900 leading-relaxed" id="pwa-status-text">
+          इस ऐप को आप अपने Android मोबाइल या Windows कंप्यूटर पर सीधे सॉफ्टवेयर (PWA) के रूप में इंस्टॉल कर सकते हैं।
+        </div>
       </div>
-      <div class="flex justify-end pt-2">
-        <button id="btn-ok-pwa-modal" class="text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg">समझ गया</button>
+
+      <!-- Live 4-Point PWA Diagnostics (Shows exact status of HTTPS, Manifest, SW, Install Prompt) -->
+      <div id="pwa-diag-grid" class="grid grid-cols-2 gap-1.5 text-[11px]">
+        <div id="diag-https" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-700">HTTPS: जाँच...</div>
+        <div id="diag-manifest" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-700">Manifest: जाँच...</div>
+        <div id="diag-sw" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-700">Service Worker: जाँच...</div>
+        <div id="diag-prompt" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-700">1-क्लिक इंस्टॉल: जाँच...</div>
+      </div>
+
+      <!-- Direct 1-Click Install Button (enabled automatically when browser supports native install) -->
+      <div class="space-y-2">
+        <button type="button" id="btn-pwa-direct-install" class="w-full text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-3 rounded-xl shadow flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4"></i> अभी सॉफ्टवेयर इंस्टॉल करें (1-Click Install)
+        </button>
+        <button type="button" id="btn-pwa-check-update" class="w-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> GitHub से नया अपडेट चेक / रिफ्रेश करें
+        </button>
+      </div>
+
+      <!-- Manual Fallback Instructions -->
+      <div id="pwa-manual-guide" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5 leading-relaxed">
+        <div class="font-bold text-slate-800">यदि ऊपर बटन से पॉपअप न खुले तो:</div>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>Android Chrome:</strong> ऊपर दाईं ओर <strong>⋮ (3 डॉट)</strong> → <strong>"Install app" / "ऐप इंस्टॉल करें"</strong> चुनें।</li>
+          <li><strong>Windows / Laptop (Chrome/Edge):</strong> एड्रेस बार के दाईं ओर <strong>Install (⊕ / 💻↓)</strong> आइकन पर क्लिक करें।</li>
+          <li><strong>iPhone (Safari):</strong> नीचे <strong>Share (↑)</strong> → <strong>"Add to Home Screen"</strong> चुनें।</li>
+        </ul>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="btn-ok-pwa-modal" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg">बंद करें</button>
       </div>
     </div>
   </div>
@@ -1239,24 +1460,238 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    (function setupManifest() {
+    // =========================================================================
+    // NATIVE PWA SOFTWARE INSTALL + SERVICE WORKER AUTO-UPDATE ENGINE
+    // =========================================================================
+    let deferredPwaPrompt = window.__deferredPwaPrompt || null;
+    let swRegistrationRef = window.__swReg || null;
+
+    function isStandalonePwa() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isInIframe() {
+      try { return window.self !== window.top; } catch (e) { return true; }
+    }
+
+    async function runPwaDiagnostics() {
+      const setDiag = (id, ok, txt) => {
+        [id, 'tab-' + id].forEach(elId => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          el.textContent = txt;
+          el.className = ok
+            ? 'px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 font-semibold text-emerald-800'
+            : 'px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 font-semibold text-amber-900';
+        });
+      };
+
+      const isHosted = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const inFrame = isInIframe();
+      setDiag('diag-https', isHosted && !inFrame, inFrame ? '⚠️ प्रीव्यू विंडो (GitHub पर खोलें)' : (isHosted ? '✓ HTTPS होस्ट सही है' : '⚠️ HTTPS लिंक आवश्यक'));
+
+      // Check manifest.json
+      if (isHosted && !inFrame) {
+        try {
+          const r = await fetch('./manifest.json', { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            setDiag('diag-manifest', !!(j && j.icons && j.icons.length), '✓ manifest.json सक्रिय');
+          } else {
+            setDiag('diag-manifest', false, '❌ manifest.json नहीं मिला');
+          }
+        } catch (e) {
+          setDiag('diag-manifest', false, '❌ manifest.json एरर');
+        }
+      } else {
+        setDiag('diag-manifest', false, 'ℹ️ GitHub लिंक पर सक्रिय होगा');
+      }
+
+      // Check Service Worker
+      if (isHosted && !inFrame && 'serviceWorker' in navigator) {
+        try {
+          const reg = swRegistrationRef || window.__swReg || await navigator.serviceWorker.getRegistration('./');
+          if (reg) {
+            swRegistrationRef = reg;
+            setDiag('diag-sw', true, '✓ Service Worker सक्रिय');
+          } else {
+            setDiag('diag-sw', false, '❌ sw.js नहीं मिला');
+          }
+        } catch (e) {
+          setDiag('diag-sw', false, '❌ SW एरर');
+        }
+      } else {
+        setDiag('diag-sw', false, 'ℹ️ GitHub लिंक पर सक्रिय होगा');
+      }
+
+      // Check 1-Click Install Prompt
+      const p = deferredPwaPrompt || window.__deferredPwaPrompt;
+      if (isStandalonePwa()) {
+        setDiag('diag-prompt', true, '✓ ऐप पहले से इंस्टॉल है');
+      } else if (p) {
+        setDiag('diag-prompt', true, '✓ 1-क्लिक इंस्टॉल तैयार!');
+      } else if (inFrame || !isHosted) {
+        setDiag('diag-prompt', false, 'ℹ️ GitHub HTTPS लिंक पर चलेगा');
+      } else {
+        setDiag('diag-prompt', false, 'ℹ️ Chrome मेनू (⋮) से इंस्टॉल करें');
+      }
+    }
+
+    function updatePwaInstallUi() {
+      if (window.__deferredPwaPrompt && !deferredPwaPrompt) {
+        deferredPwaPrompt = window.__deferredPwaPrompt;
+      }
+      if (window.__swReg && !swRegistrationRef) {
+        swRegistrationRef = window.__swReg;
+      }
+      const hdrBtn = document.getElementById('btn-pwa-info');
+      const hdrLbl = document.getElementById('hdr-pwa-btn-label');
+      const banner = document.getElementById('pwa-install-banner');
+      const directBtn = document.getElementById('btn-pwa-direct-install');
+      const statusText = document.getElementById('pwa-status-text');
+      const loginBtn = document.getElementById('btn-login-install-pwa');
+
+      if (isStandalonePwa()) {
+        if (hdrLbl) hdrLbl.textContent = 'इंस्टॉल है ✓';
+        if (hdrBtn) {
+          hdrBtn.classList.remove('bg-amber-400', 'hover:bg-amber-300', 'text-emerald-950');
+          hdrBtn.classList.add('bg-white/15', 'hover:bg-white/25', 'text-white');
+        }
+        if (banner) banner.classList.add('hidden');
+        const loginBox = document.getElementById('login-pwa-box'); if (loginBox) loginBox.classList.add('hidden'); const homeCard = document.getElementById('home-pwa-install-card'); if (homeCard) homeCard.classList.add('hidden');
+        if (directBtn) directBtn.classList.add('hidden');
+        if (statusText) statusText.innerHTML = '<strong>बधाई!</strong> यह सॉफ्टवेयर पहले से आपके डिवाइस पर PWA ऐप के रूप में इंस्टॉल है और सीधे ऐप मोड में चल रहा है।';
+        return;
+      }
+
+      if (deferredPwaPrompt) {
+        if (hdrLbl) hdrLbl.textContent = 'इंस्टॉल करें';
+        if (banner && sessionStorage.getItem('pwa_banner_dismissed') !== '1') {
+          banner.classList.remove('hidden');
+        }
+        if (directBtn) {
+          directBtn.classList.remove('hidden');
+          directBtn.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> अभी सॉफ्टवेयर इंस्टॉल करें (1-Click Install)';
+        }
+        if (statusText) statusText.innerHTML = '<strong>इंस्टॉल करने के लिए 100% तैयार ✓</strong> — नीचे हरे बटन पर क्लिक करते ही यह ऐप सीधे आपके मोबाइल/कंप्यूटर में सॉफ्टवेयर की तरह इंस्टॉल हो जाएगा।';
+      } else {
+        if (directBtn) {
+          directBtn.classList.remove('hidden');
+          directBtn.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> सॉफ्टवेयर इंस्टॉल करें (Install App)';
+        }
+        if (statusText) {
+          const isLocal = isInIframe() || location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'data:';
+          statusText.innerHTML = isLocal
+            ? 'यह प्रीव्यू विंडो में खुला है — ब्राउज़र सुरक्षा के कारण <strong>1-क्लिक इंस्टॉल</strong> सीधे आपके <strong>GitHub Pages (HTTPS)</strong> लिंक पर काम करता है (ZIP की सभी 6 फ़ाइलें GitHub रिपॉजिटरी के मुख्य फ़ोल्डर में अपलोड करें)।'
+            : 'यदि ऊपर 1-क्लिक पॉपअप तुरंत न खुले (जैसे ऐप पहले से इंस्टॉल हो या ब्राउज़र कैश पुराना हो), तो नीचे <strong>"GitHub से नया अपडेट रिफ्रेश करें"</strong> दबाएँ या Chrome/Edge मेनू से इंस्टॉल चुनें।';
+        }
+      }
+      const tabBadge = document.getElementById('tab-install-badge');
+      const tabMsg = document.getElementById('tab-install-status-msg');
+      if (tabBadge && tabMsg) {
+        if (isStandalonePwa()) {
+          tabBadge.textContent = '✓ डिवाइस पर इंस्टॉल है';
+          tabMsg.innerHTML = '<strong>बधाई!</strong> यह सॉफ्टवेयर आपके डिवाइस पर सफलतापूर्वक इंस्टॉल हो चुका है और स्वतंत्र ऐप मोड में चल रहा है।';
+        } else if (deferredPwaPrompt) {
+          tabBadge.textContent = '✓ 1-क्लिक इंस्टॉल तैयार';
+          tabMsg.innerHTML = '<strong>सिस्टम तैयार है ✓</strong> — ऊपर <strong>"अभी मोबाइल / कंप्यूटर में इंस्टॉल करें"</strong> बटन पर क्लिक करें और सीधे बिना किसी थर्ड पार्टी ऐप के इंस्टॉल करें।';
+        } else if (isInIframe() || location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'data:') {
+          tabBadge.textContent = 'GitHub HTTPS लिंक पर सक्रिय';
+          tabMsg.innerHTML = 'आप अभी प्रीव्यू विंडो में हैं। ब्राउज़र सुरक्षा के कारण डायरेक्ट इंस्टॉल आपके <strong>GitHub Pages (HTTPS)</strong> लिंक पर चलते ही 1-क्लिक में मोबाइल व कंप्यूटर दोनों में काम करेगा।';
+        } else {
+          tabBadge.textContent = 'Chrome / Edge इंस्टॉल तैयार';
+          tabMsg.innerHTML = 'ऊपर बटन दबाएँ या Chrome/Edge के मेनू (<strong>⋮ → Install app</strong> / एड्रेस बार <strong>⊕</strong> आइकन) से सीधे इंस्टॉल करें।';
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function triggerNativePwaInstall() {
+      if (window.__deferredPwaPrompt && !deferredPwaPrompt) {
+        deferredPwaPrompt = window.__deferredPwaPrompt;
+      }
+      if (isStandalonePwa()) {
+        showToast('यह सॉफ्टवेयर पहले से इंस्टॉल है!', 'success');
+        return;
+      }
+      if (deferredPwaPrompt) {
+        try {
+          await deferredPwaPrompt.prompt();
+          const choice = await deferredPwaPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('सॉफ्टवेयर इंस्टॉल शुरू हो गया! कुछ सेकंड में होम स्क्रीन / डेस्कटॉप पर आइकन आ जाएगा।', 'success');
+            deferredPwaPrompt = null;
+            window.__deferredPwaPrompt = null;
+            const b = document.getElementById('pwa-install-banner');
+            if (b) b.classList.add('hidden');
+            const m = document.getElementById('pwa-modal');
+            if (m) m.classList.add('hidden');
+          } else {
+            showToast('इंस्टॉलेशन रद्द किया गया — आप ऊपर "ऐप इंस्टॉल" बटन से कभी भी इंस्टॉल कर सकते हैं।', 'info');
+          }
+          const btnTabInstall = document.getElementById('btn-tab-install-now');
+      if (btnTabInstall) btnTabInstall.addEventListener('click', triggerNativePwaInstall);
+      const btnTabUpdate = document.getElementById('btn-tab-check-update');
+      if (btnTabUpdate) btnTabUpdate.addEventListener('click', () => {
+        const b = document.getElementById('btn-pwa-check-update');
+        if (b) b.click();
+      });
+      document.querySelectorAll('.btn-trigger-install-any').forEach(btn => {
+        btn.addEventListener('click', triggerNativePwaInstall);
+      });
+      updatePwaInstallUi();
+      runPwaDiagnostics();
+          return;
+        } catch (err) {
+          console.warn('PWA prompt error:', err);
+        }
+      }
+      const pwaModal = document.getElementById('pwa-modal');
+      if (pwaModal) {
+        updatePwaInstallUi();
+        runPwaDiagnostics();
+        pwaModal.classList.remove('hidden');
+      }
+    }
+
+    window.__onPwaPromptReady = function(e) {
+      deferredPwaPrompt = e;
+      updatePwaInstallUi();
+      runPwaDiagnostics();
+    };
+    window.__onPwaInstalled = function() {
+      deferredPwaPrompt = null;
+      window.__deferredPwaPrompt = null;
+      updatePwaInstallUi();
+      runPwaDiagnostics();
+      showToast('मुंगेली रिपोर्ट सॉफ्टवेयर सफलतापूर्वक इंस्टॉल हो गया!', 'success');
+    };
+    window.__onSwReady = function(reg) {
+      swRegistrationRef = reg;
+      runPwaDiagnostics();
+    };
+
+    (function fallbackLocalManifest() {
       try {
-        const manifest = {
-          name: 'मुंगेली धान उपार्जन मास्टर रिपोर्ट',
-          short_name: 'मुंगेली रिपोर्ट',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#f4f6f8',
-          theme_color: '#0f5132',
-          icons: [{
-            src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f5132"/><text x="96" y="122" font-size="96" text-anchor="middle" fill="#fbbf24">🌾</text></svg>'),
-            sizes: '192x192',
-            type: 'image/svg+xml'
-          }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.getElementById('pwa-manifest');
-        if (link) link.href = URL.createObjectURL(blob);
+        const isHosted = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!isHosted || isInIframe()) {
+          const manifest = {
+            name: 'मुंगेली धान उपार्जन मास्टर रिपोर्ट',
+            short_name: 'मुंगेली रिपोर्ट',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#f4f6f8',
+            theme_color: '#0f5132',
+            icons: [{
+              src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f5132"/><text x="96" y="122" font-size="92" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold">मु</text></svg>'),
+              sizes: '192x192',
+              type: 'image/svg+xml'
+            }]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.getElementById('pwa-manifest');
+          if (link) link.href = URL.createObjectURL(blob);
+        }
       } catch (e) {}
     })();
 
@@ -3866,7 +4301,8 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ['home', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'pdfpack'].forEach(t => {
+      if (tab === 'install') { updatePwaInstallUi(); runPwaDiagnostics(); }
+      ['home', 'vault', 'centers', 'anubhag', 'tahsil', 'ekjai', 'districts', 'pdfpack', 'install'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -5261,12 +5697,47 @@
         }, 250);
       });
 
-      // PWA Info Modal
+      // PWA Software Install & Update Handlers
       const pwaModal = document.getElementById('pwa-modal');
-      document.getElementById('btn-pwa-info').addEventListener('click', () => pwaModal.classList.remove('hidden'));
+      document.getElementById('btn-pwa-info').addEventListener('click', () => {
+        if (deferredPwaPrompt && !isStandalonePwa()) {
+          triggerNativePwaInstall();
+        } else {
+          updatePwaInstallUi();
+          runPwaDiagnostics();
+          pwaModal.classList.remove('hidden');
+        }
+      });
+      const btnBannerNow = document.getElementById('btn-banner-install-now');
+      if (btnBannerNow) btnBannerNow.addEventListener('click', triggerNativePwaInstall);
+      const btnBannerClose = document.getElementById('btn-banner-install-close');
+      if (btnBannerClose) btnBannerClose.addEventListener('click', () => {
+        sessionStorage.setItem('pwa_banner_dismissed', '1');
+        const b = document.getElementById('pwa-install-banner');
+        if (b) b.classList.add('hidden');
+      });
+      const btnLoginPwa = document.getElementById('btn-login-install-pwa');
+      if (btnLoginPwa) btnLoginPwa.addEventListener('click', triggerNativePwaInstall);
+      const btnDirectPwa = document.getElementById('btn-pwa-direct-install');
+      if (btnDirectPwa) btnDirectPwa.addEventListener('click', triggerNativePwaInstall);
+      const btnCheckUpd = document.getElementById('btn-pwa-check-update');
+      if (btnCheckUpd) btnCheckUpd.addEventListener('click', async () => {
+        try {
+          if (swRegistrationRef) await swRegistrationRef.update();
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          showToast('नया वर्ज़न लोड किया जा रहा है...', 'success');
+          setTimeout(() => location.reload(), 600);
+        } catch (e) {
+          location.reload();
+        }
+      });
       document.getElementById('btn-close-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
       document.getElementById('btn-ok-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
       pwaModal.addEventListener('click', e => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
+      updatePwaInstallUi();
     });
   </script>
 </body>
