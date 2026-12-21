@@ -2,11 +2,16 @@
   "id": "./",
   "name": "मुंगेली धान उपार्जन मास्टर रिपोर्ट",
   "short_name": "मुंगेली रिपोर्ट",
-  "description": "मुंगेली जिला (113 उपार्जन केन्द्र व 33 जिले) धान उपार्जन मास्टर PWA रिपोर्ट सॉफ्टवेयर",
-  "start_url": "./",
+  "description": "मुंगेली जिला (113 उपार्जन केन्द्र व 33 जिले) धान उपार्जन मास्टर PWA एवं Windows डेस्कटॉप रिपोर्ट सॉफ्टवेयर",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "background_color": "#f8fafc",
   "theme_color": "#0f5132",
   "lang": "hi",

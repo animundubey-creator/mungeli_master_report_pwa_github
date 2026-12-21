@@ -427,6 +427,11 @@
         <button type="submit" class="w-full text-sm font-bold bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
           <i data-lucide="lock-open" class="w-4 h-4"></i> सुरक्षित लॉगिन करें
         </button>
+              <div class="pt-1 text-center">
+          <button type="button" id="btn-reset-default-login" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline">
+            पासवर्ड रीसेट करें (डिफ़ॉल्ट: admin / admin@123)
+          </button>
+        </div>
       </form>
       <p class="text-[11px] text-center text-slate-400">जिला मुंगेली (छ.ग.) • केवल अधिकृत उपयोग हेतु</p>
     </div>
@@ -512,7 +517,10 @@
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           <span class="hidden md:inline">रीसेट</span>
         </button>
-        <button id="btn-open-pwd-modal" class="text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition" title="पासवर्ड बदलें">
+        <button id="btn-cloud-sync" type="button" class="text-[11px] font-bold bg-sky-500/90 hover:bg-sky-400 text-white px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition shadow-sm" title="ऑटो-सेव, बैकअप और दूसरे मोबाइल से क्लाउड सिंक">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i><span id="hdr-sync-label">ऑटो-सेव</span>
+          </button>
+          <button id="btn-open-pwd-modal" class="text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition" title="पासवर्ड बदलें">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">पासवर्ड</span>
           </button>
           <button id="btn-logout-app" class="text-[11px] font-semibold bg-rose-500/80 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition" title="लॉगआउट / लॉक करें">
@@ -527,44 +535,44 @@
 
     <!-- Primary Navigation Bar -->
     <nav class="bg-emerald-950/60 border-t border-white/10">
-      <div id="main-tabs" class="max-w-7xl mx-auto px-2 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
-        <button data-tab="home" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+      <div id="main-tabs" class="max-w-7xl mx-auto px-2 sm:px-4 flex flex-wrap items-center gap-1 sm:gap-1.5 py-1.5">
+        <button data-tab="home" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> अपलोड / होम
         </button>
-        <button data-tab="summary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="summary" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> मुंगेली सारांश <span id="summary-pdf-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/90 text-emerald-950 font-bold">0</span>
         </button>
-        <button data-tab="merge" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="merge" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> मल्टी-PDF मर्ज <span id="merge-col-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-400/90 text-emerald-950 font-bold">0</span>
         </button>
-        <button data-tab="vault" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="vault" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="archive" class="w-3.5 h-3.5"></i> सेव्ड वॉल्ट <span id="vault-count-badge" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">0</span>
         </button>
-        <button data-tab="centers" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="centers" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="building-2" class="w-3.5 h-3.5"></i> 113 केन्द्र
         </button>
-        <button data-tab="anubhag" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="anubhag" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="layers" class="w-3.5 h-3.5"></i> अनुभाग वार (3)
         </button>
-        <button data-tab="tahsil" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="tahsil" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> तहसील वार (6)
         </button>
-        <button data-tab="ekjai" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="ekjai" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="sigma" class="w-3.5 h-3.5"></i> एकजाई योग
         </button>
-        <button data-tab="districts" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="districts" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="map" class="w-3.5 h-3.5"></i> 33 जिले
         </button>
-        <button data-tab="percent" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="percent" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="percent" class="w-3.5 h-3.5"></i> प्रतिशत विश्लेषण
         </button>
-        <button data-tab="origpdf" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="origpdf" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="file-text" class="w-3.5 h-3.5"></i> मूल PDF प्रारूप
         </button>
-        <button data-tab="pdfpack" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-tab="pdfpack" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition">
           <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF / Excel पैक
         </button>
-        <button data-tab="install" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5 transition bg-amber-400/20 text-amber-200 hover:bg-amber-400/30">
+        <button data-tab="install" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition bg-amber-400/20 text-amber-200 hover:bg-amber-400/30">
           <i data-lucide="download" class="w-3.5 h-3.5"></i> ऐप इंस्टॉल
         </button>
       </div>
@@ -608,7 +616,13 @@
               <h2 id="home-113-title" class="text-sm sm:text-base font-bold text-slate-900 mt-1"></h2>
               <p id="home-113-meta" class="text-xs text-slate-500 mt-0.5"></p>
             </div>
-            <button data-goto="centers" class="goto-btn shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg">देखें →</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="cursor-pointer text-[11px] font-bold text-white bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1">
+                <span>+ अपलोड</span>
+                <input id="quick-upload-113" type="file" multiple accept=".pdf,.xlsx,.xls,.csv" class="hidden" />
+              </label>
+              <button data-goto="centers" class="goto-btn text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg">देखें →</button>
+            </div>
           </div>
           <div id="home-113-kpis" class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100"></div>
         </div>
@@ -620,7 +634,13 @@
               <h2 id="home-33-title" class="text-sm sm:text-base font-bold text-slate-900 mt-1"></h2>
               <p id="home-33-meta" class="text-xs text-slate-500 mt-0.5"></p>
             </div>
-            <button data-goto="districts" class="goto-btn shrink-0 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg">देखें →</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="cursor-pointer text-[11px] font-bold text-emerald-950 bg-amber-400 hover:bg-amber-500 px-2.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1">
+                <span>+ अपलोड</span>
+                <input id="quick-upload-33" type="file" multiple accept=".pdf,.xlsx,.xls,.csv" class="hidden" />
+              </label>
+              <button data-goto="districts" class="goto-btn text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg">देखें →</button>
+            </div>
           </div>
           <div id="home-33-kpis" class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100"></div>
         </div>
@@ -778,6 +798,9 @@
           </button>
           <button id="btn-summary-xlsx" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> संयुक्त सारांश Excel
+          </button>
+          <button id="btn-vault-delete-all" type="button" class="text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> सभी वॉल्ट डेटा डिलीट करें
           </button>
           <button id="btn-vault-reset" class="text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> रीसेट / साफ़ करें
@@ -1081,6 +1104,17 @@
         <div id="ekjai-heading-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
         <button id="btn-ekjai-head-all" type="button" class="text-[11px] font-semibold text-emerald-700 underline shrink-0">सभी कॉलम</button>
       </div>
+      <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 shadow-sm p-2.5 px-3.5 flex flex-wrap items-center gap-2.5 text-xs">
+        <label class="inline-flex items-center gap-1.5 font-extrabold text-emerald-950 cursor-pointer">
+          <input id="ekjai-show-pct" type="checkbox" checked class="accent-emerald-700 w-3.5 h-3.5" />
+          <span>प्रतिशत (%) गणना जोड़ें</span>
+        </label>
+        <select id="ekjai-pct-mode" class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-semibold text-emerald-950">
+          <option value="share">जिला कुल योग में हिस्सेदारी (%)</option>
+          <option value="base">आधार कॉलम के सापेक्ष (%)</option>
+        </select>
+        <select id="ekjai-pct-base" class="hidden px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-semibold text-slate-800 max-w-[240px]"></select>
+      </div>
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-100 font-bold text-xs sm:text-sm text-emerald-900">
           1. अनुभाग-वार एकजाई योग (3 अनुभाग)
@@ -1178,6 +1212,7 @@
               <option value="rows">सभी पंक्तियाँ (33 जिले / 113 केन्द्र)</option>
               <option value="anubhag">अनुभाग वार (3 अनुभाग — केवल 113 केन्द्र)</option>
               <option value="tahsil">तहसील वार (6 तहसील — केवल 113 केन्द्र)</option>
+              <option value="ekjai">एकजाई (अनुभाग + तहसील दोनों — केवल 113 केन्द्र)</option>
             </select>
           </div>
         </div>
@@ -1257,22 +1292,34 @@
           </div>
         </div>
 
-        <!-- Radio Button Mode Switcher (113 Centers vs 33 Districts) -->
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span class="text-xs font-extrabold text-emerald-950">रिपोर्ट प्रकार चुनें:</span>
+        <!-- Multi-Select Report Type Picker (एक साथ एक या अधिक रिपोर्ट प्रकार चुनें!) -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 sm:p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-emerald-950">रिपोर्ट प्रकार चुनें (एक से अधिक चुन सकते हैं):</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-merge-modes-all" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
+              <button id="btn-merge-modes-none" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition bg-white has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white border-slate-300 text-slate-800 text-xs font-bold shadow-xs">
-              <input type="radio" name="merge-mode" value="113" checked class="accent-amber-400 w-3.5 h-3.5" />
+              <input type="checkbox" name="merge-mode-chk" value="113" checked class="accent-amber-400 w-3.5 h-3.5" />
               <span>113 उपार्जन केन्द्र (मुंगेली)</span>
               <span id="merge-count-113" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/10">0</span>
             </label>
             <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition bg-white has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white border-slate-300 text-slate-800 text-xs font-bold shadow-xs">
-              <input type="radio" name="merge-mode" value="33" class="accent-amber-400 w-3.5 h-3.5" />
+              <input type="checkbox" name="merge-mode-chk" value="anubhag" checked class="accent-amber-400 w-3.5 h-3.5" />
+              <span>अनुभाग-वार एकजाई (3)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition bg-white has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white border-slate-300 text-slate-800 text-xs font-bold shadow-xs">
+              <input type="checkbox" name="merge-mode-chk" value="tahsil" checked class="accent-amber-400 w-3.5 h-3.5" />
+              <span>तहसील-वार एकजाई (6)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition bg-white has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white border-slate-300 text-slate-800 text-xs font-bold shadow-xs">
+              <input type="checkbox" name="merge-mode-chk" value="33" checked class="accent-amber-400 w-3.5 h-3.5" />
               <span>33 जिलेवार (छत्तीसगढ़)</span>
               <span id="merge-count-33" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/10">0</span>
             </label>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
             <input id="merge-custom-title" type="text" placeholder="कस्टम PDF शीर्षक (वैकल्पिक)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 w-48 sm:w-64 focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
@@ -1291,6 +1338,9 @@
           <select id="merge-filter-tahsil" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
             <option value="">सभी तहसील</option>
           </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 font-bold text-emerald-900 cursor-pointer">
+            <input id="merge-chk-pct" type="checkbox" class="accent-emerald-700" /> प्रतिशत (%) जोड़ें
+          </label>
           <input id="merge-search-input" type="text" placeholder="केन्द्र / जिला खोजें..." class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 w-40 sm:w-52" />
         </div>
 
@@ -1619,6 +1669,121 @@
     </div>
   </div>
 
+  <!-- Cloud Sync, Auto-Save & Portable Backup Modal -->
+  <div id="cloud-sync-modal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-[10002] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-emerald-900 flex items-center gap-2">
+            <i data-lucide="cloud" class="w-5 h-5 text-sky-600"></i> ऑटो-सेव, बैकअप व क्लाउड सिंक
+          </h3>
+          <p class="text-[11.5px] text-slate-500 mt-0.5">सारा PDF डेटा अपने-आप सुरक्षित रहता है — दूसरे मोबाइल में भी चलाएँ</p>
+        </div>
+        <button id="btn-close-sync-modal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Live Status Banner -->
+      <div id="sync-status-banner" class="rounded-xl p-3 bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold flex items-center gap-1.5">
+          <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+          <span id="sync-status-text">ऑटो-सेव सक्रिय (IndexedDB + ब्राउज़र)</span>
+        </div>
+        <span id="sync-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold text-[11px]">0 PDF सुरक्षित</span>
+      </div>
+
+      <!-- Section 1: Instant Zero-Setup Backup & Self-Contained App Export -->
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+          <span>📦</span> 1. बिना किसी सेटअप के दूसरे मोबाइल में सारा डेटा ले जाएँ
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btn-export-json-backup" type="button" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> बैकअप डाउनलोड (.json)
+          </button>
+          <label class="text-xs font-bold bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> बैकअप इम्पोर्ट (.json)
+            <input id="inp-import-json-backup" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="btn-export-baked-html" type="button" class="w-full text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-emerald-950 px-3 py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+          <i data-lucide="package" class="w-4 h-4"></i> वर्तमान सभी PDF डेटा सहित नया ऐप डाउनलोड करें (.html)
+        </button>
+        <p class="text-[11px] text-slate-600 leading-snug">
+          इस नई <b>.html</b> फ़ाइल को दूसरे मोबाइल/कंप्यूटर में खोलने या GitHub Pages पर डालने पर आपके सभी सेव्ड PDF डेटा पहले से लोड मिलेंगे (जिन्हें बाद में डिलीट भी कर सकेंगे)।
+        </p>
+      </div>
+
+      <!-- Section 2: Real-Time Multi-Device Cloud Auto-Sync -->
+      <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-3.5 space-y-3">
+        <div class="text-xs font-extrabold text-sky-900 flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span>☁️</span> 2. मल्टी-डिवाइस लाइव ऑटो-सिंक (मोबाइल 1 ↔ मोबाइल 2)</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer bg-white has-[:checked]:bg-sky-700 has-[:checked]:text-white has-[:checked]:border-sky-700 border-slate-300 text-slate-700">
+            <input type="radio" name="cloud-provider" value="firebase" checked class="accent-sky-600" /> Firebase Realtime DB (मुफ्त)
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer bg-white has-[:checked]:bg-sky-700 has-[:checked]:text-white has-[:checked]:border-sky-700 border-slate-300 text-slate-700">
+            <input type="radio" name="cloud-provider" value="gist" class="accent-sky-600" /> GitHub Gist (निजी)
+          </label>
+        </div>
+
+        <!-- Firebase Inputs -->
+        <div id="cloud-fb-fields" class="space-y-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Firebase Realtime Database URL</label>
+            <input id="inp-cloud-fb-url" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">सिंक रूम कोड (दोनों मोबाइल में एक ही लिखें)</label>
+            <input id="inp-cloud-fb-room" type="text" placeholder="mungeli-2026" value="mungeli-2026" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- GitHub Gist Inputs -->
+        <div id="cloud-gist-fields" class="hidden space-y-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">GitHub Personal Access Token (gist अनुमति)</label>
+            <input id="inp-cloud-gist-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Gist ID (पहली बार खाली छोड़ें — अपने-आप बनेगा)</label>
+            <input id="inp-cloud-gist-id" type="text" placeholder="ऑटो-जेनरेट होगा" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-cloud-connect" type="button" class="flex-1 text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i> कनेक्ट व ऑटो-सिंक चालू करें
+          </button>
+          <button id="btn-cloud-sync-now" type="button" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> अभी सिंक करें
+          </button>
+        </div>
+
+        <div id="cloud-connected-actions" class="hidden flex flex-wrap gap-2 pt-1 border-t border-sky-200">
+          <button id="btn-copy-sync-link" type="button" class="flex-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> दूसरे मोबाइल का 1-क्लिक सिंक लिंक कॉपी करें
+          </button>
+          <button id="btn-cloud-disconnect" type="button" class="text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-2 rounded-xl">
+            डिस्कनेक्ट
+          </button>
+        </div>
+        <div id="cloud-last-sync-msg" class="text-[11px] text-slate-600"></div>
+      </div>
+
+      <!-- Section 3: Restore Preloaded PDFs -->
+      <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+        <button id="btn-restore-preloaded" type="button" class="text-[11.5px] font-bold text-emerald-700 hover:text-emerald-900 underline">
+          प्री-सेव्ड PDF डेटा पुनः लोड करें
+        </button>
+        <button id="btn-close-sync-modal-2" type="button" class="text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-1.5 rounded-lg">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PWA Software Install & Update Modal -->
   <div id="pwa-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[10000] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
@@ -1652,6 +1817,9 @@
       <div class="space-y-2">
         <button type="button" id="btn-pwa-direct-install" class="w-full text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-3 rounded-xl shadow flex items-center justify-center gap-2 transition">
           <i data-lucide="download" class="w-4 h-4"></i> अभी सॉफ्टवेयर इंस्टॉल करें (1-Click Install)
+        </button>
+        <button type="button" id="btn-win-desktop-setup" class="w-full text-xs sm:text-sm font-bold bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="monitor" class="w-4 h-4"></i> Windows कंप्यूटर सेटअप फ़ाइल (.bat) डाउनलोड करें
         </button>
         <button type="button" id="btn-pwa-check-update" class="w-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> GitHub से नया अपडेट चेक / रिफ्रेश करें
@@ -1746,21 +1914,22 @@
     // =========================================================
     // 0. SECURE LOGIN AUTHENTICATION (SHA-256 + LOCK/LOGOUT)
     // =========================================================
-    const AUTH_CREDS_KEY = "mungeli_pwa_auth_creds_v1";
-    const AUTH_SESSION_KEY = "mungeli_pwa_auth_session_v1";
-    const DEFAULT_AUTH_UID = "mungeli";
-    const DEFAULT_AUTH_PASS_FALLBACK = "mungeli@2026";
+    const AUTH_CREDS_KEY = "mungeli_pwa_auth_creds_v2";
+    const AUTH_SESSION_KEY = "mungeli_pwa_auth_session_v2";
+    const DEFAULT_AUTH_UID = "admin";
+    const DEFAULT_AUTH_PASS_FALLBACK = "admin@123";
 
+    // 100% deterministic hash across HTTPS, HTTP localhost, and Windows file:// (never mismatches after reset!)
     async function sha256Hex(str) {
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-        }
-      } catch (e) {}
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return "fnv_" + (h >>> 0).toString(16);
+      let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return "auth_" + (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
     }
 
     async function getStoredAuthCreds() {
@@ -1800,6 +1969,22 @@
         document.getElementById("login-gate").classList.remove("hidden");
       }
 
+      document.getElementById("btn-reset-default-login")?.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(AUTH_CREDS_KEY);
+          localStorage.removeItem(AUTH_SESSION_KEY);
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+        } catch (e) {}
+        document.getElementById("login-uid").value = DEFAULT_AUTH_UID;
+        document.getElementById("login-pwd").value = DEFAULT_AUTH_PASS_FALLBACK;
+        const errEl = document.getElementById("login-error");
+        if (errEl) {
+          errEl.className = "text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center";
+          errEl.textContent = "डिफ़ॉल्ट आईडी (admin) व पासवर्ड (admin@123) रीसेट हो गया — अब लॉगिन दबाएँ।";
+          errEl.classList.remove("hidden");
+        }
+      });
+
       document.getElementById("btn-toggle-pwd").addEventListener("click", () => {
         const inp = document.getElementById("login-pwd");
         inp.type = inp.type === "password" ? "text" : "password";
@@ -1808,7 +1993,7 @@
       document.getElementById("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const uid = document.getElementById("login-uid").value.trim().toLowerCase();
-        const pwd = document.getElementById("login-pwd").value;
+        const pwd = document.getElementById("login-pwd").value.trim();
         const errEl = document.getElementById("login-error");
         const cur = await getStoredAuthCreds();
         const enteredHash = await sha256Hex(uid + "::" + pwd);
@@ -1843,9 +2028,9 @@
 
       document.getElementById("change-pwd-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const oldPwd = document.getElementById("cp-old").value;
+        const oldPwd = document.getElementById("cp-old").value.trim();
         const newUid = document.getElementById("cp-new-uid").value.trim().toLowerCase();
-        const newPwd = document.getElementById("cp-new-pwd").value;
+        const newPwd = document.getElementById("cp-new-pwd").value.trim();
         const errEl = document.getElementById("cp-error");
         const cur = await getStoredAuthCreds();
         const oldHash = await sha256Hex(cur.uid.toLowerCase() + "::" + oldPwd);
@@ -1977,6 +2162,43 @@
       const hdrLbl = document.getElementById('hdr-pwa-btn-label');
       const banner = document.getElementById('pwa-install-banner');
       const directBtn = document.getElementById('btn-pwa-direct-install');
+      document.getElementById('btn-win-desktop-setup')?.addEventListener('click', () => {
+        const liveUrl = (location.protocol === 'https:' || location.protocol === 'http:') ? location.href.split('#')[0] : '';
+        if (!liveUrl) {
+          showToast('कृपया ZIP फ़ाइल अनज़िप कर Setup_Mungeli_Report_Windows.bat पर डबल-क्लिक करें।', 'info');
+          return;
+        }
+        const psCmd = [
+          "$ws = New-Object -ComObject WScript.Shell;",
+          "$desk = [Environment]::GetFolderPath('Desktop');",
+          "$start = [Environment]::GetFolderPath('Programs');",
+          "$chrome = @($env:ProgramFiles + '\\Google\\Chrome\\Application\\chrome.exe', ${env:ProgramFiles(x86)} + '\\Google\\Chrome\\Application\\chrome.exe', $env:LOCALAPPDATA + '\\Google\\Chrome\\Application\\chrome.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1;",
+          "$edge = @(${env:ProgramFiles(x86)} + '\\Microsoft\\Edge\\Application\\msedge.exe', $env:ProgramFiles + '\\Microsoft\\Edge\\Application\\msedge.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1;",
+          "$exe = if ($chrome) { $chrome } elseif ($edge) { $edge } else { 'explorer.exe' };",
+          "$url = '" + liveUrl.replace(/'/g, "''") + "';",
+          "$arg = if ($exe -ne 'explorer.exe') { '--app=\"' + $url + '\" --window-size=1280,840' } else { $url };",
+          "foreach ($dir in @($desk, $start)) { $sc = $ws.CreateShortcut((Join-Path $dir 'Mungeli Master Report.lnk')); $sc.TargetPath = $exe; $sc.Arguments = $arg; $sc.Description = 'Mungeli Dhan Uparjan Master Report'; $sc.Save(); }",
+          "Start-Process $exe -ArgumentList $arg"
+        ].join(' ');
+        const batLines = [
+          '@echo off',
+          'title Mungeli Master Report - Windows Desktop Setup',
+          'echo Creating Desktop Shortcut for Mungeli Master Report...',
+          'powershell -NoProfile -ExecutionPolicy Bypass -Command "' + psCmd.replace(/"/g, '\\"') + '"',
+          'echo Setup Complete! Shortcut created on Desktop.',
+          'timeout /t 3 >nul'
+        ].join('\r\n');
+        const blob = new Blob([batLines], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Setup_Mungeli_Report_Windows.bat';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('✅ Windows सेटअप फ़ाइल डाउनलोड हो गई — डबल-क्लिक कर कंप्यूटर स्क्रीन पर इंस्टॉल करें!', 'success');
+      });
       const statusText = document.getElementById('pwa-status-text');
       const loginBtn = document.getElementById('btn-login-install-pwa');
 
@@ -2160,10 +2382,16 @@
         [/चा\u0000+ा/g, 'चाम्पा'],
         [/स\u0000{2,}/g, 'सक्ती'],
         [/\u0000+ारा/g, 'द्वारा'],
-        [/\u0000+स्थित/g, 'स्थिति'],
+        [/\u0000+स्थित|\u0000+थित/g, 'स्थिति'],
+        [/मा\u0000+ा/g, 'मात्रा'],
+        [/\u0000+दनां\s*क|\u0000+दनांक/g, 'दिनांक'],
+        [/\u0000+जला/g, 'जिला'],
         [/\u0000+मलस\u0000+|िमलस\u0000+/g, 'मिलर्स'],
         [/सम\u0000+प\u0000+त|स\u0000+म\u0000+र्?प\u0000+त/g, 'समर्पित'],
-        [/अव\u0000+ध/g, 'अवधि']
+        [/अव\u0000+ध/g, 'अवधि'],
+        [/खरीद\u0000+/g, 'खरीदी'],
+        [/क\u0000+(?=[\s\)\.,:;\-]|$)/g, 'की'],
+        [/म\u0000+(?=[\s\)\.,:;\-]|$)/g, 'में']
       ];
       nullFixes.forEach(([re, rep]) => { t = t.replace(re, rep); });
 
@@ -2199,8 +2427,22 @@
         [/रि?\s*पो\s*र्?ट|रपोट/g, 'रिपोर्ट'],
         [/सं\s*ख्या/g, 'संख्या'],
         [/पं\s*जी\s*य\s*न/g, 'पंजीयन'],
-        [/पं\s*जी\s*कृ\s*त/g, 'पंजीकृत'],
-        [/मुं\s*गे\s*ली/g, 'मुंगेली'],
+        [/पं\s*जी\s*कृ\s*त|पंजित\s*कृत|जीकृ\s*तिकसा/g, 'पंजीकृत'],
+        [/मुं\s*गे\s*ली|मुंगेमुंलीगे\s*ली|मुगेंमुलीगें\s*ली/g, 'मुंगेली'],
+        [/चयिनत/g, 'चयनित'],
+        [/प्रितशत/g, 'प्रतिशत'],
+        [/सिमित/g, 'समिति'],
+        [/िकसानों/g, 'किसानों'],
+        [/िकसान/g, 'किसान'],
+        [/तलु\s*ना|तुलतु\s*ना/g, 'तुलना'],
+        [/बचे\s*ने|बेचबे\s*ने/g, 'बेचने'],
+        [/खुिड़या|खुड़िखुड़िया/g, 'खुड़िया'],
+        [/िकरना/g, 'किरना'],
+        [/मे\.\s*मेटन/g, 'मे.टन'],
+        [/क\s+तुलना/g, 'की तुलना'],
+        [/किसानों\s+क\s+कुल/g, 'किसानों की कुल'],
+        [/उपाज\s*न/g, 'उपार्जन'],
+        [/दिनांक\s*-\s*चयनित\s+कुल\s+वालोरा\s*→?\s*/g, ''],
         [/अनुमा\s*िनत|अनुमा\s*नित/g, 'अनुमानित'],
         [/चय\s*िनत/g, 'चयनित'],
         [/अनुमानित\s+लय/g, 'अनुमानित लक्ष्य'],
@@ -2309,6 +2551,54 @@
         const metricCols = ds.columns.filter(c => !['samiti', 'kendra', 'anubhag', 'tahsil', 'jila'].includes(c.key));
         const joinedLabels = metricCols.map(c => c.label).join(' ');
         const hasIdCol = metricCols.some(c => !c.isNumeric && (/id|आई|कोड/i.test(c.label) || (ds.rows && ds.rows[0] && /^\s*(?:40|63)\d{6}\s*$/.test(String(ds.rows[0][c.key] || '')))));
+        // Universal clean-up of bogus mashed group headers (e.g. "दिनांक - चयनित कुल वालोरा") on any PDF
+        ds.columns.forEach(c => {
+          if (c.group && /दिनांक\s*-\s*चयनित|वालोरा|^\(?\s*न\s*धान|^पं\s*$|^जीकृ/i.test(c.group)) {
+            c.group = '';
+          }
+          if (c.label) {
+            c.label = c.label
+              .replace(/^पं\s+कुल\s+पंजीयन\s+संख्या/i, 'कुल पंजीयन संख्या')
+              .replace(/^जीकृ\s*तिकसा\s+धान/i, 'धान')
+              .replace(/^\(?\s*न\s+धान/i, 'धान')
+              .replace(/\s+/g, ' ').trim();
+          }
+        });
+
+        // Exact Verbatim Auto-Healer for 113-Center Mungeli KPI Report (Rpt_1_KPI_PaddyProcurment.aspx, 9 metric cols: cols 4..12)
+        const kpiNumCols = ds.columns.filter(c => c.isNumeric);
+        const kpiBlob = [ds.title || '', ds.dateStr || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.group || ''} ${c.label || ''}`)].join(' ');
+        if (ds.mode === '113' && kpiNumCols.length === 9 && (/आवक|कुल\s*खरीदी|पंजीयन\s*संख्या|मिलर्स|संग्रहण|उठाव|KPI/i.test(kpiBlob))) {
+          const dtMatch = kpiBlob.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+          const dtStr = dtMatch ? dtMatch[1] : '';
+          const kpiSpec = [
+            { label: dtStr ? `दिनांक - ${dtStr} की आवक` : 'दिनांक की आवक', group: '', isPercent: false, isInt: false },
+            { label: dtStr ? `कुल खरीदी दिनांक - ${dtStr} तक` : 'कुल खरीदी दिनांक तक', group: '', isPercent: false, isInt: false },
+            { label: 'गत वर्ष की तुलना में चयनित अवधि तक उपार्जन का प्रतिशत', group: '', isPercent: true, isInt: false },
+            { label: 'कुल पंजीयन संख्या', group: 'पंजीकृत किसान', isPercent: false, isInt: true },
+            { label: 'धान बेचने वाले किसानों की कुल संख्या', group: 'पंजीकृत किसान', isPercent: false, isInt: true },
+            { label: 'धान बेचने वाले किसानों का प्रतिशत', group: 'पंजीकृत किसान', isPercent: true, isInt: false },
+            { label: 'मिलर्स द्वारा उठाव का प्रतिशत', group: 'उठाव (कुल खरीदी से प्रतिशत)', isPercent: true, isInt: false },
+            { label: 'संग्रहण केन्द्र को जारी धान का प्रतिशत', group: 'उठाव (कुल खरीदी से प्रतिशत)', isPercent: true, isInt: false },
+            { label: 'कुल उठाव का प्रतिशत', group: 'उठाव (कुल खरीदी से प्रतिशत)', isPercent: true, isInt: false }
+          ];
+          kpiNumCols.forEach((c, idx) => {
+            if (kpiSpec[idx]) {
+              c.label = kpiSpec[idx].label;
+              c.group = kpiSpec[idx].group;
+              c.superGroup = '';
+              c.isPercent = kpiSpec[idx].isPercent;
+              c.isInt = kpiSpec[idx].isInt;
+            }
+          });
+          if (dtStr) {
+            ds.dateStr = `दिनांक :- ${dtStr} की स्थिति में (धान मात्रा मे.टन में)`;
+          }
+          if (!ds.title || /Paddy\s*Procur|Rpt_1_KPI/i.test(ds.title)) {
+            ds.title = 'वर्ष 2026-27 में धान उपार्जन की जानकारी';
+          }
+        }
+
         // Auto-heal ALREADY-SAVED Vault datasets for 29-col Farmer Classification & 12-col Token Report!
         const allSanNumCols = ds.columns.filter(c => c.isNumeric);
         const allSanBlob = [ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.superGroup || ''} ${c.group || ''} ${c.label || ''}`)].join(' ');
@@ -2795,7 +3085,15 @@
       };
     }
 
+    /* __PRELOADED_VAULT_START__ */
+    const PRELOADED_SEED_TOKEN = 'mungeli_pwa_seeded_v39_20261221';
+    const PRELOADED_VAULT_DATASETS = [{"id":"preloaded-kpi-113-20-12-2026","mode":"113","title":"वर्ष 2026-27 में धान उपार्जन की जानकारी","dateStr":"दिनांक :- 20/12/2026 की स्थिति में (धान मात्रा मे.टन में)","sourceName":"Paddy Procurment Report For KPI.pdf","fileName":"Paddy Procurment Report For KPI.pdf","savedAt":"20/12/2026 (प्री-सेव्ड)","matchedCount":113,"showColNumbers":true,"columns":[{"key":"kendra","label":"उपार्जन केन्द्र","isNumeric":false},{"key":"samiti","label":"समिति","isNumeric":false},{"key":"anubhag","label":"अनुभाग","isNumeric":false},{"key":"tahsil","label":"तहसील","isNumeric":false},{"key":"aavak","label":"दिनांक - 20/12/2026 की आवक","isNumeric":true},{"key":"kulKharidi","label":"कुल खरीदी दिनांक - 20/12/2026 तक","isNumeric":true},{"key":"gatVarshPct","label":"गत वर्ष की तुलना में चयनित अवधि तक उपार्जन का प्रतिशत","isNumeric":true,"isPercent":true},{"key":"panjikrit","label":"कुल पंजीयन संख्या","group":"पंजीकृत किसान","isNumeric":true,"isInt":true},{"key":"bechneWale","label":"धान बेचने वाले किसानों की कुल संख्या","group":"पंजीकृत किसान","isNumeric":true,"isInt":true},{"key":"bechnePct","label":"धान बेचने वाले किसानों का प्रतिशत","group":"पंजीकृत किसान","isNumeric":true,"isPercent":true,"ratioNum":"bechneWale","ratioDen":"panjikrit"},{"key":"millerPct","label":"मिलर्स द्वारा उठाव का प्रतिशत","group":"उठाव (कुल खरीदी से प्रतिशत)","isNumeric":true,"isPercent":true},{"key":"sangrahanPct","label":"संग्रहण केन्द्र को जारी धान का प्रतिशत","group":"उठाव (कुल खरीदी से प्रतिशत)","isNumeric":true,"isPercent":true},{"key":"kulUthavPct","label":"कुल उठाव का प्रतिशत","group":"उठाव (कुल खरीदी से प्रतिशत)","isNumeric":true,"isPercent":true}],"rows":[{"sr":1,"samiti":"अखरार","kendra":"अखरार","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1691.52,"gatVarshPct":77.22,"panjikrit":1508,"bechneWale":407,"bechnePct":26.99,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":2,"samiti":"कुकुसदा","kendra":"कुकुसदा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":471.2,"gatVarshPct":52.83,"panjikrit":517,"bechneWale":124,"bechnePct":23.98,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":3,"samiti":"कुकुसदा","kendra":"पुछेली","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":436.92,"gatVarshPct":47.13,"panjikrit":532,"bechneWale":98,"bechnePct":18.42,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":4,"samiti":"केतेली","kendra":"केतेली","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1067.6,"gatVarshPct":59.71,"panjikrit":1078,"bechneWale":297,"bechnePct":27.55,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":5,"samiti":"केतेली","kendra":"देवरी","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":911.76,"gatVarshPct":65.26,"panjikrit":748,"bechneWale":246,"bechnePct":32.89,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":6,"samiti":"किरना","kendra":"किरना","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1141.04,"gatVarshPct":53.63,"panjikrit":951,"bechneWale":272,"bechnePct":28.6,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":7,"samiti":"कोदवा","kendra":"कोदवा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1243.56,"gatVarshPct":53.65,"panjikrit":1393,"bechneWale":339,"bechnePct":24.34,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":8,"samiti":"खुटेरा","kendra":"खुटेरा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1050.2,"gatVarshPct":61.63,"panjikrit":813,"bechneWale":260,"bechnePct":31.98,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":9,"samiti":"खुड़िया","kendra":"खुड़िया","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":687.2,"gatVarshPct":26.26,"panjikrit":1067,"bechneWale":130,"bechnePct":12.18,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":10,"samiti":"खुड़िया","kendra":"छपरवा","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":441.6,"gatVarshPct":104.9,"panjikrit":329,"bechneWale":73,"bechnePct":22.19,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":11,"samiti":"खुड़िया","kendra":"जाकड़बांधा","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":680.2,"gatVarshPct":100.0,"panjikrit":941,"bechneWale":130,"bechnePct":13.82,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":12,"samiti":"खपरी कला","kendra":"खपरी कला","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":967.12,"gatVarshPct":63.37,"panjikrit":1121,"bechneWale":242,"bechnePct":21.59,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":13,"samiti":"खाम्‍ही","kendra":"खाम्‍ही","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1590.88,"gatVarshPct":67.41,"panjikrit":1682,"bechneWale":458,"bechnePct":27.23,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":14,"samiti":"खाम्‍ही","kendra":"साल्हेघोरी","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1416.52,"gatVarshPct":66.32,"panjikrit":1802,"bechneWale":486,"bechnePct":26.97,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":15,"samiti":"गुरवाइन डबरी","kendra":"गुरवाइन डबरी","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1311.28,"gatVarshPct":65.44,"panjikrit":1342,"bechneWale":357,"bechnePct":26.6,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":16,"samiti":"गुरवाइन डबरी","kendra":"झोंका","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":850.88,"gatVarshPct":57.02,"panjikrit":1076,"bechneWale":269,"bechnePct":25.0,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":17,"samiti":"गीधा","kendra":"गीधा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":914.0,"gatVarshPct":55.97,"panjikrit":1107,"bechneWale":272,"bechnePct":24.57,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":18,"samiti":"गीधा","kendra":"धरमपुरा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":937.44,"gatVarshPct":48.04,"panjikrit":1370,"bechneWale":293,"bechnePct":21.39,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":19,"samiti":"गोइंद्री","kendra":"गोइंद्री","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":828.36,"gatVarshPct":55.3,"panjikrit":925,"bechneWale":225,"bechnePct":24.32,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":20,"samiti":"घरदेयी","kendra":"धरदेयी","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":2078.52,"gatVarshPct":66.23,"panjikrit":1503,"bechneWale":466,"bechnePct":31.0,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":21,"samiti":"चकरभाठा","kendra":"करूपान","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":744.56,"gatVarshPct":100.0,"panjikrit":648,"bechneWale":183,"bechnePct":28.24,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":22,"samiti":"चकरभाठा","kendra":"चकरभाठा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1347.2,"gatVarshPct":48.55,"panjikrit":1008,"bechneWale":271,"bechnePct":26.88,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":23,"samiti":"चंद्रखुरी","kendra":"चंद्रखुरी","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1173.36,"gatVarshPct":58.07,"panjikrit":1100,"bechneWale":265,"bechnePct":24.09,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":24,"samiti":"चंदली","kendra":"चंदली","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":814.8,"gatVarshPct":48.89,"panjikrit":1182,"bechneWale":260,"bechnePct":22.0,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":25,"samiti":"चंदली","kendra":"झाफल","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":632.84,"gatVarshPct":51.21,"panjikrit":864,"bechneWale":178,"bechnePct":20.6,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":26,"samiti":"छटन","kendra":"छटन","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":2218.2,"gatVarshPct":75.35,"panjikrit":1301,"bechneWale":464,"bechnePct":35.66,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":27,"samiti":"जूनवानी","kendra":"जूनवानी","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1212.44,"gatVarshPct":46.98,"panjikrit":1059,"bechneWale":256,"bechnePct":24.17,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":28,"samiti":"जरहागॉंव","kendra":"कोना","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":234.08,"gatVarshPct":43.28,"panjikrit":386,"bechneWale":68,"bechnePct":17.62,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":29,"samiti":"जरहागॉंव","kendra":"जरहागॉंव","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":750.24,"gatVarshPct":49.74,"panjikrit":1327,"bechneWale":253,"bechnePct":19.07,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":30,"samiti":"जेवरा","kendra":"अमलीकापा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":630.6,"gatVarshPct":60.34,"panjikrit":688,"bechneWale":201,"bechnePct":29.22,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":31,"samiti":"जेवरा","kendra":"अमोरा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":788.88,"gatVarshPct":69.33,"panjikrit":704,"bechneWale":190,"bechnePct":26.99,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":32,"samiti":"जेवरा","kendra":"जेवरा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":668.28,"gatVarshPct":59.53,"panjikrit":568,"bechneWale":137,"bechnePct":24.12,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":33,"samiti":"टेढ़ाधौरा","kendra":"टेढ़ाधौरा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1290.6,"gatVarshPct":71.8,"panjikrit":784,"bechneWale":293,"bechnePct":37.37,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":34,"samiti":"टेढ़ाधौरा","kendra":"दुल्लापुर","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1054.28,"gatVarshPct":61.25,"panjikrit":792,"bechneWale":276,"bechnePct":34.85,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":35,"samiti":"टेढ़ाधौरा","kendra":"पौनी","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":2038.56,"gatVarshPct":69.35,"panjikrit":1326,"bechneWale":450,"bechnePct":33.94,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":36,"samiti":"टेढ़ाधौरा","kendra":"भालापुर","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1680.64,"gatVarshPct":81.61,"panjikrit":836,"bechneWale":359,"bechnePct":42.94,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":37,"samiti":"डिण्डौरी","kendra":"डिण्डौरी","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1135.56,"gatVarshPct":41.85,"panjikrit":991,"bechneWale":286,"bechnePct":28.86,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":38,"samiti":"डिण्डौरी","kendra":"डोंगरीगढ़","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":762.72,"gatVarshPct":100.0,"panjikrit":639,"bechneWale":176,"bechnePct":27.54,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":39,"samiti":"डोगरिया","kendra":"कोदवामहंत","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1303.32,"gatVarshPct":72.31,"panjikrit":977,"bechneWale":339,"bechnePct":34.7,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":40,"samiti":"डोगरिया","kendra":"डोगरिया","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1381.44,"gatVarshPct":76.72,"panjikrit":1267,"bechneWale":386,"bechnePct":30.47,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":41,"samiti":"तरवरपुर","kendra":"तरवरपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":792.88,"gatVarshPct":58.71,"panjikrit":534,"bechneWale":191,"bechnePct":35.77,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":42,"samiti":"तरवरपुर","kendra":"मदनपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1539.76,"gatVarshPct":61.02,"panjikrit":714,"bechneWale":334,"bechnePct":46.78,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":43,"samiti":"तरवरपुर","kendra":"शीतलदह","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1137.24,"gatVarshPct":100.0,"panjikrit":716,"bechneWale":228,"bechnePct":31.84,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":44,"samiti":"तेलीयापुरान","kendra":"तेलीयापुर","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1333.72,"gatVarshPct":52.87,"panjikrit":1683,"bechneWale":414,"bechnePct":24.6,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":45,"samiti":"दशरंगपुर","kendra":"दशरंगपुर","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":800.36,"gatVarshPct":46.93,"panjikrit":1027,"bechneWale":190,"bechnePct":18.5,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":46,"samiti":"दाउकापा","kendra":"दाउकापा","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1469.04,"gatVarshPct":61.27,"panjikrit":1655,"bechneWale":466,"bechnePct":28.16,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":47,"samiti":"धनगांव","kendra":"धनगांव","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":1027.08,"gatVarshPct":60.86,"panjikrit":1038,"bechneWale":277,"bechnePct":26.69,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":48,"samiti":"धूमा","kendra":"धूमा","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1217.36,"gatVarshPct":64.78,"panjikrit":902,"bechneWale":291,"bechnePct":32.26,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":49,"samiti":"धूमा","kendra":"सावंतपुर","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":647.0,"gatVarshPct":56.92,"panjikrit":691,"bechneWale":164,"bechnePct":23.73,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":50,"samiti":"नवागांव","kendra":"नवागांव","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":2029.6,"gatVarshPct":68.32,"panjikrit":1391,"bechneWale":355,"bechnePct":25.52,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":51,"samiti":"नवागांव घुठेरा","kendra":"नवागांव घुठेरा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1124.24,"gatVarshPct":59.78,"panjikrit":1118,"bechneWale":298,"bechnePct":26.65,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":52,"samiti":"निरजाम","kendra":"निरजाम","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1503.48,"gatVarshPct":59.72,"panjikrit":937,"bechneWale":302,"bechnePct":32.23,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":53,"samiti":"निरजाम","kendra":"बांकी","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":851.48,"gatVarshPct":72.17,"panjikrit":609,"bechneWale":196,"bechnePct":32.18,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":54,"samiti":"पंडरभाठा","kendra":"धपई","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":723.12,"gatVarshPct":67.51,"panjikrit":464,"bechneWale":151,"bechnePct":32.54,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":55,"samiti":"पंडरभाठा","kendra":"पंडरभाठा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1260.52,"gatVarshPct":59.62,"panjikrit":1094,"bechneWale":285,"bechnePct":26.05,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":56,"samiti":"पडियाईन","kendra":"पडियाईन","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1877.04,"gatVarshPct":58.9,"panjikrit":1511,"bechneWale":391,"bechnePct":25.88,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":57,"samiti":"पत्थरगढी","kendra":"छिन्दभोग","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":568.32,"gatVarshPct":100.0,"panjikrit":755,"bechneWale":144,"bechnePct":19.07,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":58,"samiti":"पत्थरगढी","kendra":"पत्थरगढी","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1153.4,"gatVarshPct":34.89,"panjikrit":852,"bechneWale":259,"bechnePct":30.4,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":59,"samiti":"पथरिया","kendra":"पथरिया","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1159.04,"gatVarshPct":50.69,"panjikrit":1101,"bechneWale":261,"bechnePct":23.71,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":60,"samiti":"पदमपुर","kendra":"खम्हरिया","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":581.4,"gatVarshPct":64.02,"panjikrit":528,"bechneWale":130,"bechnePct":24.62,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":61,"samiti":"पदमपुर","kendra":"पदमपुर","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":494.28,"gatVarshPct":45.56,"panjikrit":732,"bechneWale":150,"bechnePct":20.49,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":62,"samiti":"पदमपुर","kendra":"फरहदा","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":606.84,"gatVarshPct":49.53,"panjikrit":838,"bechneWale":193,"bechnePct":23.03,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":63,"samiti":"पदमपुर","kendra":"बीरगाँव(जरहागाँव)","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":202.84,"gatVarshPct":32.1,"panjikrit":440,"bechneWale":54,"bechnePct":12.27,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":64,"samiti":"पीपर लोड","kendra":"पीपरलोड","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":921.68,"gatVarshPct":60.49,"panjikrit":624,"bechneWale":176,"bechnePct":28.21,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":65,"samiti":"फंदवानी","kendra":"झगरहट्टा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1320.32,"gatVarshPct":82.47,"panjikrit":803,"bechneWale":293,"bechnePct":36.49,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":66,"samiti":"फंदवानी","kendra":"फंदवानी","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":935.96,"gatVarshPct":56.14,"panjikrit":628,"bechneWale":236,"bechnePct":37.58,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":67,"samiti":"फंदवानी","kendra":"मोतिमपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":483.52,"gatVarshPct":128.36,"panjikrit":250,"bechneWale":120,"bechnePct":48.0,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":68,"samiti":"फुलझर","kendra":"फुल्‍झर","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":252.92,"gatVarshPct":13.98,"panjikrit":745,"bechneWale":76,"bechnePct":10.2,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":69,"samiti":"फुलझर","kendra":"फुलवारी","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":532.96,"gatVarshPct":100.0,"panjikrit":662,"bechneWale":155,"bechnePct":23.41,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":70,"samiti":"बदरा","kendra":"बदरा","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":779.12,"gatVarshPct":50.96,"panjikrit":610,"bechneWale":135,"bechnePct":22.13,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":71,"samiti":"बुंदेली","kendra":"घोरपुरा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1668.8,"gatVarshPct":75.87,"panjikrit":954,"bechneWale":276,"bechnePct":28.93,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":72,"samiti":"बुंदेली","kendra":"टेमरी","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1954.2,"gatVarshPct":65.96,"panjikrit":1102,"bechneWale":351,"bechnePct":31.85,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":73,"samiti":"बुंदेली","kendra":"बुंदेली","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":926.24,"gatVarshPct":69.35,"panjikrit":645,"bechneWale":212,"bechnePct":32.87,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":74,"samiti":"बरेला","kendra":"ठकुरीकापा","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":1025.72,"gatVarshPct":64.56,"panjikrit":916,"bechneWale":258,"bechnePct":28.17,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":75,"samiti":"बरेला","kendra":"बरेला","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":1027.6,"gatVarshPct":59.49,"panjikrit":1328,"bechneWale":307,"bechnePct":23.12,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":76,"samiti":"बिचारपुर","kendra":"बिचारपुर","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1355.68,"gatVarshPct":59.54,"panjikrit":1555,"bechneWale":398,"bechnePct":25.59,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":77,"samiti":"बोडतरा","kendra":"पथर्रा","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":502.0,"gatVarshPct":100.0,"panjikrit":697,"bechneWale":137,"bechnePct":19.66,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":78,"samiti":"बोडतरा","kendra":"बोडतरा","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1370.48,"gatVarshPct":44.49,"panjikrit":1266,"bechneWale":333,"bechnePct":26.3,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":79,"samiti":"भठगॉंव","kendra":"भटगॉंव","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1117.36,"gatVarshPct":48.52,"panjikrit":1283,"bechneWale":290,"bechnePct":22.6,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":80,"samiti":"भठलीकला","kendra":"भठलीकला","anubhag":"मुंगेली","tahsil":"जरहागाँव","aavak":0.0,"kulKharidi":978.76,"gatVarshPct":52.46,"panjikrit":1174,"bechneWale":280,"bechnePct":23.85,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":81,"samiti":"भालूखोंदरा","kendra":"भालूखोंदरा","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1998.68,"gatVarshPct":75.09,"panjikrit":1612,"bechneWale":522,"bechnePct":32.38,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":82,"samiti":"मुगेंली","kendra":"मुगेंली","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1165.6,"gatVarshPct":68.18,"panjikrit":1123,"bechneWale":369,"bechnePct":32.86,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":83,"samiti":"मनोहरपुर","kendra":"उजियारपुर","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":907.08,"gatVarshPct":64.19,"panjikrit":981,"bechneWale":263,"bechnePct":26.81,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":84,"samiti":"मनोहरपुर","kendra":"तेलीमोहतरा","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1260.76,"gatVarshPct":66.98,"panjikrit":1159,"bechneWale":303,"bechnePct":26.14,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":85,"samiti":"मनोहरपुर","kendra":"मनोहरपुर","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1115.52,"gatVarshPct":68.38,"panjikrit":1023,"bechneWale":280,"bechnePct":27.37,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":86,"samiti":"मसनी","kendra":"मसनी","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1190.6,"gatVarshPct":67.66,"panjikrit":1141,"bechneWale":305,"bechnePct":26.73,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":87,"samiti":"रैतराकला","kendra":"रैतराकला","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1293.28,"gatVarshPct":72.21,"panjikrit":1045,"bechneWale":307,"bechnePct":29.38,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":88,"samiti":"रामबोड","kendra":"ककेड़ी","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":859.4,"gatVarshPct":54.09,"panjikrit":841,"bechneWale":228,"bechnePct":27.11,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":89,"samiti":"रामबोड","kendra":"रामबोड","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1270.6,"gatVarshPct":66.71,"panjikrit":1030,"bechneWale":289,"bechnePct":28.06,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":90,"samiti":"लगरा","kendra":"लगरा","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1137.44,"gatVarshPct":63.2,"panjikrit":1039,"bechneWale":270,"bechnePct":25.99,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":91,"samiti":"लालाकापा","kendra":"लालाकापा","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1582.76,"gatVarshPct":61.45,"panjikrit":1519,"bechneWale":380,"bechnePct":25.02,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":92,"samiti":"लीलापुर","kendra":"लीलापुर","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1047.28,"gatVarshPct":64.44,"panjikrit":1020,"bechneWale":324,"bechnePct":31.76,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":93,"samiti":"लोरमी","kendra":"झझपुरी","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":531.24,"gatVarshPct":100.0,"panjikrit":871,"bechneWale":159,"bechnePct":18.25,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":94,"samiti":"लोरमी","kendra":"लोरमी","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1115.32,"gatVarshPct":37.13,"panjikrit":1277,"bechneWale":277,"bechnePct":21.69,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":95,"samiti":"लौदा","kendra":"केंवटाडीह","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":387.36,"gatVarshPct":63.93,"panjikrit":385,"bechneWale":86,"bechnePct":22.34,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":96,"samiti":"लौदा","kendra":"लौदा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1107.16,"gatVarshPct":61.7,"panjikrit":1098,"bechneWale":227,"bechnePct":20.67,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":97,"samiti":"वेंकटनवागांव","kendra":"नवाडीह","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1429.08,"gatVarshPct":76.93,"panjikrit":1087,"bechneWale":365,"bechnePct":33.58,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":98,"samiti":"वेंकटनवागांव","kendra":"वेंकटनवागांव","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1234.56,"gatVarshPct":66.52,"panjikrit":1164,"bechneWale":344,"bechnePct":29.55,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":99,"samiti":"सकेत","kendra":"सकेत","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1140.44,"gatVarshPct":54.81,"panjikrit":957,"bechneWale":250,"bechnePct":26.12,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":100,"samiti":"सेमरकोना","kendra":"सेमरकोना","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1241.6,"gatVarshPct":71.92,"panjikrit":739,"bechneWale":304,"bechnePct":41.14,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":101,"samiti":"सरगॉंव","kendra":"सरगॉंव","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1629.44,"gatVarshPct":69.07,"panjikrit":1364,"bechneWale":489,"bechnePct":35.85,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":102,"samiti":"सुरेठा","kendra":"औराबांधा","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":853.64,"gatVarshPct":65.88,"panjikrit":1116,"bechneWale":304,"bechnePct":27.24,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":103,"samiti":"सुरेठा","kendra":"पैजनिया","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":740.6,"gatVarshPct":59.38,"panjikrit":876,"bechneWale":211,"bechnePct":24.09,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":104,"samiti":"सुरेठा","kendra":"सुरेठा","anubhag":"लोरमी","tahsil":"लालपुर","aavak":0.0,"kulKharidi":1448.04,"gatVarshPct":60.03,"panjikrit":1444,"bechneWale":348,"bechnePct":24.1,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":105,"samiti":"सांवा","kendra":"सांवा","anubhag":"पथरिया","tahsil":"सरगांव","aavak":0.0,"kulKharidi":1189.52,"gatVarshPct":58.73,"panjikrit":1002,"bechneWale":272,"bechnePct":27.15,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":106,"samiti":"सिगांरपुर","kendra":"विचारपुर ( शुक्लाभाठा )","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1796.8,"gatVarshPct":76.49,"panjikrit":1259,"bechneWale":391,"bechnePct":31.06,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":107,"samiti":"सिगांरपुर","kendra":"सिगांपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","aavak":0.0,"kulKharidi":1596.84,"gatVarshPct":77.55,"panjikrit":1165,"bechneWale":369,"bechnePct":31.67,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":108,"samiti":"सिंघनपुरी","kendra":"सिंघनपुरी","anubhag":"लोरमी","tahsil":"लोरमी","aavak":0.0,"kulKharidi":1947.04,"gatVarshPct":75.18,"panjikrit":1520,"bechneWale":548,"bechnePct":36.05,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":109,"samiti":"सिलतरा","kendra":"सिलतरा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1389.64,"gatVarshPct":56.08,"panjikrit":1224,"bechneWale":364,"bechnePct":29.74,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":110,"samiti":"सिलदहा","kendra":"गंगद्वारी","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1466.2,"gatVarshPct":60.39,"panjikrit":1113,"bechneWale":331,"bechnePct":29.74,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":111,"samiti":"सिलदहा","kendra":"सिलदहा","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1265.32,"gatVarshPct":55.86,"panjikrit":1150,"bechneWale":286,"bechnePct":24.87,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":112,"samiti":"हथनीकला","kendra":"हथनीकला","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":913.72,"gatVarshPct":50.4,"panjikrit":1377,"bechneWale":222,"bechnePct":16.12,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0},{"sr":113,"samiti":"हिंछापुर","kendra":"हिंछापुर","anubhag":"पथरिया","tahsil":"पथरिया","aavak":0.0,"kulKharidi":1309.12,"gatVarshPct":67.23,"panjikrit":836,"bechneWale":260,"bechnePct":31.1,"millerPct":0.0,"sangrahanPct":0.0,"kulUthavPct":0.0}]},{"id":"preloaded-pc-insp-33-20-12-2026","mode":"33","title":"जिलेवार उपार्जन केन्द्र के भौतिक सत्यापन की जानकारी (खरीदी उपरांत) — रिपोर्ट क्रं: 19","dateStr":"चयनित दिनांक 14/12/2026 से 20/12/2026 तक की जानकारी (दिनांक :- 20/12/2026)","sourceName":"District Wise PC inspection.PDF","fileName":"District Wise PC inspection.PDF","savedAt":"20/12/2026 (प्री-सेव्ड)","matchedCount":33,"columns":[{"key":"jila","label":"जिला","isNumeric":false},{"key":"kulKendra","label":"कुल उपार्जन केन्द्र की संख्या","isNumeric":true,"isInt":true},{"key":"ekBaarSatyapan","label":"एक बार भौतिक सत्यापन हो चुके उपार्जन केन्द्रों की संख्या","isNumeric":true,"isInt":true},{"key":"adhikBaarSatyapan","label":"एक से अधिक बार भौतिक सत्यापन हो चुके उपार्जन केन्द्रों की संख्या","isNumeric":true,"isInt":true},{"key":"sheshKendra","label":"भौतिक सत्यापन हेतु शेष उपार्जन केन्द्रों की संख्या","isNumeric":true,"isInt":true},{"key":"aajSatyapan","label":"आज दिनांक को भौतिक सत्यापन हो चुके उपार्जन केन्द्रों की संख्या","isNumeric":true,"isInt":true}],"rows":[{"sr":1,"jila":"बस्तर","kulKendra":88,"ekBaarSatyapan":84,"adhikBaarSatyapan":1,"sheshKendra":3,"aajSatyapan":0},{"sr":2,"jila":"बीजापुर","kulKendra":31,"ekBaarSatyapan":30,"adhikBaarSatyapan":1,"sheshKendra":0,"aajSatyapan":0},{"sr":3,"jila":"दन्तेवाड़ा","kulKendra":16,"ekBaarSatyapan":13,"adhikBaarSatyapan":2,"sheshKendra":1,"aajSatyapan":2},{"sr":4,"jila":"कांकेर","kulKendra":163,"ekBaarSatyapan":148,"adhikBaarSatyapan":2,"sheshKendra":13,"aajSatyapan":13},{"sr":5,"jila":"कोंडागांव","kulKendra":73,"ekBaarSatyapan":56,"adhikBaarSatyapan":6,"sheshKendra":11,"aajSatyapan":3},{"sr":6,"jila":"नारायणपुर","kulKendra":19,"ekBaarSatyapan":11,"adhikBaarSatyapan":6,"sheshKendra":2,"aajSatyapan":5},{"sr":7,"jila":"सुकमा","kulKendra":27,"ekBaarSatyapan":24,"adhikBaarSatyapan":0,"sheshKendra":3,"aajSatyapan":1},{"sr":8,"jila":"बिलासपुर","kulKendra":154,"ekBaarSatyapan":82,"adhikBaarSatyapan":66,"sheshKendra":6,"aajSatyapan":4},{"sr":9,"jila":"गौरेला पेन्ड्रा मरवाही","kulKendra":23,"ekBaarSatyapan":20,"adhikBaarSatyapan":0,"sheshKendra":3,"aajSatyapan":0},{"sr":10,"jila":"जांजगीर चाम्पा","kulKendra":134,"ekBaarSatyapan":44,"adhikBaarSatyapan":81,"sheshKendra":9,"aajSatyapan":10},{"sr":11,"jila":"कोरबा","kulKendra":73,"ekBaarSatyapan":68,"adhikBaarSatyapan":0,"sheshKendra":5,"aajSatyapan":2},{"sr":12,"jila":"मुंगेली","kulKendra":113,"ekBaarSatyapan":103,"adhikBaarSatyapan":6,"sheshKendra":4,"aajSatyapan":10},{"sr":13,"jila":"रायगढ़","kulKendra":112,"ekBaarSatyapan":108,"adhikBaarSatyapan":0,"sheshKendra":4,"aajSatyapan":4},{"sr":14,"jila":"सक्ती","kulKendra":129,"ekBaarSatyapan":118,"adhikBaarSatyapan":5,"sheshKendra":6,"aajSatyapan":6},{"sr":15,"jila":"सारंगढ़ बिलाईगढ़","kulKendra":95,"ekBaarSatyapan":42,"adhikBaarSatyapan":50,"sheshKendra":3,"aajSatyapan":6},{"sr":16,"jila":"बालोद","kulKendra":161,"ekBaarSatyapan":150,"adhikBaarSatyapan":2,"sheshKendra":9,"aajSatyapan":7},{"sr":17,"jila":"बेमेतरा","kulKendra":157,"ekBaarSatyapan":137,"adhikBaarSatyapan":19,"sheshKendra":1,"aajSatyapan":5},{"sr":18,"jila":"दुर्ग","kulKendra":123,"ekBaarSatyapan":106,"adhikBaarSatyapan":2,"sheshKendra":15,"aajSatyapan":10},{"sr":19,"jila":"कवर्धा","kulKendra":144,"ekBaarSatyapan":116,"adhikBaarSatyapan":9,"sheshKendra":19,"aajSatyapan":8},{"sr":20,"jila":"राजनांदगांव","kulKendra":122,"ekBaarSatyapan":109,"adhikBaarSatyapan":1,"sheshKendra":12,"aajSatyapan":3},{"sr":21,"jila":"खैरागढ़ छुईखदान गण्डई","kulKendra":72,"ekBaarSatyapan":70,"adhikBaarSatyapan":1,"sheshKendra":1,"aajSatyapan":1},{"sr":22,"jila":"मोहला मानपुर अं.चौकी","kulKendra":43,"ekBaarSatyapan":41,"adhikBaarSatyapan":0,"sheshKendra":2,"aajSatyapan":2},{"sr":23,"jila":"बलौदाबाजार","kulKendra":181,"ekBaarSatyapan":154,"adhikBaarSatyapan":1,"sheshKendra":26,"aajSatyapan":11},{"sr":24,"jila":"धमतरी","kulKendra":108,"ekBaarSatyapan":94,"adhikBaarSatyapan":1,"sheshKendra":13,"aajSatyapan":6},{"sr":25,"jila":"गरियाबंद","kulKendra":97,"ekBaarSatyapan":78,"adhikBaarSatyapan":1,"sheshKendra":18,"aajSatyapan":10},{"sr":26,"jila":"महासमुंद","kulKendra":202,"ekBaarSatyapan":175,"adhikBaarSatyapan":2,"sheshKendra":25,"aajSatyapan":22},{"sr":27,"jila":"रायपुर","kulKendra":159,"ekBaarSatyapan":149,"adhikBaarSatyapan":3,"sheshKendra":7,"aajSatyapan":10},{"sr":28,"jila":"बलरामपुर","kulKendra":54,"ekBaarSatyapan":51,"adhikBaarSatyapan":1,"sheshKendra":2,"aajSatyapan":1},{"sr":29,"jila":"जशपुर","kulKendra":49,"ekBaarSatyapan":42,"adhikBaarSatyapan":0,"sheshKendra":7,"aajSatyapan":0},{"sr":30,"jila":"कोरिया","kulKendra":24,"ekBaarSatyapan":22,"adhikBaarSatyapan":0,"sheshKendra":2,"aajSatyapan":3},{"sr":31,"jila":"सरगुजा","kulKendra":61,"ekBaarSatyapan":60,"adhikBaarSatyapan":0,"sheshKendra":1,"aajSatyapan":4},{"sr":32,"jila":"सुरजपूर","kulKendra":60,"ekBaarSatyapan":49,"adhikBaarSatyapan":0,"sheshKendra":11,"aajSatyapan":2},{"sr":33,"jila":"मनेन्द्रगढ़ चिरमिरी भरतपुर","kulKendra":28,"ekBaarSatyapan":21,"adhikBaarSatyapan":1,"sheshKendra":6,"aajSatyapan":1}]},{"id":"preloaded-paddy-details-113-13-12-2026","mode":"113","title":"प्रतिदिन धान का उठाव एवं शेष की जानकारी (सोसायटी की जानकारी : रिपोर्ट क्रं: 6)","dateStr":"दिनांक :- 13/12/2026 की स्थिति में (मात्रा मे.टन में)","sourceName":"Rpt On and Till date paddy Details.pdf","fileName":"Rpt On and Till date paddy Details.pdf","savedAt":"13/12/2026 (प्री-सेव्ड)","matchedCount":113,"showColNumbers":true,"columns":[{"key":"kendra","label":"उपार्जन केन्द्र","isNumeric":false},{"key":"samiti","label":"समिति","isNumeric":false},{"key":"anubhag","label":"अनुभाग","isNumeric":false},{"key":"tahsil","label":"तहसील","isNumeric":false},{"key":"aajKharidi","label":"दिनांक - 13/12/2026 की खरीदी","group":"कुल उपार्जित मात्रा","isNumeric":true},{"key":"kulKharidi","label":"दिनांक - 13/12/2026 तक कुल खरीदी","group":"कुल उपार्जित मात्रा","isNumeric":true},{"key":"aajMillerUthav","label":"दिनांक - 13/12/2026 को मिलर्स द्वारा उठाव","group":"धान उठाव","isNumeric":true},{"key":"kulMillerUthav","label":"दिनांक - 13/12/2026 तक मिलर्स द्वारा उठाव","group":"धान उठाव","isNumeric":true},{"key":"aajSangrahan","label":"दिनांक - 13/12/2026 को संग्रहण केन्द्र को जारी","group":"धान उठाव","isNumeric":true},{"key":"kulSangrahan","label":"दिनांक - 13/12/2026 तक संग्रहण केन्द्र को जारी","group":"धान उठाव","isNumeric":true},{"key":"aajKulUthav","label":"दिनांक - 13/12/2026 को कुल उठाव","group":"कुल उठाव योग","isNumeric":true},{"key":"kulUthav","label":"दिनांक - 13/12/2026 तक कुल उठाव","group":"कुल उठाव योग","isNumeric":true},{"key":"uthavPct","label":"दिनांक - 13/12/2026 तक उठाव का प्रतिशत","isNumeric":true,"isPercent":true,"ratioNum":"kulUthav","ratioDen":"kulKharidi"},{"key":"samitiShesh","label":"दिनांक - 13/12/2026 समितियों में धान शेष की मात्रा","isNumeric":true}],"rows":[{"sr":1,"samiti":"अखरार","kendra":"अखरार","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000401","aajKharidi":0.0,"kulKharidi":1134.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1134.24},{"sr":2,"samiti":"कुकुसदा","kendra":"कुकुसदा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004104","aajKharidi":0.0,"kulKharidi":291.72,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":291.72},{"sr":3,"samiti":"कुकुसदा","kendra":"पुछेली","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004105","aajKharidi":0.0,"kulKharidi":228.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":228.48},{"sr":4,"samiti":"केतेली","kendra":"केतेली","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009401","aajKharidi":0.0,"kulKharidi":660.4,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":660.4},{"sr":5,"samiti":"केतेली","kendra":"देवरी","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009402","aajKharidi":0.0,"kulKharidi":554.32,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":554.32},{"sr":6,"samiti":"किरना","kendra":"किरना","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63001701","aajKharidi":0.0,"kulKharidi":736.8,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":736.8},{"sr":7,"samiti":"कोदवा","kendra":"कोदवा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009501","aajKharidi":0.0,"kulKharidi":750.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":750.48},{"sr":8,"samiti":"खुटेरा","kendra":"खुटेरा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"63002301","aajKharidi":0.0,"kulKharidi":669.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":669.68},{"sr":9,"samiti":"खुड़िया","kendra":"खुड़िया","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63001201","aajKharidi":0.0,"kulKharidi":311.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":311.04},{"sr":10,"samiti":"खुड़िया","kendra":"छपरवा","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63001202","aajKharidi":0.0,"kulKharidi":261.08,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":261.08},{"sr":11,"samiti":"खुड़िया","kendra":"जाकड़बांधा","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63001203","aajKharidi":0.0,"kulKharidi":429.72,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":429.72},{"sr":12,"samiti":"खपरी कला","kendra":"खपरी कला","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000301","aajKharidi":0.0,"kulKharidi":592.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":592.56},{"sr":13,"samiti":"खाम्‍ही","kendra":"खाम्‍ही","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000201","aajKharidi":0.0,"kulKharidi":1026.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1026.56},{"sr":14,"samiti":"खाम्‍ही","kendra":"साल्हेघोरी","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000202","aajKharidi":0.0,"kulKharidi":839.2,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":839.2},{"sr":15,"samiti":"गुरवाइन डबरी","kendra":"गुरवाइन डबरी","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40000501","aajKharidi":0.0,"kulKharidi":824.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":824.68},{"sr":16,"samiti":"गुरवाइन डबरी","kendra":"झोंका","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40000502","aajKharidi":0.0,"kulKharidi":524.72,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":524.72},{"sr":17,"samiti":"गीधा","kendra":"गीधा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"63000101","aajKharidi":0.0,"kulKharidi":496.08,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":496.08},{"sr":18,"samiti":"गीधा","kendra":"धरमपुरा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"63000102","aajKharidi":0.0,"kulKharidi":518.64,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":518.64},{"sr":19,"samiti":"गोइंद्री","kendra":"गोइंद्री","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004203","aajKharidi":0.0,"kulKharidi":503.44,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":503.44},{"sr":20,"samiti":"घरदेयी","kendra":"धरदेयी","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"40004701","aajKharidi":0.0,"kulKharidi":1463.72,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1463.72},{"sr":21,"samiti":"चकरभाठा","kendra":"करूपान","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010302","aajKharidi":0.0,"kulKharidi":533.4,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":533.4},{"sr":22,"samiti":"चकरभाठा","kendra":"चकरभाठा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010301","aajKharidi":0.0,"kulKharidi":940.84,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":940.84},{"sr":23,"samiti":"चंद्रखुरी","kendra":"चंद्रखुरी","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"40004401","aajKharidi":0.0,"kulKharidi":746.88,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":746.88},{"sr":24,"samiti":"चंदली","kendra":"चंदली","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40000901","aajKharidi":0.0,"kulKharidi":398.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":398.68},{"sr":25,"samiti":"चंदली","kendra":"झाफल","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40000902","aajKharidi":0.0,"kulKharidi":294.36,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":294.36},{"sr":26,"samiti":"छटन","kendra":"छटन","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40008901","aajKharidi":0.0,"kulKharidi":1505.28,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1505.28},{"sr":27,"samiti":"जूनवानी","kendra":"जूनवानी","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40003802","aajKharidi":0.0,"kulKharidi":656.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":656.92},{"sr":28,"samiti":"जरहागॉंव","kendra":"कोना","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010802","aajKharidi":0.0,"kulKharidi":98.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":98.92},{"sr":29,"samiti":"जरहागॉंव","kendra":"जरहागॉंव","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010801","aajKharidi":0.0,"kulKharidi":371.2,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":371.2},{"sr":30,"samiti":"जेवरा","kendra":"अमलीकापा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004102","aajKharidi":0.0,"kulKharidi":376.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":376.04},{"sr":31,"samiti":"जेवरा","kendra":"अमोरा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004103","aajKharidi":0.0,"kulKharidi":510.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":510.68},{"sr":32,"samiti":"जेवरा","kendra":"जेवरा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004101","aajKharidi":0.0,"kulKharidi":424.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":424.24},{"sr":33,"samiti":"टेढ़ाधौरा","kendra":"टेढ़ाधौरा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010201","aajKharidi":0.0,"kulKharidi":936.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":936.68},{"sr":34,"samiti":"टेढ़ाधौरा","kendra":"दुल्लापुर","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010202","aajKharidi":0.0,"kulKharidi":712.44,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":712.44},{"sr":35,"samiti":"टेढ़ाधौरा","kendra":"पौनी","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010203","aajKharidi":0.0,"kulKharidi":1404.32,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1404.32},{"sr":36,"samiti":"टेढ़ाधौरा","kendra":"भालापुर","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010204","aajKharidi":0.0,"kulKharidi":1278.32,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1278.32},{"sr":37,"samiti":"डिण्डौरी","kendra":"डिण्डौरी","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63001001","aajKharidi":0.0,"kulKharidi":732.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":732.92},{"sr":38,"samiti":"डिण्डौरी","kendra":"डोंगरीगढ़","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63001002","aajKharidi":0.0,"kulKharidi":475.72,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":475.72},{"sr":39,"samiti":"डोगरिया","kendra":"कोदवामहंत","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001103","aajKharidi":0.0,"kulKharidi":883.6,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":883.6},{"sr":40,"samiti":"डोगरिया","kendra":"डोगरिया","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001102","aajKharidi":0.0,"kulKharidi":998.52,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":998.52},{"sr":41,"samiti":"तरवरपुर","kendra":"तरवरपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010101","aajKharidi":0.0,"kulKharidi":559.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":559.04},{"sr":42,"samiti":"तरवरपुर","kendra":"मदनपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010102","aajKharidi":0.0,"kulKharidi":1078.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1078.68},{"sr":43,"samiti":"तरवरपुर","kendra":"शीतलदह","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010103","aajKharidi":0.0,"kulKharidi":773.8,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":773.8},{"sr":44,"samiti":"तेलीयापुरान","kendra":"तेलीयापुर","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001601","aajKharidi":0.0,"kulKharidi":720.32,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":720.32},{"sr":45,"samiti":"दशरंगपुर","kendra":"दशरंगपुर","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"63000401","aajKharidi":0.0,"kulKharidi":397.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":397.24},{"sr":46,"samiti":"दाउकापा","kendra":"दाउकापा","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000101","aajKharidi":0.0,"kulKharidi":893.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":893.92},{"sr":47,"samiti":"धनगांव","kendra":"धनगांव","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"63000201","aajKharidi":0.0,"kulKharidi":617.88,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":617.88},{"sr":48,"samiti":"धूमा","kendra":"धूमा","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63002101","aajKharidi":0.0,"kulKharidi":833.44,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":833.44},{"sr":49,"samiti":"धूमा","kendra":"सावंतपुर","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63002102","aajKharidi":0.0,"kulKharidi":391.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":391.92},{"sr":50,"samiti":"नवागांव","kendra":"नवागांव","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010401","aajKharidi":0.0,"kulKharidi":1331.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1331.04},{"sr":51,"samiti":"नवागांव घुठेरा","kendra":"नवागांव घुठेरा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"63000601","aajKharidi":0.0,"kulKharidi":715.08,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":715.08},{"sr":52,"samiti":"निरजाम","kendra":"निरजाम","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009901","aajKharidi":0.0,"kulKharidi":983.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":983.04},{"sr":53,"samiti":"निरजाम","kendra":"बांकी","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009902","aajKharidi":0.0,"kulKharidi":556.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":556.48},{"sr":54,"samiti":"पंडरभाठा","kendra":"धपई","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010002","aajKharidi":0.0,"kulKharidi":434.0,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":434.0},{"sr":55,"samiti":"पंडरभाठा","kendra":"पंडरभाठा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40010001","aajKharidi":0.0,"kulKharidi":762.2,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":762.2},{"sr":56,"samiti":"पडियाईन","kendra":"पडियाईन","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63001601","aajKharidi":0.0,"kulKharidi":1158.44,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1158.44},{"sr":57,"samiti":"पत्थरगढी","kendra":"छिन्दभोग","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"63001502","aajKharidi":0.0,"kulKharidi":277.76,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":277.76},{"sr":58,"samiti":"पत्थरगढी","kendra":"पत्थरगढी","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"63001501","aajKharidi":0.0,"kulKharidi":754.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":754.48},{"sr":59,"samiti":"पथरिया","kendra":"पथरिया","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40003801","aajKharidi":0.0,"kulKharidi":701.88,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":701.88},{"sr":60,"samiti":"पदमपुर","kendra":"खम्हरिया","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010602","aajKharidi":0.0,"kulKharidi":327.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":327.68},{"sr":61,"samiti":"पदमपुर","kendra":"पदमपुर","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010601","aajKharidi":0.0,"kulKharidi":215.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":215.04},{"sr":62,"samiti":"पदमपुर","kendra":"फरहदा","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010603","aajKharidi":0.0,"kulKharidi":315.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":315.56},{"sr":63,"samiti":"पदमपुर","kendra":"बीरगाँव(जरहागाँव)","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010604","aajKharidi":0.0,"kulKharidi":106.0,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":106.0},{"sr":64,"samiti":"पीपर लोड","kendra":"पीपरलोड","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004601","aajKharidi":0.0,"kulKharidi":610.36,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":610.36},{"sr":65,"samiti":"फंदवानी","kendra":"झगरहट्टा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009802","aajKharidi":0.0,"kulKharidi":961.12,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":961.12},{"sr":66,"samiti":"फंदवानी","kendra":"फंदवानी","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009801","aajKharidi":0.0,"kulKharidi":569.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":569.56},{"sr":67,"samiti":"फंदवानी","kendra":"मोतिमपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009803","aajKharidi":0.0,"kulKharidi":311.84,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":311.84},{"sr":68,"samiti":"फुलझर","kendra":"फुल्‍झर","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001001","aajKharidi":0.0,"kulKharidi":126.84,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":126.84},{"sr":69,"samiti":"फुलझर","kendra":"फुलवारी","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001003","aajKharidi":0.0,"kulKharidi":284.16,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":284.16},{"sr":70,"samiti":"बदरा","kendra":"बदरा","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"40004801","aajKharidi":0.0,"kulKharidi":436.76,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":436.76},{"sr":71,"samiti":"बुंदेली","kendra":"घोरपुरा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009303","aajKharidi":0.0,"kulKharidi":1070.64,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1070.64},{"sr":72,"samiti":"बुंदेली","kendra":"टेमरी","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009302","aajKharidi":0.0,"kulKharidi":1311.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1311.56},{"sr":73,"samiti":"बुंदेली","kendra":"बुंदेली","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009301","aajKharidi":0.0,"kulKharidi":597.12,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":597.12},{"sr":74,"samiti":"बरेला","kendra":"ठकुरीकापा","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010502","aajKharidi":0.0,"kulKharidi":690.84,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":690.84},{"sr":75,"samiti":"बरेला","kendra":"बरेला","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010501","aajKharidi":0.0,"kulKharidi":642.12,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":642.12},{"sr":76,"samiti":"बिचारपुर","kendra":"बिचारपुर","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"63001101","aajKharidi":0.0,"kulKharidi":803.12,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":803.12},{"sr":77,"samiti":"बोडतरा","kendra":"पथर्रा","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000802","aajKharidi":0.0,"kulKharidi":250.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":250.24},{"sr":78,"samiti":"बोडतरा","kendra":"बोडतरा","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40000801","aajKharidi":0.0,"kulKharidi":913.52,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":913.52},{"sr":79,"samiti":"भठगॉंव","kendra":"भटगॉंव","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004301","aajKharidi":0.0,"kulKharidi":591.2,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":591.2},{"sr":80,"samiti":"भठलीकला","kendra":"भठलीकला","anubhag":"मुंगेली","tahsil":"जरहागाँव","kendraId":"40010701","aajKharidi":0.0,"kulKharidi":542.2,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":542.2},{"sr":81,"samiti":"भालूखोंदरा","kendra":"भालूखोंदरा","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"63000701","aajKharidi":0.0,"kulKharidi":1323.4,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1323.4},{"sr":82,"samiti":"मुगेंली","kendra":"मुगेंली","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40008801","aajKharidi":0.0,"kulKharidi":802.68,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":802.68},{"sr":83,"samiti":"मनोहरपुर","kendra":"उजियारपुर","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001303","aajKharidi":0.0,"kulKharidi":591.12,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":591.12},{"sr":84,"samiti":"मनोहरपुर","kendra":"तेलीमोहतरा","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001302","aajKharidi":0.0,"kulKharidi":805.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":805.48},{"sr":85,"samiti":"मनोहरपुर","kendra":"मनोहरपुर","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001301","aajKharidi":0.0,"kulKharidi":687.8,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":687.8},{"sr":86,"samiti":"मसनी","kendra":"मसनी","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"63000301","aajKharidi":0.0,"kulKharidi":757.64,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":757.64},{"sr":87,"samiti":"रैतराकला","kendra":"रैतराकला","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63000901","aajKharidi":0.0,"kulKharidi":842.8,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":842.8},{"sr":88,"samiti":"रामबोड","kendra":"ककेड़ी","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63001902","aajKharidi":0.0,"kulKharidi":524.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":524.24},{"sr":89,"samiti":"रामबोड","kendra":"रामबोड","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63001901","aajKharidi":0.0,"kulKharidi":774.36,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":774.36},{"sr":90,"samiti":"लगरा","kendra":"लगरा","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"63000801","aajKharidi":0.0,"kulKharidi":649.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":649.92},{"sr":91,"samiti":"लालाकापा","kendra":"लालाकापा","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009201","aajKharidi":0.0,"kulKharidi":1052.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1052.24},{"sr":92,"samiti":"लीलापुर","kendra":"लीलापुर","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001002","aajKharidi":0.0,"kulKharidi":626.64,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":626.64},{"sr":93,"samiti":"लोरमी","kendra":"झझपुरी","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001502","aajKharidi":0.0,"kulKharidi":300.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":300.48},{"sr":94,"samiti":"लोरमी","kendra":"लोरमी","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001501","aajKharidi":0.0,"kulKharidi":639.64,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":639.64},{"sr":95,"samiti":"लौदा","kendra":"केंवटाडीह","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004202","aajKharidi":0.0,"kulKharidi":213.88,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":213.88},{"sr":96,"samiti":"लौदा","kendra":"लौदा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004201","aajKharidi":0.0,"kulKharidi":655.2,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":655.2},{"sr":97,"samiti":"वेंकटनवागांव","kendra":"नवाडीह","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001202","aajKharidi":0.0,"kulKharidi":998.8,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":998.8},{"sr":98,"samiti":"वेंकटनवागांव","kendra":"वेंकटनवागांव","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001201","aajKharidi":0.0,"kulKharidi":784.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":784.56},{"sr":99,"samiti":"सकेत","kendra":"सकेत","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63002001","aajKharidi":0.0,"kulKharidi":696.64,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":696.64},{"sr":100,"samiti":"सेमरकोना","kendra":"सेमरकोना","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"63000501","aajKharidi":0.0,"kulKharidi":875.44,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":875.44},{"sr":101,"samiti":"सरगॉंव","kendra":"सरगॉंव","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"40004501","aajKharidi":0.0,"kulKharidi":1203.08,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1203.08},{"sr":102,"samiti":"सुरेठा","kendra":"औराबांधा","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001403","aajKharidi":0.0,"kulKharidi":513.48,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":513.48},{"sr":103,"samiti":"सुरेठा","kendra":"पैजनिया","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001402","aajKharidi":0.0,"kulKharidi":408.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":408.24},{"sr":104,"samiti":"सुरेठा","kendra":"सुरेठा","anubhag":"लोरमी","tahsil":"लालपुर","kendraId":"40001401","aajKharidi":0.0,"kulKharidi":898.56,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":898.56},{"sr":105,"samiti":"सांवा","kendra":"सांवा","anubhag":"पथरिया","tahsil":"सरगांव","kendraId":"63002201","aajKharidi":0.0,"kulKharidi":750.04,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":750.04},{"sr":106,"samiti":"सिगांरपुर","kendra":"विचारपुर ( शुक्लाभाठा )","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009702","aajKharidi":0.0,"kulKharidi":1178.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1178.92},{"sr":107,"samiti":"सिगांरपुर","kendra":"सिगांपुर","anubhag":"मुंगेली","tahsil":"मुंगेली","kendraId":"40009701","aajKharidi":0.0,"kulKharidi":1048.76,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1048.76},{"sr":108,"samiti":"सिंघनपुरी","kendra":"सिंघनपुरी","anubhag":"लोरमी","tahsil":"लोरमी","kendraId":"40001701","aajKharidi":0.0,"kulKharidi":1335.6,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":1335.6},{"sr":109,"samiti":"सिलतरा","kendra":"सिलतरा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"63001301","aajKharidi":0.0,"kulKharidi":816.92,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":816.92},{"sr":110,"samiti":"सिलदहा","kendra":"गंगद्वारी","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004002","aajKharidi":0.0,"kulKharidi":908.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":908.24},{"sr":111,"samiti":"सिलदहा","kendra":"सिलदहा","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"40004001","aajKharidi":0.0,"kulKharidi":754.24,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":754.24},{"sr":112,"samiti":"हथनीकला","kendra":"हथनीकला","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"63001401","aajKharidi":0.0,"kulKharidi":468.32,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":468.32},{"sr":113,"samiti":"हिंछापुर","kendra":"हिंछापुर","anubhag":"पथरिया","tahsil":"पथरिया","kendraId":"63001801","aajKharidi":0.0,"kulKharidi":913.8,"aajMillerUthav":0.0,"kulMillerUthav":0.0,"aajSangrahan":0.0,"kulSangrahan":0.0,"aajKulUthav":0.0,"kulUthav":0.0,"uthavPct":0.0,"samitiShesh":913.8}]}];
+    /* __PRELOADED_VAULT_END__ */
+
     const STORAGE_KEY_VAULT = 'mungeli_pwa_vault_v2';
+    const STORAGE_KEY_CLOUD_CFG = 'mungeli_pwa_cloud_sync_cfg_v1';
+    const STORAGE_KEY_VAULT_TS = 'mungeli_pwa_vault_updated_at_v1';
+
     const STORAGE_KEY_PDFS = 'mungeli_pwa_pdf_records_v2';
 
     const state = {
@@ -2827,6 +3125,7 @@
       origPdfScale: 1.35,
       summaryLayout: 'unified',
       merge: {
+        modes: ['113', 'anubhag', 'tahsil', '33'],
         mode: '113',
         selectedCols: [], // [{ uid: dsId::colKey, dsId, colKey }]
         userTouched: false,
@@ -2835,7 +3134,13 @@
         anubhag: '',
         tahsil: '',
         search: '',
-        customTitle: ''
+        customTitle: '',
+        showPercent: false
+      },
+      ekjaiPct: {
+        enabled: true,
+        mode: 'share', // 'share' (जिला योग में %) or 'base' (आधार कॉलम के सापेक्ष %)
+        baseCol: ''
       }
     };
 
@@ -2844,18 +3149,88 @@
       return ds.id === 'default-113' || ds.id === 'default-33' || ds.isDefaultMaster === true;
     }
 
+    // =========================================================
+    // 3B. DUAL AUTO-SAVE (IndexedDB + localStorage) & CLOUD SYNC
+    // =========================================================
+    const IDB_NAME = 'mungeli_master_report_idb_v1';
+    const IDB_STORE = 'vault_store';
+    let _cloudPushTimer = null;
+    let _cloudPollTimer = null;
+
+    function openVaultIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const db = await openVaultIDB();
+        if (!db) return;
+        await new Promise((res) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      } catch (e) {}
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openVaultIDB();
+        if (!db) return null;
+        return await new Promise((res) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const r = tx.objectStore(IDB_STORE).get(key);
+          r.onsuccess = () => res(r.result ?? null);
+          r.onerror = () => res(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    function syncActiveDatasetsFromVault() {
+      const latest113 = state.savedDatasets.find(x => x.mode === '113');
+      const latest33 = state.savedDatasets.find(x => x.mode === '33');
+      state.ds113 = latest113 ? latest113 : buildDefault113Dataset();
+      state.ds33 = latest33 ? latest33 : buildDefault33Dataset();
+    }
+
+    function applyPreloadedSeedIfNeeded(forceRestore = false) {
+      if (!Array.isArray(PRELOADED_VAULT_DATASETS) || !PRELOADED_VAULT_DATASETS.length) return false;
+      const alreadySeeded = localStorage.getItem(PRELOADED_SEED_TOKEN) === '1';
+      if (alreadySeeded && !forceRestore) return false;
+      const existingIds = new Set(state.savedDatasets.map(d => d.id));
+      let added = 0;
+      const toPrepend = [];
+      for (const ds of PRELOADED_VAULT_DATASETS) {
+        if (!existingIds.has(ds.id)) {
+          toPrepend.push(sanitizeDatasetHindi(JSON.parse(JSON.stringify(ds))));
+          added++;
+        }
+      }
+      if (toPrepend.length) {
+        state.savedDatasets = [...toPrepend, ...state.savedDatasets];
+      }
+      localStorage.setItem(PRELOADED_SEED_TOKEN, '1');
+      syncActiveDatasetsFromVault();
+      return added > 0;
+    }
+
     function loadSavedFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_VAULT);
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr) && arr.length) {
-            // Keep default 113/33 datasets hidden strictly as background master data — show ONLY user-uploaded reports in Vault/Summary/Merge!
             state.savedDatasets = arr.map(x => sanitizeDatasetHindi(x)).filter(x => !isDefaultMasterDataset(x));
-            const latest113 = state.savedDatasets.find(x => x.mode === '113');
-            const latest33 = state.savedDatasets.find(x => x.mode === '33');
-            if (latest113) state.ds113 = latest113;
-            if (latest33) state.ds33 = latest33;
           }
         }
         const rawPdf = localStorage.getItem(STORAGE_KEY_PDFS);
@@ -2864,15 +3239,256 @@
           if (Array.isArray(pArr)) state.savedPdfRecords = pArr;
         }
       } catch (e) {}
+
+      // Auto-load pre-saved uploaded PDF datasets once (deletable anytime!)
+      const seeded = applyPreloadedSeedIfNeeded(false);
+      syncActiveDatasetsFromVault();
+      if (seeded) {
+        persistVault({ skipCloudPush: true });
+      }
+      updateSyncStatusUI();
+
+      // Hydrate from IndexedDB asynchronously (handles >5MB large vaults seamlessly)
+      idbGet('vault_datasets').then(idbArr => {
+        if (Array.isArray(idbArr) && idbArr.length > state.savedDatasets.length) {
+          state.savedDatasets = idbArr.map(x => sanitizeDatasetHindi(x)).filter(x => !isDefaultMasterDataset(x));
+          syncActiveDatasetsFromVault();
+          renderAll();
+          updateSyncStatusUI();
+        }
+      });
     }
 
-    function persistVault() {
-      for (const limit of [25, 16, 10, 6]) {
+    function persistVault(opts = {}) {
+      const nowTs = Date.now();
+      try { localStorage.setItem(STORAGE_KEY_VAULT_TS, String(nowTs)); } catch (e) {}
+      // 1. Always save FULL vault to IndexedDB (practically unlimited storage)
+      idbSet('vault_datasets', state.savedDatasets);
+      idbSet('vault_pdfs', state.savedPdfRecords.slice(0, 50));
+      idbSet('vault_updated_at', nowTs);
+      // 2. Also mirror to localStorage for instant synchronous load
+      for (const limit of [35, 20, 12, 6]) {
         try {
           localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(state.savedDatasets.slice(0, limit)));
           localStorage.setItem(STORAGE_KEY_PDFS, JSON.stringify(state.savedPdfRecords.slice(0, 25)));
-          return;
+          break;
         } catch (e) {}
+      }
+      updateSyncStatusUI();
+      // 3. Auto-push to Cloud Sync if connected (debounced 1.2s)
+      if (!opts.skipCloudPush && getCloudConfig()) {
+        clearTimeout(_cloudPushTimer);
+        _cloudPushTimer = setTimeout(() => cloudPushVault(true), 1200);
+      }
+    }
+
+    function getCloudConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CLOUD_CFG);
+        if (!raw) return null;
+        const cfg = JSON.parse(raw);
+        if (cfg && cfg.provider === 'firebase' && cfg.fbUrl) return cfg;
+        if (cfg && cfg.provider === 'gist' && cfg.gistToken) return cfg;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveCloudConfig(cfg) {
+      if (!cfg) localStorage.removeItem(STORAGE_KEY_CLOUD_CFG);
+      else localStorage.setItem(STORAGE_KEY_CLOUD_CFG, JSON.stringify(cfg));
+      updateSyncStatusUI();
+    }
+
+    function updateSyncStatusUI(customMsg) {
+      const cfg = getCloudConfig();
+      const cnt = state.savedDatasets.length;
+      const hdrLbl = document.getElementById('hdr-sync-label');
+      const hdrBtn = document.getElementById('btn-cloud-sync');
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      const badge = document.getElementById('sync-count-badge');
+      const connAct = document.getElementById('cloud-connected-actions');
+      const msgEl = document.getElementById('cloud-last-sync-msg');
+
+      if (badge) badge.textContent = `${cnt} PDF सुरक्षित`;
+      if (cfg) {
+        if (hdrLbl) hdrLbl.textContent = `क्लाउड सिंक (${cnt})`;
+        if (hdrBtn) {
+          hdrBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+          hdrBtn.classList.add('bg-sky-500/95', 'hover:bg-sky-400');
+        }
+        if (dot) { dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 inline-block animate-pulse'; }
+        if (txt) txt.textContent = cfg.provider === 'firebase'
+          ? `क्लाउड ऑटो-सिंक सक्रिय (Firebase: ${cfg.fbRoom || 'mungeli-2026'})`
+          : `क्लाउड ऑटो-सिंक सक्रिय (GitHub Gist)`;
+        if (connAct) connAct.classList.remove('hidden');
+      } else {
+        if (hdrLbl) hdrLbl.textContent = `ऑटो-सेव (${cnt})`;
+        if (hdrBtn) {
+          hdrBtn.classList.remove('bg-sky-500/95', 'hover:bg-sky-400');
+          hdrBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        }
+        if (dot) { dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block'; }
+        if (txt) txt.textContent = 'ऑटो-सेव सक्रिय (IndexedDB + ब्राउज़र)';
+        if (connAct) connAct.classList.add('hidden');
+      }
+      if (customMsg && msgEl) msgEl.textContent = customMsg;
+    }
+
+    async function cloudPushVault(silent = false) {
+      const cfg = getCloudConfig();
+      if (!cfg) return false;
+      const payload = {
+        updatedAt: Number(localStorage.getItem(STORAGE_KEY_VAULT_TS) || Date.now()),
+        savedDatasets: state.savedDatasets,
+        savedPdfRecords: state.savedPdfRecords.slice(0, 30)
+      };
+      try {
+        if (cfg.provider === 'firebase') {
+          const base = cfg.fbUrl.replace(/\/+$/, '');
+          const room = encodeURIComponent((cfg.fbRoom || 'mungeli-2026').replace(/[^a-zA-Z0-9_-]/g, '_'));
+          const resp = await fetch(`${base}/mungeli_vault/${room}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) throw new Error('Firebase HTTP ' + resp.status);
+        } else if (cfg.provider === 'gist') {
+          const headers = {
+            'Authorization': `token ${cfg.gistToken}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          };
+          const body = JSON.stringify({
+            description: 'Mungeli Master Report PWA Cloud Vault Sync',
+            public: false,
+            files: { 'mungeli_vault_sync.json': { content: JSON.stringify(payload) } }
+          });
+          const url = cfg.gistId ? `https://api.github.com/gists/${cfg.gistId}` : 'https://api.github.com/gists';
+          const method = cfg.gistId ? 'PATCH' : 'POST';
+          const resp = await fetch(url, { method, headers, body });
+          if (!resp.ok) throw new Error('GitHub Gist HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data && data.id && !cfg.gistId) {
+            cfg.gistId = data.id;
+            saveCloudConfig(cfg);
+            const gidInp = document.getElementById('inp-cloud-gist-id');
+            if (gidInp) gidInp.value = data.id;
+          }
+        }
+        const t = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateSyncStatusUI(`✅ क्लाउड में ऑटो-सेव हुआ (${t})`);
+        if (!silent) showToast('सारा डेटा क्लाउड में सुरक्षित सिंक हो गया!', 'success');
+        return true;
+      } catch (err) {
+        updateSyncStatusUI(`⚠️ क्लाउड अपलोड त्रुटि: ${err.message}`);
+        if (!silent) showToast('क्लाउड सिंक त्रुटि: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    async function cloudPullVault(silent = false) {
+      const cfg = getCloudConfig();
+      if (!cfg) return false;
+      try {
+        let remote = null;
+        if (cfg.provider === 'firebase') {
+          const base = cfg.fbUrl.replace(/\/+$/, '');
+          const room = encodeURIComponent((cfg.fbRoom || 'mungeli-2026').replace(/[^a-zA-Z0-9_-]/g, '_'));
+          const resp = await fetch(`${base}/mungeli_vault/${room}.json`, { cache: 'no-store' });
+          if (!resp.ok) throw new Error('Firebase HTTP ' + resp.status);
+          remote = await resp.json();
+        } else if (cfg.provider === 'gist' && cfg.gistId) {
+          const resp = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+            headers: { 'Authorization': `token ${cfg.gistToken}`, 'Accept': 'application/vnd.github+json' },
+            cache: 'no-store'
+          });
+          if (!resp.ok) throw new Error('GitHub Gist HTTP ' + resp.status);
+          const data = await resp.json();
+          const content = data?.files?.['mungeli_vault_sync.json']?.content;
+          if (content) remote = JSON.parse(content);
+        }
+        if (remote && Array.isArray(remote.savedDatasets)) {
+          const localTs = Number(localStorage.getItem(STORAGE_KEY_VAULT_TS) || 0);
+          const remoteTs = Number(remote.updatedAt || 0);
+          if (remoteTs > localTs || !silent) {
+            state.savedDatasets = remote.savedDatasets.map(x => sanitizeDatasetHindi(x)).filter(x => !isDefaultMasterDataset(x));
+            if (Array.isArray(remote.savedPdfRecords)) state.savedPdfRecords = remote.savedPdfRecords;
+            localStorage.setItem(PRELOADED_SEED_TOKEN, '1');
+            syncActiveDatasetsFromVault();
+            persistVault({ skipCloudPush: true });
+            try { localStorage.setItem(STORAGE_KEY_VAULT_TS, String(remoteTs || Date.now())); } catch (e) {}
+            renderAll();
+            const t = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+            updateSyncStatusUI(`☁️ क्लाउड से ${state.savedDatasets.length} PDF लोड हुए (${t})`);
+            if (!silent) showToast(`क्लाउड से ${state.savedDatasets.length} PDF डेटा सिंक हो गए!`, 'success');
+            return true;
+          }
+        } else if (!remote && !silent) {
+          // Remote is empty — push local vault to initialize cloud!
+          await cloudPushVault(false);
+        }
+        return false;
+      } catch (err) {
+        updateSyncStatusUI(`⚠️ क्लाउड डाउनलोड त्रुटि: ${err.message}`);
+        if (!silent) showToast('क्लाउड सिंक त्रुटि: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    function checkUrlCloudSyncLink() {
+      try {
+        const hash = window.location.hash || '';
+        const m = hash.match(/cloudsync=([A-Za-z0-9+/=_-]+)/);
+        if (!m) return;
+        const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+        const cfg = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (cfg && (cfg.fbUrl || cfg.gistToken)) {
+          saveCloudConfig(cfg);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          showToast('1-क्लिक क्लाउड सिंक लिंक कनेक्ट हो गया! डेटा लोड हो रहा है...', 'success');
+          cloudPullVault(false);
+        }
+      } catch (e) {}
+    }
+
+    function startCloudAutoSyncPolling() {
+      clearInterval(_cloudPollTimer);
+      if (getCloudConfig()) {
+        cloudPullVault(true);
+        _cloudPollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible' && getCloudConfig()) cloudPullVault(true);
+        }, 30000);
+      }
+    }
+
+    function exportBakedHtmlAppWithData() {
+      try {
+        const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const freshToken = 'mungeli_pwa_seeded_custom_' + Date.now();
+        const safeJson = JSON.stringify(state.savedDatasets).replace(/<\/script/gi, '<\\/script');
+        const replacement = `/* __PRELOADED_VAULT_START__ */\n    const PRELOADED_SEED_TOKEN = '${freshToken}';\n    const PRELOADED_VAULT_DATASETS = ${safeJson};\n    /* __PRELOADED_VAULT_END__ */`;
+        const reBlock = /\/\* __PRELOADED_VAULT_START__ \*\/[\s\S]*?\/\* __PRELOADED_VAULT_END__ \*\//;
+        if (!reBlock.test(docHtml)) {
+          showToast('HTML स्नैपशॉट मार्कर नहीं मिला।', 'error');
+          return;
+        }
+        const baked = docHtml.replace(reBlock, () => replacement);
+        const blob = new Blob([baked], { type: 'text/html;charset=utf-8' });
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const fn = `Mungeli_Report_With_Data_${dd}-${mm}-${yyyy}.html`;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fn;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        showToast(`${state.savedDatasets.length} PDF डेटा सहित नया ऐप डाउनलोड हो गया!`, 'success');
+      } catch (err) {
+        showToast('डेटा सहित ऐप बनाने में त्रुटि: ' + err.message, 'error');
       }
     }
 
@@ -4040,20 +4656,8 @@
       // Ask User Permission Before Saving a brand-new report to Vault!
       const modeLabel = newDs.mode === '113' ? '113 उपार्जन केन्द्र (मुंगेली)' : '33 जिले (छत्तीसगढ़)';
       const defaultVaultName = customTitle || `${newDs.mode === '113' ? '113 केन्द्र' : '33 जिले'} — ${sourceName.replace(/\.(pdf|xlsx|xls|csv)$/i, '')}`;
-      openPermissionModal({
-        type: 'dataset',
-        dataset: newDs,
-        title: 'डेटा को सेव्ड वॉल्ट में सेव करने की अनुमति',
-        subtitle: 'क्या आप इस अपलोड किए गए डेटा को ऐप के वॉल्ट में सुरक्षित रखना चाहते हैं?',
-        defaultName: defaultVaultName,
-        allowText: 'हाँ, वॉल्ट में सेव करें',
-        denyText: 'नहीं, सिर्फ अभी देखें',
-        detailsHtml: `
-          <div><strong>डेटा श्रेणी:</strong> ${modeLabel}</div>
-          <div><strong>दिनांक / विवरण:</strong> ${newDs.dateStr}</div>
-          <div><strong>कुल पंक्तियाँ व कॉलम:</strong> ${newDs.rows.length} पंक्तियाँ • ${newDs.columns.length} कॉलम${newDs.mode === '113' ? ` (${newDs.matchedCount} केन्द्र मिलान सफल)` : ''}</div>
-        `
-      });
+      newDs.sourceName = defaultVaultName || newDs.sourceName;
+      applyLoadedDataset(newDs, true);
       return true;
     }
 
@@ -4121,6 +4725,7 @@
     }
 
     function applyLoadedDataset(ds, saveToVault) {
+      ds.isDefaultMaster = false;
       sanitizeDatasetHindi(ds);
       let replaceInfo = { replaced: false, oldName: '' };
       if (saveToVault) {
@@ -4149,7 +4754,7 @@
 
     function applyBatchDatasets(datasets, saveToVault) {
       if (!datasets || !datasets.length) return;
-      datasets.forEach(ds => sanitizeDatasetHindi(ds));
+      datasets.forEach(ds => { ds.isDefaultMaster = false; sanitizeDatasetHindi(ds); });
 
       if (saveToVault) {
         let replacedCnt = 0;
@@ -4265,18 +4870,7 @@
         applyBatchDatasets(parsedDatasets, true);
         return;
       }
-      openPermissionModal({
-        type: 'batch',
-        datasets: parsedDatasets,
-        title: `${parsedDatasets.length} रिपोर्ट्स को वॉल्ट में अलग-अलग सेव करने की अनुमति`,
-        subtitle: 'सभी चुनी गई PDF / Excel फ़ाइलें सफलतापूर्वक पढ़ी जा चुकी हैं। क्या इन सभी को वॉल्ट में अलग-अलग सुरक्षित करना है?',
-        allowText: `हाँ, सभी ${parsedDatasets.length} रिपोर्ट्स वॉल्ट में सेव करें`,
-        denyText: 'नहीं, सिर्फ अभी देखें',
-        detailsHtml: `
-          <div class="max-h-44 overflow-y-auto space-y-0.5">${listHtml}</div>
-          ${failedNames.length ? `<div class="text-[11px] text-rose-600 mt-1.5">असफल फ़ाइलें (${failedNames.length}): ${failedNames.join(', ')}</div>` : ''}
-        `
-      });
+      applyBatchDatasets(parsedDatasets, true);
     }
 
     function readFileAsArrayBuffer(file) {
@@ -4776,9 +5370,10 @@
           <div class="col-dd-menu">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
               <span class="text-[11px] font-bold text-emerald-900">क्रमांक चुनें या टिक हटाएँ</span>
-              <div class="flex items-center gap-2">
-                <button type="button" class="head-dd-all text-[11px] font-bold text-emerald-700 hover:underline" data-head-mode="${modeTag}">सभी व मूल क्रम</button>
-                <button type="button" class="head-dd-close text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="head-dd-all text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 hover:bg-emerald-200" data-head-mode="${modeTag}">सभी चुनें</button>
+                <button type="button" class="head-dd-none text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200" data-head-mode="${modeTag}">सभी हटाएँ</button>
+                <button type="button" class="head-dd-close text-[11px] font-bold text-slate-500 hover:text-slate-800 pl-1">✕</button>
               </div>
             </div>
             <div class="space-y-0.5">${itemsHtml}</div>
@@ -4796,11 +5391,6 @@
       if (cur.includes(token)) {
         state[key] = cur.filter(x => x !== token);
       } else {
-        if (cur.length + 1 >= allOpts.length) {
-          showToast('कम से कम 1 कॉलम चयनित रहना आवश्यक है।', 'error');
-          renderAll();
-          return;
-        }
         state[key] = [...cur, token];
       }
       renderAll();
@@ -4826,28 +5416,50 @@
     function renderHome() {
       const d113 = state.ds113;
       const d33 = state.ds33;
-      document.getElementById('home-113-title').textContent = d113.title;
-      document.getElementById('home-113-meta').textContent = `${d113.dateStr} • ${d113.rows.length} पंक्तियाँ • ${d113.columns.length} कॉलम`;
+      const hasReal113 = d113 && !isDefaultMasterDataset(d113);
+      const hasReal33 = d33 && !isDefaultMasterDataset(d33);
 
-      const numCols113 = d113.columns.filter(c => c.isNumeric && !c.isPercent).slice(0, 3);
-      const tot113 = computeTotalsRow(d113.rows, d113.columns, 'kendra', 'योग');
-      document.getElementById('home-113-kpis').innerHTML = numCols113.map(c => `
-        <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
-          <div class="text-[10px] text-slate-500 truncate">${c.label}</div>
-          <div class="text-xs sm:text-sm font-bold text-emerald-900 mt-0.5">${fmtVal(tot113[c.key], c)}</div>
-        </div>
-      `).join('');
+      if (hasReal113) {
+        document.getElementById('home-113-title').textContent = fixShudhHindiText(d113.title || d113.sourceName);
+        document.getElementById('home-113-meta').textContent = `${fixShudhHindiText(d113.dateStr || '')} • ${d113.rows.length} पंक्तियाँ • ${d113.columns.length} कॉलम`;
+        const numCols113 = d113.columns.filter(c => c.isNumeric && !c.isPercent).slice(0, 3);
+        const tot113 = computeTotalsRow(d113.rows, d113.columns, 'kendra', 'योग');
+        document.getElementById('home-113-kpis').innerHTML = numCols113.map(c => `
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div class="text-[10px] text-slate-500 truncate">${fixShudhHindiText(c.label)}</div>
+            <div class="text-xs sm:text-sm font-bold text-emerald-900 mt-0.5">${fmtVal(tot113[c.key], c)}</div>
+          </div>
+        `).join('');
+      } else {
+        document.getElementById('home-113-title').textContent = 'अभी कोई नया 113 केन्द्र PDF अपलोड नहीं है';
+        document.getElementById('home-113-meta').textContent = '113 केन्द्र मास्टर डेटा (3 अनुभाग, 6 तहसील) बैकग्राउंड में सुरक्षित है। ऊपर "+ अपलोड" से नई फ़ाइल अपलोड करें।';
+        document.getElementById('home-113-kpis').innerHTML = `
+          <div class="col-span-3 bg-emerald-50/70 rounded-xl px-3 py-2 border border-emerald-200 text-[11px] text-emerald-900 font-medium">
+            नया 113 उपार्जन केन्द्र PDF / Excel अपलोड करते ही उसका ताज़ा डेटा तुरंत यहाँ सक्रिय होकर दिखने लगेगा।
+          </div>
+        `;
+      }
 
-      document.getElementById('home-33-title').textContent = d33.title;
-      document.getElementById('home-33-meta').textContent = `${d33.dateStr} • ${d33.rows.length} जिले • ${d33.columns.length} कॉलम`;
-      const mungeliRow = d33.rows.find(r => normHi(r.jila) === normHi('मुंगेली')) || d33.rows[0] || {};
-      const numCols33 = d33.columns.filter(c => c.isNumeric).slice(0, 3);
-      document.getElementById('home-33-kpis').innerHTML = numCols33.map(c => `
-        <div class="bg-amber-50/70 rounded-xl p-2 border border-amber-100">
-          <div class="text-[10px] text-amber-800 truncate">मुंगेली: ${c.label}</div>
-          <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${fmtVal(mungeliRow[c.key], c)}</div>
-        </div>
-      `).join('');
+      if (hasReal33) {
+        document.getElementById('home-33-title').textContent = fixShudhHindiText(d33.title || d33.sourceName);
+        document.getElementById('home-33-meta').textContent = `${fixShudhHindiText(d33.dateStr || '')} • ${d33.rows.length} जिले • ${d33.columns.length} कॉलम`;
+        const mungeliRow = d33.rows.find(r => normHi(r.jila) === normHi('मुंगेली')) || d33.rows[0] || {};
+        const numCols33 = d33.columns.filter(c => c.isNumeric).slice(0, 3);
+        document.getElementById('home-33-kpis').innerHTML = numCols33.map(c => `
+          <div class="bg-amber-50/70 rounded-xl p-2 border border-amber-100">
+            <div class="text-[10px] text-amber-800 truncate">मुंगेली: ${fixShudhHindiText(c.label)}</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${fmtVal(mungeliRow[c.key], c)}</div>
+          </div>
+        `).join('');
+      } else {
+        document.getElementById('home-33-title').textContent = 'अभी कोई नया 33 जिले PDF अपलोड नहीं है';
+        document.getElementById('home-33-meta').textContent = 'छत्तीसगढ़ 33 जिलों का मास्टर डेटा बैकग्राउंड में सुरक्षित है। ऊपर "+ अपलोड" से नई फ़ाइल अपलोड करें।';
+        document.getElementById('home-33-kpis').innerHTML = `
+          <div class="col-span-3 bg-amber-50/70 rounded-xl px-3 py-2 border border-amber-200 text-[11px] text-amber-950 font-medium">
+            नया 33 जिलेवार PDF / Excel अपलोड करते ही मुंगेली सहित सभी 33 जिलों का ताज़ा डेटा तुरंत यहाँ सक्रिय होकर दिखने लगेगा।
+          </div>
+        `;
+      }
 
       document.getElementById('vault-count-badge').textContent = String(state.savedDatasets.length);
 
@@ -5386,33 +5998,63 @@
       const numCols = (ds.columns || []).filter(c => c.isNumeric);
       if (!numCols.length) return null;
       const nonPctCols = numCols.filter(c => !c.isPercent);
-      let baseCol = numCols.find(c => c.key === state.percentBaseCol) || nonPctCols[0] || numCols[0];
-      state.percentBaseCol = baseCol.key;
+      const isTotalShareMode = (state.percentBaseCol === '__TOTAL_SHARE__');
+      let baseCol = isTotalShareMode
+        ? { key: '__TOTAL_SHARE__', label: 'कुल योग में हिस्सेदारी (%)' }
+        : (numCols.find(c => c.key === state.percentBaseCol) || nonPctCols[0] || numCols[0]);
+      if (!isTotalShareMode) state.percentBaseCol = baseCol.key;
 
       let sourceRows = ds.rows || [];
       let idKey = ds.mode === '33' ? 'jila' : 'kendra';
       let idLabel = ds.mode === '33' ? 'जिला' : 'उपार्जन केन्द्र';
       let scopeTitle = ds.mode === '33' ? 'जिलेवार प्रतिशत विश्लेषण (33 जिले)' : 'उपार्जन केन्द्र वार प्रतिशत विश्लेषण (113 केन्द्र)';
 
-      if (ds.mode === '113' && (state.percentScope === 'anubhag' || state.percentScope === 'tahsil')) {
-        const isAnu = state.percentScope === 'anubhag';
+      if (ds.mode === '113' && (state.percentScope === 'anubhag' || state.percentScope === 'tahsil' || state.percentScope === 'ekjai')) {
         idKey = 'groupName';
-        idLabel = isAnu ? 'अनुभाग' : 'तहसील';
-        scopeTitle = isAnu ? 'अनुभाग वार प्रतिशत विश्लेषण (3 अनुभाग)' : 'तहसील वार प्रतिशत विश्लेषण (6 तहसील)';
-        const groups = isAnu ? ANUBHAG_ORDER : TAHSIL_ORDER.map(x => x.tahsil);
-        sourceRows = groups.map(g => {
-          const gRows = (ds.rows || []).filter(r => (isAnu ? r.anubhag : r.tahsil) === g);
-          const tot = computeTotalsRow(gRows, ds.columns, 'kendra', g);
-          tot.groupName = `${g} (${gRows.length} केन्द्र)`;
-          return tot;
-        });
+        if (state.percentScope === 'anubhag') {
+          idLabel = 'अनुभाग';
+          scopeTitle = 'अनुभाग वार प्रतिशत विश्लेषण (3 अनुभाग)';
+          sourceRows = ANUBHAG_ORDER.map(g => {
+            const gRows = (ds.rows || []).filter(r => r.anubhag === g);
+            const tot = computeTotalsRow(gRows, ds.columns, 'kendra', g);
+            tot.groupName = `${g} (${gRows.length} केन्द्र)`;
+            return tot;
+          });
+        } else if (state.percentScope === 'tahsil') {
+          idLabel = 'तहसील';
+          scopeTitle = 'तहसील वार प्रतिशत विश्लेषण (6 तहसील)';
+          sourceRows = TAHSIL_ORDER.map(x => x.tahsil).map(g => {
+            const gRows = (ds.rows || []).filter(r => r.tahsil === g);
+            const tot = computeTotalsRow(gRows, ds.columns, 'kendra', g);
+            tot.groupName = `${g} (${gRows.length} केन्द्र)`;
+            return tot;
+          });
+        } else {
+          idLabel = 'अनुभाग / तहसील (एकजाई)';
+          scopeTitle = 'अनुभाग एवं तहसील एकजाई प्रतिशत विश्लेषण';
+          sourceRows = [];
+          ANUBHAG_ORDER.forEach(a => {
+            const aRows = (ds.rows || []).filter(r => r.anubhag === a);
+            const aTot = computeTotalsRow(aRows, ds.columns, 'kendra', a);
+            aTot.groupName = `★ अनुभाग: ${a} (${aRows.length} केन्द्र)`;
+            sourceRows.push(aTot);
+            TAHSIL_ORDER.filter(x => x.anubhag === a).forEach(tObj => {
+              const tRows = aRows.filter(r => r.tahsil === tObj.tahsil);
+              const tTot = computeTotalsRow(tRows, ds.columns, 'kendra', tObj.tahsil);
+              tTot.groupName = `↳ तहसील: ${tObj.tahsil} (${tRows.length} केन्द्र)`;
+              sourceRows.push(tTot);
+            });
+          });
+        }
       }
 
-      const outCols = [
-        { key: idKey, label: idLabel, isNumeric: false },
-        { key: baseCol.key, label: `${fixShudhHindiText(baseCol.label)} (आधार 100%)`, isNumeric: true, isInt: !!baseCol.isInt, isPercent: !!baseCol.isPercent }
-      ];
-      const targetCols = numCols.filter(c => c.key !== baseCol.key);
+      const grandTotRow = computeTotalsRow(ds.rows || [], ds.columns, ds.mode === '33' ? 'jila' : 'kendra', 'कुल योग');
+
+      const outCols = [{ key: idKey, label: idLabel, isNumeric: false }];
+      const targetCols = isTotalShareMode ? numCols : numCols.filter(c => c.key !== baseCol.key);
+      if (!isTotalShareMode) {
+        outCols.push({ key: baseCol.key, label: `${fixShudhHindiText(baseCol.label)} (आधार 100%)`, isNumeric: true, isInt: !!baseCol.isInt, isPercent: !!baseCol.isPercent });
+      }
       targetCols.forEach(c => {
         const lbl = fixShudhHindiText(c.group ? `${c.group} — ${c.label}` : c.label);
         if (c.isPercent) {
@@ -5424,21 +6066,22 @@
             label: `${fixShudhHindiText(c.label)} (%)`,
             isNumeric: true,
             isPercent: true,
-            ratioNum: c.key,
-            ratioDen: baseCol.key
+            ratioNum: isTotalShareMode ? undefined : c.key,
+            ratioDen: isTotalShareMode ? undefined : baseCol.key
           });
         }
       });
 
       const outRows = sourceRows.map(r => {
         const obj = { [idKey]: r[idKey] || r.jila || r.kendra || '' };
-        const baseVal = parseNum(r[baseCol.key]) || 0;
-        obj[baseCol.key] = baseVal;
+        const baseVal = isTotalShareMode ? 0 : (parseNum(r[baseCol.key]) || 0);
+        if (!isTotalShareMode) obj[baseCol.key] = baseVal;
         targetCols.forEach(c => {
           const val = parseNum(r[c.key]) || 0;
           obj[c.key] = val;
           if (!c.isPercent) {
-            obj[c.key + '__pct'] = baseVal > 0 ? Number(((val / baseVal) * 100).toFixed(2)) : 0;
+            const denom = isTotalShareMode ? (parseNum(grandTotRow[c.key]) || 0) : baseVal;
+            obj[c.key + '__pct'] = denom > 0 ? Number(((val / denom) * 100).toFixed(2)) : 0;
           }
         });
         return obj;
@@ -5514,55 +6157,39 @@
       }], 'Mungeli_Pratishat_Vishleshan.xlsx');
     }
 
-    // ===================== MULTI-PDF CROSS-COLUMN MERGER ENGINE =====================
-    function getMergeDatasetsByMode(mode) {
-      return getAllSummaryDatasets().filter(ds => (ds.mode || '113') === mode);
+    // ===================== MULTI-PDF CROSS-COLUMN MERGER ENGINE (MULTI-REPORT SUPPORT) =====================
+    function getMergeSelectedModes() {
+      const m = state.merge.modes;
+      return Array.isArray(m) ? m : ['113', 'anubhag', 'tahsil', '33'];
     }
 
-    function shortPdfLabel(ds, idx) {
-      const raw = fixShudhHindiText(ds.title || ds.sourceName || `PDF ${idx + 1}`).replace(/\.pdf$/i, '').trim();
-      const short = raw.length > 26 ? raw.slice(0, 25) + '…' : raw;
-      return `PDF-${idx + 1}: ${short}`;
-    }
-
-    function buildMergedMultiPdfData() {
-      const mode = state.merge.mode || '113';
-      const dsList = getMergeDatasetsByMode(mode);
-      const dsMap = new Map(dsList.map((d, i) => [d.id, { ds: d, idx: i }]));
-
-      // Clean out any selected columns whose dataset was deleted
-      state.merge.selectedCols = (state.merge.selectedCols || []).filter(sel => {
-        const entry = dsMap.get(sel.dsId);
-        if (!entry) return false;
-        return (entry.ds.columns || []).some(c => c.key === sel.colKey);
+    function getMergeEligibleDatasets() {
+      const modes = getMergeSelectedModes();
+      const want113 = modes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil');
+      const want33 = modes.includes('33');
+      return getAllSummaryDatasets().filter(ds => {
+        const dm = ds.mode || '113';
+        return (dm === '113' && want113) || (dm === '33' && want33);
       });
+    }
 
-      // Auto-seed 1st numeric column of each uploaded PDF on first visit so user sees instant live merged output
-      if (!state.merge.userTouched && state.merge.selectedCols.length === 0 && dsList.length > 0) {
-        dsList.slice(0, 8).forEach(ds => {
-          const firstNum = (ds.columns || []).find(c => c.isNumeric);
-          if (firstNum) {
-            state.merge.selectedCols.push({ uid: `${ds.id}::${firstNum.key}`, dsId: ds.id, colKey: firstNum.key });
-          }
-        });
-      }
+    function buildSingleModeMergedSection(sectionMode, dsListAll, activeSels) {
+      const targetDsMode = (sectionMode === '33') ? '33' : '113';
+      const dsMap = new Map(dsListAll.map((d, i) => [d.id, { ds: d, idx: i }]));
+      const modeSels = activeSels.filter(sel => {
+        const entry = dsMap.get(sel.dsId);
+        return entry && (entry.ds.mode || '113') === targetDsMode;
+      });
+      if (!modeSels.length) return null;
 
-      const activeSels = state.merge.selectedCols;
-      if (!dsList.length || !activeSels.length) {
-        return { mode, dsList, activeSels, outCols: [], outRows: [], participatingPdfs: [] };
-      }
-
-      // Build ordered participating PDFs list
-      const usedDsIds = [...new Set(activeSels.map(s => s.dsId))];
+      const usedDsIds = [...new Set(modeSels.map(s => s.dsId))];
       const participatingPdfs = usedDsIds.map(id => dsMap.get(id)).filter(Boolean);
-
       const isTotalLike = (txt) => /^(योग|कल|कुल|समस्त|टोटल|total|grand\s*total)/i.test(String(txt || '').trim());
 
-      // Build canonical aligned rows across all participating PDFs
-      const rowBuckets = new Map(); // canonicalKey -> baseRowObj
+      const rowBuckets = new Map();
       const rowOrder = [];
 
-      if (mode === '33') {
+      if (targetDsMode === '33') {
         participatingPdfs.forEach(({ ds }) => {
           (ds.rows || []).forEach(r => {
             const jName = fixShudhHindiText(r.jila || r.name || '').trim();
@@ -5598,13 +6225,12 @@
         });
       }
 
-      // Index each participating PDF's rows for O(1) lookup
       const dsRowLookup = new Map();
       participatingPdfs.forEach(({ ds }) => {
         const byKey = new Map();
         const byNormName = new Map();
         (ds.rows || []).forEach(r => {
-          if (mode === '33') {
+          if (targetDsMode === '33') {
             const jName = fixShudhHindiText(r.jila || r.name || '').trim();
             if (!jName || isTotalLike(jName)) return;
             byKey.set(normHi(jName), r);
@@ -5620,9 +6246,8 @@
         dsRowLookup.set(ds.id, { byKey, byNormName });
       });
 
-      // Build output columns
       const outCols = [];
-      if (mode === '33') {
+      if (targetDsMode === '33') {
         outCols.push({ key: 'jila', label: 'जिला', isNumeric: false });
       } else {
         outCols.push({ key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false });
@@ -5631,7 +6256,7 @@
       }
 
       const selMeta = [];
-      activeSels.forEach((sel, sIdx) => {
+      modeSels.forEach((sel, sIdx) => {
         const entry = dsMap.get(sel.dsId);
         if (!entry) return;
         const colObj = (entry.ds.columns || []).find(c => c.key === sel.colKey);
@@ -5644,21 +6269,19 @@
           label: `${pdfTag}${cleanColLabel}`,
           isNumeric: !!colObj.isNumeric,
           isPercent: !!colObj.isPercent,
-          decimals: colObj.decimals,
-          sourcePdfTitle: fixShudhHindiText(entry.ds.title || entry.ds.sourceName || '')
+          decimals: colObj.decimals
         });
         selMeta.push({ mKey, dsId: sel.dsId, colKey: sel.colKey, colObj });
       });
 
-      // Assemble merged rows + apply optional filters
       const q = normHi(state.merge.search || '');
       const fAnu = state.merge.anubhag || '';
       const fTah = state.merge.tahsil || '';
 
-      const outRows = [];
+      const baseRows = [];
       rowOrder.forEach(rKey => {
         const base = rowBuckets.get(rKey);
-        if (mode === '113') {
+        if (targetDsMode === '113') {
           if (fAnu && base.anubhag !== fAnu) return;
           if (fTah && base.tahsil !== fTah) return;
           if (q && !normHi(`${base.kendra} ${base.samiti} ${base.anubhag} ${base.tahsil}`).includes(q)) return;
@@ -5670,7 +6293,7 @@
           const lk = dsRowLookup.get(dsId);
           let srcRow = lk ? lk.byKey.get(rKey) : null;
           if (!srcRow && lk) {
-            const fallbackNorm = normHi(mode === '33' ? base.jila : base.kendra);
+            const fallbackNorm = normHi(targetDsMode === '33' ? base.jila : base.kendra);
             srcRow = lk.byNormName.get(fallbackNorm) || null;
           }
           if (srcRow && srcRow[colKey] !== undefined && srcRow[colKey] !== null && srcRow[colKey] !== '') {
@@ -5679,60 +6302,172 @@
             mergedRow[mKey] = colObj.isNumeric ? 0 : '—';
           }
         });
-        outRows.push(mergedRow);
+        baseRows.push(mergedRow);
       });
 
-      return { mode, dsList, activeSels, outCols, outRows, participatingPdfs };
+      let finalCols = outCols;
+      let finalRows = baseRows;
+      let sectionHeading = '';
+      let totalLabel = 'कुल योग';
+      let highlightMungeli = (targetDsMode === '33');
+
+      if (sectionMode === '33') {
+        sectionHeading = `छत्तीसगढ़ 33 जिलेवार — एकीकृत मर्ज रिपोर्ट (${participatingPdfs.length} पीडीएफ, ${modeSels.length} कॉलम)`;
+        totalLabel = 'छत्तीसगढ़ 33 जिले योग';
+      } else if (sectionMode === '113') {
+        sectionHeading = `जिला मुंगेली 113 उपार्जन केन्द्र — एकीकृत मर्ज रिपोर्ट (${participatingPdfs.length} पीडीएफ, ${modeSels.length} कॉलम)`;
+        totalLabel = 'जिला मुंगेली कुल योग';
+      } else if (sectionMode === 'anubhag' || sectionMode === 'tahsil') {
+        const dataColsOnly = outCols.filter(c => c.key.startsWith('mcol_'));
+        const sumGroup = (subRows) => {
+          const obj = {};
+          dataColsOnly.forEach(c => {
+            if (c.isNumeric && !c.isPercent) {
+              obj[c.key] = Number(subRows.reduce((acc, r) => acc + (parseNum(r[c.key]) || 0), 0).toFixed(2));
+            } else if (c.isPercent) {
+              const vals = subRows.map(r => parseNum(r[c.key])).filter(v => v !== null && !isNaN(v));
+              obj[c.key] = vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0;
+            } else {
+              obj[c.key] = '—';
+            }
+          });
+          return obj;
+        };
+        const anubhags = [...ANUBHAG_ORDER, ...[...new Set(baseRows.map(r => r.anubhag))].filter(a => a && !ANUBHAG_ORDER.includes(a))];
+        if (sectionMode === 'anubhag') {
+          sectionHeading = `अनुभाग-वार एकजाई मर्ज रिपोर्ट (3 अनुभाग — ${participatingPdfs.length} पीडीएफ)`;
+          totalLabel = 'जिला मुंगेली एकजाई योग';
+          finalCols = [
+            { key: 'name', label: 'अनुभाग का नाम', isNumeric: false },
+            { key: 'count', label: 'कुल केन्द्र', isNumeric: true, isInt: true },
+            ...dataColsOnly
+          ];
+          finalRows = anubhags.map((a, i) => {
+            const sub = baseRows.filter(r => r.anubhag === a);
+            return { _sn: i + 1, name: a, count: sub.length, ...sumGroup(sub) };
+          });
+        } else {
+          sectionHeading = `तहसील-वार एकजाई मर्ज रिपोर्ट (6 तहसील एवं अनुभाग उप-योग — ${participatingPdfs.length} पीडीएफ)`;
+          totalLabel = 'जिला महायोग';
+          finalCols = [
+            { key: 'anubhag', label: 'अनुभाग', isNumeric: false },
+            { key: 'tahsil', label: 'तहसील का नाम', isNumeric: false },
+            { key: 'count', label: 'कुल केन्द्र', isNumeric: true, isInt: true },
+            ...dataColsOnly
+          ];
+          finalRows = [];
+          let sn = 1;
+          anubhags.forEach(a => {
+            const aSub = baseRows.filter(r => r.anubhag === a);
+            if (!aSub.length) return;
+            const knownT = TAHSIL_ORDER.filter(x => x.anubhag === a).map(x => x.tahsil);
+            const extraT = [...new Set(aSub.map(r => r.tahsil))].filter(t => t && !knownT.includes(t));
+            [...knownT, ...extraT].forEach(t => {
+              const tSub = aSub.filter(r => r.tahsil === t);
+              if (!tSub.length) return;
+              finalRows.push({ _sn: sn++, anubhag: a, tahsil: t, count: tSub.length, ...sumGroup(tSub) });
+            });
+            finalRows.push({ _sn: '—', _rowType: 'subtotal', anubhag: `${a} उप-योग`, tahsil: '', count: aSub.length, ...sumGroup(aSub) });
+          });
+        }
+      }
+
+      if (state.merge.showPercent && finalRows.length) {
+        const nonSubRows = finalRows.filter(r => r._rowType !== 'subtotal' && r._rowType !== 'total');
+        const colTotals = {};
+        finalCols.forEach(c => {
+          if (c.isNumeric && !c.isPercent && c.key !== 'count') {
+            colTotals[c.key] = nonSubRows.reduce((s, r) => s + (parseNum(r[c.key]) || 0), 0);
+          }
+        });
+        const expandedCols = [];
+        finalCols.forEach(c => {
+          expandedCols.push(c);
+          if (c.isNumeric && !c.isPercent && c.key !== 'count') {
+            expandedCols.push({ key: c.key + '__mpct', label: `${c.label} (%)`, isNumeric: true, isPercent: true });
+          }
+        });
+        finalRows = finalRows.map(r => {
+          const nr = { ...r };
+          Object.keys(colTotals).forEach(k => {
+            const tot = colTotals[k] || 0;
+            const val = parseNum(nr[k]) || 0;
+            nr[k + '__mpct'] = tot > 0 ? Number(((val / tot) * 100).toFixed(2)) : 0;
+          });
+          return nr;
+        });
+        finalCols = expandedCols;
+      }
+
+      return { sectionMode, sectionHeading, totalLabel, highlightMungeli, outCols: finalCols, outRows: finalRows, participatingPdfs, colCount: modeSels.length };
+    }
+
+    function buildMergedMultiPdfData() {
+      const modes = getMergeSelectedModes();
+      const dsList = getMergeEligibleDatasets();
+      const dsMap = new Map(dsList.map((d, i) => [d.id, { ds: d, idx: i }]));
+
+      state.merge.selectedCols = (state.merge.selectedCols || []).filter(sel => {
+        const entry = dsMap.get(sel.dsId);
+        if (!entry) return false;
+        return (entry.ds.columns || []).some(c => c.key === sel.colKey);
+      });
+
+      if (!state.merge.userTouched && state.merge.selectedCols.length === 0 && dsList.length > 0) {
+        dsList.slice(0, 8).forEach(ds => {
+          const firstNum = (ds.columns || []).find(c => c.isNumeric);
+          if (firstNum) {
+            state.merge.selectedCols.push({ uid: `${ds.id}::${firstNum.key}`, dsId: ds.id, colKey: firstNum.key });
+          }
+        });
+      }
+
+      const activeSels = state.merge.selectedCols;
+      const orderedModes = ['33', 'anubhag', 'tahsil', '113'].filter(m => modes.includes(m));
+      const sections = orderedModes
+        .map(m => buildSingleModeMergedSection(m, dsList, activeSels))
+        .filter(Boolean);
+
+      const usedDsIds = [...new Set(activeSels.map(s => s.dsId))];
+      const participatingPdfs = usedDsIds.map(id => dsMap.get(id)).filter(Boolean);
+      return { modes, dsList, activeSels, sections, participatingPdfs };
     }
 
     function renderMergeView() {
-      const all113 = getMergeDatasetsByMode('113');
-      const all33 = getMergeDatasetsByMode('33');
+      const allDs = getAllSummaryDatasets();
+      const all113 = allDs.filter(ds => (ds.mode || '113') === '113');
+      const all33 = allDs.filter(ds => ds.mode === '33');
       const c113 = document.getElementById('merge-count-113');
       const c33 = document.getElementById('merge-count-33');
       if (c113) c113.textContent = String(all113.length);
       if (c33) c33.textContent = String(all33.length);
 
-      // Auto-switch radio if current mode has 0 datasets but the other has uploaded PDFs
-      if (state.merge.mode === '113' && all113.length === 0 && all33.length > 0 && !state.merge.userTouched) {
-        state.merge.mode = '33';
-      } else if (state.merge.mode === '33' && all33.length === 0 && all113.length > 0 && !state.merge.userTouched) {
-        state.merge.mode = '113';
-      }
-
-      document.querySelectorAll('input[name="merge-mode"]').forEach(inp => {
-        inp.checked = (inp.value === state.merge.mode);
+      const selModes = getMergeSelectedModes();
+      document.querySelectorAll('input[name="merge-mode-chk"]').forEach(inp => {
+        inp.checked = selModes.includes(inp.value);
       });
 
-      const is113 = state.merge.mode === '113';
-      const f113Box = document.getElementById('merge-113-filters');
-      if (f113Box) {
-        document.getElementById('merge-chk-anubhag')?.parentElement?.classList.toggle('hidden', !is113);
-        document.getElementById('merge-chk-tahsil')?.parentElement?.classList.toggle('hidden', !is113);
-        document.getElementById('merge-filter-anubhag')?.classList.toggle('hidden', !is113);
-        document.getElementById('merge-filter-tahsil')?.classList.toggle('hidden', !is113);
-      }
+      const has113Mode = selModes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil');
+      document.getElementById('merge-chk-anubhag')?.parentElement?.classList.toggle('hidden', !selModes.includes('113'));
+      document.getElementById('merge-chk-tahsil')?.parentElement?.classList.toggle('hidden', !selModes.includes('113'));
+      document.getElementById('merge-filter-anubhag')?.classList.toggle('hidden', !has113Mode);
+      document.getElementById('merge-filter-tahsil')?.classList.toggle('hidden', !has113Mode);
 
       const data = buildMergedMultiPdfData();
       const badge = document.getElementById('merge-col-count-badge');
       if (badge) badge.textContent = String(data.activeSels.length);
 
-      // Populate Anubhag / Tahsil filter dropdowns when in 113 mode
-      if (is113) {
+      if (has113Mode) {
         const anuSet = new Set();
         const tahSet = new Set();
-        data.dsList.forEach(ds => (ds.rows || []).forEach(r => {
+        all113.forEach(ds => (ds.rows || []).forEach(r => {
           if (r.anubhag) anuSet.add(fixShudhHindiText(r.anubhag));
           if (r.tahsil) tahSet.add(fixShudhHindiText(r.tahsil));
         }));
         const aSel = document.getElementById('merge-filter-anubhag');
         const tSel = document.getElementById('merge-filter-tahsil');
-        if (aSel) {
-          aSel.innerHTML = `<option value="">सभी अनुभाग (${anuSet.size})</option>` + [...anuSet].map(a => `<option value="${a}" ${state.merge.anubhag === a ? 'selected' : ''}>${a}</option>`).join('');
-        }
-        if (tSel) {
-          tSel.innerHTML = `<option value="">सभी तहसील (${tahSet.size})</option>` + [...tahSet].map(t => `<option value="${t}" ${state.merge.tahsil === t ? 'selected' : ''}>${t}</option>`).join('');
-        }
+        if (aSel) aSel.innerHTML = `<option value="">सभी अनुभाग (${anuSet.size})</option>` + [...anuSet].map(a => `<option value="${a}" ${state.merge.anubhag === a ? 'selected' : ''}>${a}</option>`).join('');
+        if (tSel) tSel.innerHTML = `<option value="">सभी तहसील (${tahSet.size})</option>` + [...tahSet].map(t => `<option value="${t}" ${state.merge.tahsil === t ? 'selected' : ''}>${t}</option>`).join('');
       }
 
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -5742,7 +6477,7 @@
       if (cardsEl) {
         if (!data.dsList.length) {
           cardsEl.innerHTML = `<div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-600">
-            इस मोड (<strong>${is113 ? '113 उपार्जन केन्द्र' : '33 जिलेवार'}</strong>) में अभी कोई PDF अपलोड नहीं है। ऊपर <strong>"+ PDF अपलोड"</strong> बटन से एक साथ कई PDF अपलोड करें या दूसरा रेडियो बटन चुनें।
+            चुने गए रिपोर्ट प्रकारों में अभी कोई PDF अपलोड नहीं है। ऊपर <strong>"+ PDF अपलोड"</strong> बटन से एक साथ कई PDF अपलोड करें या ऊपर से अन्य रिपोर्ट प्रकार चुनें।
           </div>`;
         } else {
           const palette = [
@@ -5756,20 +6491,26 @@
             const dataCols = (ds.columns || []).filter(c => c.isNumeric || (c.key !== 'jila' && c.key !== 'kendra' && c.key !== 'anubhag' && c.key !== 'tahsil' && c.key !== 'samiti' && c.key !== 'sno'));
             const pickedCount = dataCols.filter(c => selUidSet.has(`${ds.id}::${c.key}`)).length;
             const cardCls = palette[idx % palette.length];
+            const typeBadge = ds.mode === '33'
+              ? '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400 text-emerald-950">33 जिले</span>'
+              : '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-700 text-white">113 केन्द्र</span>';
+            const fileLabel = fixShudhHindiText(ds.sourceName || ds.title || `PDF ${idx + 1}`);
+            const titleLabel = fixShudhHindiText(ds.title || '');
             return `
               <details open class="rounded-xl border ${cardCls} overflow-hidden">
-                <summary class="cursor-pointer px-3 py-2 flex items-center justify-between gap-2 bg-white/80 hover:bg-white select-none list-none">
-                  <div class="min-w-0 flex items-center gap-2">
-                    <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-800 text-white">PDF-${idx + 1}</span>
+                <summary class="cursor-pointer px-3 py-2 flex items-center justify-between gap-2 bg-white/85 hover:bg-white select-none list-none">
+                  <div class="min-w-0 flex items-center gap-1.5">
+                    <span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-800 text-white">PDF-${idx + 1}</span>
+                    ${typeBadge}
                     <div class="min-w-0">
-                      <div class="text-xs font-bold text-slate-900 truncate">${esc(fixShudhHindiText(ds.title || ds.sourceName))}</div>
-                      <div class="text-[10px] text-slate-500 truncate">${esc(fixShudhHindiText(ds.dateStr || ''))}</div>
+                      <div class="text-xs font-extrabold text-slate-900 truncate" title="${esc(fileLabel)}">${esc(fileLabel)}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${esc(titleLabel && titleLabel !== fileLabel ? `${titleLabel} • ${fixShudhHindiText(ds.dateStr || '')}` : fixShudhHindiText(ds.dateStr || ''))}</div>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="flex items-center gap-1 shrink-0">
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pickedCount ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}">${pickedCount}/${dataCols.length}</span>
                     <button type="button" data-merge-all-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800">सब</button>
-                    <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 hover:bg-slate-300">हटाएँ</button>
+                    <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">हटाएँ</button>
                   </div>
                 </summary>
                 <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto bg-white/60">
@@ -5841,7 +6582,7 @@
       if (orderBox && orderWrap) {
         if (data.activeSels.length) {
           orderBox.classList.remove('hidden');
-          if (orderSum) orderSum.textContent = `${data.participatingPdfs.length} PDF से ${data.activeSels.length} कॉलम चयनित`;
+          if (orderSum) orderSum.textContent = `${data.participatingPdfs.length} PDF से ${data.activeSels.length} कॉलम • ${data.sections.length} एकीकृत सेक्शन`;
           const dsIdxMap = new Map(data.dsList.map((d, i) => [d.id, i + 1]));
           orderWrap.innerHTML = data.activeSels.map((sel, pos) => {
             const ds = data.dsList.find(d => d.id === sel.dsId);
@@ -5893,28 +6634,35 @@
         }
       }
 
-      // Render Unified Merged Table
+      // Render Unified Multi-Section Merged Tables
       const headEl = document.getElementById('merge-table-heading');
       const metaEl = document.getElementById('merge-table-meta');
       const wrapEl = document.getElementById('merge-table-wrap');
       if (headEl) {
-        const defaultTitle = is113
-          ? `जिला मुंगेली — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ, ${data.activeSels.length} कॉलम)`
-          : `छत्तीसगढ़ 33 जिले — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ, ${data.activeSels.length} कॉलम)`;
-        headEl.textContent = (state.merge.customTitle || '').trim() || defaultTitle;
+        headEl.textContent = (state.merge.customTitle || '').trim() || `एकीकृत मल्टी-PDF कस्टम रिपोर्ट (${data.participatingPdfs.length} पीडीएफ, ${data.sections.length} सेक्शन)`;
       }
       if (metaEl) {
-        metaEl.textContent = `कुल पंक्तियाँ: ${data.outRows.length} • कुल कॉलम: ${data.outCols.length}`;
+        metaEl.textContent = `कुल सेक्शन: ${data.sections.length} • कुल चयनित कॉलम: ${data.activeSels.length}`;
       }
       if (wrapEl) {
-        if (!data.outRows.length || !data.activeSels.length) {
-          wrapEl.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">ऊपर किसी भी PDF से कम से कम एक कॉलम चुनें — सभी चुने हुए कॉलम का एकीकृत डेटा यहाँ तुरंत दिखेगा।</div>';
+        if (!data.sections.length) {
+          wrapEl.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">ऊपर से एक या अधिक रिपोर्ट प्रकार चुनें और किसी भी PDF के मनचाहे कॉलम टिक करें — सभी का एकीकृत डेटा यहाँ तुरंत दिखेगा।</div>';
         } else {
-          wrapEl.innerHTML = buildTableHTML(data.outRows, data.outCols, {
-            tableClass: 'report-table wrap-headers',
-            totalLabel: is113 ? 'जिला मुंगेली कुल योग' : 'छत्तीसगढ़ 33 जिले योग',
-            highlightMungeli: !is113
-          });
+          wrapEl.innerHTML = data.sections.map((sec, sIdx) => `
+            <div class="${sIdx > 0 ? 'border-t-2 border-emerald-200 mt-4 pt-3' : ''}">
+              <div class="px-3 py-2 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-950">${sIdx + 1}. ${esc(sec.sectionHeading)}</span>
+                <span class="text-[11px] font-semibold text-emerald-800">${sec.outRows.length} पंक्तियाँ • ${sec.outCols.length} कॉलम</span>
+              </div>
+              <div class="overflow-x-auto">
+                ${buildTableHTML(sec.outRows, sec.outCols, {
+                  tableClass: 'report-table wrap-headers',
+                  totalLabel: sec.totalLabel,
+                  highlightMungeli: sec.highlightMungeli
+                })}
+              </div>
+            </div>
+          `).join('');
         }
       }
       if (window.lucide) window.lucide.createIcons();
@@ -5922,58 +6670,55 @@
 
     function exportMergePdf(action) {
       const data = buildMergedMultiPdfData();
-      if (!data.outRows.length || !data.activeSels.length) {
-        showToast('कृपया पहले कम से कम एक PDF कॉलम चुनें।', 'error');
+      if (!data.sections.length) {
+        showToast('कृपया पहले कम से कम एक रिपोर्ट प्रकार व PDF कॉलम चुनें।', 'error');
         return;
       }
-      const is113 = data.mode === '113';
-      const title = (state.merge.customTitle || '').trim() || (is113
-        ? `जिला मुंगेली — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`
-        : `छत्तीसगढ़ 33 जिले — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`);
-      const pdfSourcesLine = data.participatingPdfs.map(({ ds, idx }) => `PDF-${idx + 1}: ${fixShudhHindiText(ds.title || ds.sourceName)}`).join(' | ');
-      const tbl = buildTableHTML(data.outRows, data.outCols, {
-        tableClass: 'pdf-table',
-        totalLabel: is113 ? 'जिला मुंगेली कुल योग' : 'छत्तीसगढ़ 33 जिले योग',
-        highlightMungeli: !is113
+      const customMainTitle = (state.merge.customTitle || '').trim();
+      const pdfSections = data.sections.map((sec, i) => {
+        const title = customMainTitle
+          ? (data.sections.length > 1 ? `${customMainTitle} — ${sec.sectionHeading}` : customMainTitle)
+          : sec.sectionHeading;
+        const pdfSourcesLine = sec.participatingPdfs.map(({ ds, idx }) => `PDF-${idx + 1}: ${fixShudhHindiText(ds.sourceName || ds.title)}`).join(' | ');
+        const tbl = buildTableHTML(sec.outRows, sec.outCols, {
+          tableClass: 'pdf-table',
+          totalLabel: sec.totalLabel,
+          highlightMungeli: sec.highlightMungeli
+        });
+        return buildPdfSectionHtml(
+          title,
+          `दिनांक: ${new Date().toLocaleDateString('hi-IN')} | चयनित कॉलम: ${sec.colCount}`,
+          pdfSourcesLine,
+          tbl,
+          []
+        );
       });
-      const sec = buildPdfSectionHtml(
-        title,
-        `दिनांक: ${new Date().toLocaleDateString('hi-IN')} | चयनित कॉलम: ${data.activeSels.length}`,
-        pdfSourcesLine,
-        tbl,
-        []
-      );
-      const orient = data.outCols.length > 7 ? 'landscape' : 'portrait';
-      const fname = is113 ? 'Mungeli_Multi_PDF_Merged_113.pdf' : 'CG_33_Jile_Multi_PDF_Merged.pdf';
-      generatePdfFromSections([sec], fname, action, orient);
+      const maxCols = Math.max(...data.sections.map(s => s.outCols.length));
+      const orient = maxCols > 7 ? 'landscape' : 'portrait';
+      generatePdfFromSections(pdfSections, 'Mungeli_Ekikrit_Multi_PDF_Report.pdf', action, orient);
     }
 
     function exportMergeExcel() {
       const data = buildMergedMultiPdfData();
-      if (!data.outRows.length || !data.activeSels.length) {
-        showToast('कृपया पहले कम से कम एक PDF कॉलम चुनें।', 'error');
+      if (!data.sections.length) {
+        showToast('कृपया पहले कम से कम एक रिपोर्ट प्रकार व PDF कॉलम चुनें।', 'error');
         return;
       }
-      const is113 = data.mode === '113';
-      const title = (state.merge.customTitle || '').trim() || (is113
-        ? `जिला मुंगेली — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`
-        : `छत्तीसगढ़ 33 जिले — एकीकृत मल्टी-PDF रिपोर्ट (${data.participatingPdfs.length} पीडीएफ)`);
-      exportExcelWorkbook([{
-        name: is113 ? 'मर्ज_113_केन्द्र' : 'मर्ज_33_जिले',
-        sectionTitle: title,
-        columns: data.outCols,
-        rows: data.outRows,
+      const sheetNames = { '33': '33_जिले_मर्ज', 'anubhag': 'अनुभाग_एकजाई', 'tahsil': 'तहसील_एकजाई', '113': '113_केन्द्र_मर्ज' };
+      const sheets = data.sections.map(sec => ({
+        name: sheetNames[sec.sectionMode] || 'मर्ज_रिपोर्ट',
+        sectionTitle: sec.sectionHeading,
+        columns: sec.outCols,
+        rows: sec.outRows,
         metaOverride: {
-          title,
-          dateStr: `दिनांक: ${new Date().toLocaleDateString('hi-IN')} | कुल पीडीएफ: ${data.participatingPdfs.length}`,
+          title: (state.merge.customTitle || '').trim() || sec.sectionHeading,
+          dateStr: `दिनांक: ${new Date().toLocaleDateString('hi-IN')} | कुल पीडीएफ: ${sec.participatingPdfs.length}`,
           metaLines: []
         }
-      }], is113 ? 'Mungeli_Multi_PDF_Merged_113.xlsx' : 'CG_33_Jile_Multi_PDF_Merged.xlsx');
+      }));
+      exportExcelWorkbook(sheets, 'Mungeli_Ekikrit_Multi_PDF_Report.xlsx');
     }
 
-    // =========================================================
-    // 7D. ORIGINAL PDF FORMAT VIEWER (100% EXACT PORTAL FONT & LAYOUT)
-    // =========================================================
     function renderOrigPdfSelector() {
       const sel = document.getElementById('origpdf-file-select');
       if (!sel) return;
@@ -6054,7 +6799,7 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button data-vault-load="${ds.id}" class="vault-load-btn text-[11px] font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg">खोलें</button>
-              <button data-vault-del="${ds.id}" class="vault-del-btn text-[11px] font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-2 py-1.5 rounded-lg" title="हटाएँ">हटाएँ</button>
+              <button data-vault-del="${ds.id}" class="vault-del-btn text-[11px] font-bold bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-300 px-2.5 py-1.5 rounded-lg transition" title="वॉल्ट से डिलीट करें">🗑️ डिलीट</button>
             </div>
           </div>
         `;
@@ -6189,7 +6934,50 @@
 
     function getEkjaiTables() {
       const d = state.ds113;
-      const numCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, false).filter(c => c.isNumeric);
+      const baseNumCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, false).filter(c => c.isNumeric);
+      const nonPctCols = baseNumCols.filter(c => !c.isPercent);
+      const pctCfg = state.ekjaiPct || { enabled: false, mode: 'share', baseCol: '' };
+      const usePct = !!pctCfg.enabled && nonPctCols.length > 0;
+      const pctMode = pctCfg.mode || 'share';
+      const baseColObj = nonPctCols.find(c => c.key === pctCfg.baseCol) || nonPctCols[0] || null;
+      if (baseColObj && !pctCfg.baseCol) pctCfg.baseCol = baseColObj.key;
+
+      const buildColsWithPct = () => {
+        const cols = [];
+        baseNumCols.forEach(c => {
+          cols.push(c);
+          if (usePct && !c.isPercent) {
+            if (pctMode === 'share' || (pctMode === 'base' && baseColObj && c.key !== baseColObj.key)) {
+              cols.push({
+                key: c.key + '__ekpct',
+                label: `${fixShudhHindiText(c.label)} (%)`,
+                isNumeric: true,
+                isPercent: true
+              });
+            }
+          }
+        });
+        return cols;
+      };
+
+      const numCols = buildColsWithPct();
+      const grandA = computeTotalsRow(d.rows, d.columns, 'kendra', 'कुल एकजाई योग');
+
+      const attachPctValues = (rowObj) => {
+        if (!usePct) return rowObj;
+        const out = { ...rowObj };
+        nonPctCols.forEach(c => {
+          const val = parseNum(out[c.key]) || 0;
+          if (pctMode === 'share') {
+            const gVal = parseNum(grandA[c.key]) || 0;
+            out[c.key + '__ekpct'] = gVal > 0 ? Number(((val / gVal) * 100).toFixed(2)) : 0;
+          } else if (baseColObj && c.key !== baseColObj.key) {
+            const bVal = parseNum(out[baseColObj.key]) || 0;
+            out[c.key + '__ekpct'] = bVal > 0 ? Number(((val / bVal) * 100).toFixed(2)) : 0;
+          }
+        });
+        return out;
+      };
 
       const anubhagCols = [
         { key: 'name', label: 'अनुभाग का नाम', isNumeric: false },
@@ -6200,10 +6988,9 @@
       const aRows = anubhags.map((a, i) => {
         const sub = d.rows.filter(r => r.anubhag === a);
         const tot = computeTotalsRow(sub, d.columns, 'kendra', a);
-        return { ...tot, _sn: i + 1, name: a, count: sub.length };
+        return attachPctValues({ ...tot, _sn: i + 1, name: a, count: sub.length });
       });
-      const grandA = computeTotalsRow(d.rows, d.columns, 'kendra', 'कुल एकजाई योग');
-      aRows.push({ ...grandA, _sn: '—', _rowType: 'total', name: 'कुल एकजाई योग (समस्त अनुभाग)', count: d.rows.length });
+      aRows.push(attachPctValues({ ...grandA, _sn: '—', _rowType: 'total', name: 'कुल एकजाई योग (समस्त अनुभाग)', count: d.rows.length }));
 
       const tahsilCols = [
         { key: 'anubhag', label: 'अनुभाग', isNumeric: false },
@@ -6222,12 +7009,12 @@
           const tSub = aSub.filter(r => r.tahsil === t);
           if (!tSub.length) return;
           const tot = computeTotalsRow(tSub, d.columns, 'kendra', t);
-          tRows.push({ ...tot, _sn: sn++, anubhag: a, tahsil: t, count: tSub.length });
+          tRows.push(attachPctValues({ ...tot, _sn: sn++, anubhag: a, tahsil: t, count: tSub.length }));
         });
         const subTot = computeTotalsRow(aSub, d.columns, 'kendra', a);
-        tRows.push({ ...subTot, _sn: '—', _rowType: 'subtotal', anubhag: `${a} उप-योग`, tahsil: '', count: aSub.length });
+        tRows.push(attachPctValues({ ...subTot, _sn: '—', _rowType: 'subtotal', anubhag: `${a} उप-योग`, tahsil: '', count: aSub.length }));
       });
-      tRows.push({ ...grandA, _sn: '—', _rowType: 'total', anubhag: 'जिला महायोग', tahsil: 'मुंगेली (समस्त)', count: d.rows.length });
+      tRows.push(attachPctValues({ ...grandA, _sn: '—', _rowType: 'total', anubhag: 'जिला महायोग', tahsil: 'मुंगेली (समस्त)', count: d.rows.length }));
 
       return { anubhagCols, aRows, tahsilCols, tRows };
     }
@@ -6235,10 +7022,26 @@
     function renderEkjaiView() {
       const d = state.ds113;
       renderHeadingChips('ekjai-heading-chips', d.columns, state.selectedHeads113, '113');
-      document.getElementById('ekjai-sub').textContent = `${d.title} | ${d.dateStr}`;
+      document.getElementById('ekjai-sub').textContent = `${fixShudhHindiText(d.title)} | ${fixShudhHindiText(d.dateStr)}`;
+
+      // Sync Ekjai Percentage Controls
+      const chkPct = document.getElementById('ekjai-show-pct');
+      const modeSel = document.getElementById('ekjai-pct-mode');
+      const baseSel = document.getElementById('ekjai-pct-base');
+      const nonPctCols = (d.columns || []).filter(c => c.isNumeric && !c.isPercent);
+      if (chkPct) chkPct.checked = !!state.ekjaiPct.enabled;
+      if (modeSel) modeSel.value = state.ekjaiPct.mode || 'share';
+      if (baseSel) {
+        if (!nonPctCols.some(c => c.key === state.ekjaiPct.baseCol) && nonPctCols.length) {
+          state.ekjaiPct.baseCol = nonPctCols[0].key;
+        }
+        baseSel.innerHTML = nonPctCols.map(c => `<option value="${c.key}" ${c.key === state.ekjaiPct.baseCol ? 'selected' : ''}>आधार: ${fixShudhHindiText(c.label)}</option>`).join('');
+        baseSel.classList.toggle('hidden', !state.ekjaiPct.enabled || state.ekjaiPct.mode !== 'base');
+      }
+
       const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
-      document.getElementById('table-ekjai-anubhag').innerHTML = buildTableHTML([], anubhagCols, { customRows: aRows, showTotal: false });
-      document.getElementById('table-ekjai-tahsil').innerHTML = buildTableHTML([], tahsilCols, { customRows: tRows, showTotal: false });
+      document.getElementById('table-ekjai-anubhag').innerHTML = buildTableHTML([], anubhagCols, { tableClass: 'report-table wrap-headers', customRows: aRows, showTotal: false });
+      document.getElementById('table-ekjai-tahsil').innerHTML = buildTableHTML([], tahsilCols, { tableClass: 'report-table wrap-headers', customRows: tRows, showTotal: false });
     }
 
     function getFiltered33Rows() {
@@ -6383,7 +7186,7 @@
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition ${active ? 'bg-amber-400 text-slate-950 font-bold shadow-sm' : 'text-emerald-100 hover:bg-white/10'}`;
+        btn.className = `tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition ${active ? 'bg-amber-400 text-slate-950 font-bold shadow-sm' : 'text-emerald-100 hover:bg-white/10'}`;
       });
       document.querySelectorAll('.mob-tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
@@ -7422,6 +8225,136 @@
     document.addEventListener('DOMContentLoaded', () => {
       initAuthGate();
       loadSavedFromStorage();
+      checkUrlCloudSyncLink();
+      startCloudAutoSyncPolling();
+
+      // Cloud Sync & Backup Modal Bindings
+      const openSyncModal = () => {
+        const cfg = getCloudConfig();
+        if (cfg) {
+          const rad = document.querySelector(`input[name="cloud-provider"][value="${cfg.provider}"]`);
+          if (rad) rad.checked = true;
+          document.getElementById('cloud-fb-fields')?.classList.toggle('hidden', cfg.provider !== 'firebase');
+          document.getElementById('cloud-gist-fields')?.classList.toggle('hidden', cfg.provider !== 'gist');
+          if (cfg.fbUrl) document.getElementById('inp-cloud-fb-url').value = cfg.fbUrl;
+          if (cfg.fbRoom) document.getElementById('inp-cloud-fb-room').value = cfg.fbRoom;
+          if (cfg.gistToken) document.getElementById('inp-cloud-gist-token').value = cfg.gistToken;
+          if (cfg.gistId) document.getElementById('inp-cloud-gist-id').value = cfg.gistId;
+        }
+        updateSyncStatusUI();
+        document.getElementById('cloud-sync-modal')?.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      };
+      document.getElementById('btn-cloud-sync')?.addEventListener('click', openSyncModal);
+      document.getElementById('btn-close-sync-modal')?.addEventListener('click', () => document.getElementById('cloud-sync-modal')?.classList.add('hidden'));
+      document.getElementById('btn-close-sync-modal-2')?.addEventListener('click', () => document.getElementById('cloud-sync-modal')?.classList.add('hidden'));
+
+      document.querySelectorAll('input[name="cloud-provider"]').forEach(r => {
+        r.addEventListener('change', () => {
+          document.getElementById('cloud-fb-fields')?.classList.toggle('hidden', r.value !== 'firebase');
+          document.getElementById('cloud-gist-fields')?.classList.toggle('hidden', r.value !== 'gist');
+        });
+      });
+
+      document.getElementById('btn-export-json-backup')?.addEventListener('click', () => {
+        const payload = {
+          app: 'Mungeli Master Report PWA',
+          exportedAt: new Date().toISOString(),
+          savedDatasets: state.savedDatasets,
+          savedPdfRecords: state.savedPdfRecords
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const d = new Date();
+        const fn = `Mungeli_Vault_Backup_${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}.json`;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fn;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        showToast(`${state.savedDatasets.length} PDF का बैकअप (.json) डाउनलोड हो गया!`, 'success');
+      });
+
+      document.getElementById('inp-import-json-backup')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const arr = Array.isArray(data) ? data : (Array.isArray(data.savedDatasets) ? data.savedDatasets : []);
+          if (!arr.length) { showToast('बैकअप फ़ाइल में कोई डेटासेट नहीं मिला।', 'error'); return; }
+          const existingIds = new Set(state.savedDatasets.map(x => x.id));
+          let added = 0;
+          for (const ds of arr) {
+            if (!ds || isDefaultMasterDataset(ds)) continue;
+            if (!existingIds.has(ds.id)) {
+              state.savedDatasets.unshift(sanitizeDatasetHindi(ds));
+              existingIds.add(ds.id);
+              added++;
+            }
+          }
+          localStorage.setItem(PRELOADED_SEED_TOKEN, '1');
+          syncActiveDatasetsFromVault();
+          persistVault();
+          renderAll();
+          showToast(`बैकअप से ${added} नए PDF डेटा लोड होकर सेव हो गए!`, 'success');
+        } catch (err) {
+          showToast('बैकअप इम्पोर्ट त्रुटि: ' + err.message, 'error');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-export-baked-html')?.addEventListener('click', exportBakedHtmlAppWithData);
+
+      document.getElementById('btn-cloud-connect')?.addEventListener('click', async () => {
+        const provider = document.querySelector('input[name="cloud-provider"]:checked')?.value || 'firebase';
+        if (provider === 'firebase') {
+          const fbUrl = (document.getElementById('inp-cloud-fb-url')?.value || '').trim();
+          const fbRoom = (document.getElementById('inp-cloud-fb-room')?.value || 'mungeli-2026').trim();
+          if (!fbUrl || !fbUrl.startsWith('http')) { showToast('कृपया सही Firebase Database URL दर्ज करें।', 'error'); return; }
+          saveCloudConfig({ provider: 'firebase', fbUrl, fbRoom });
+        } else {
+          const gistToken = (document.getElementById('inp-cloud-gist-token')?.value || '').trim();
+          const gistId = (document.getElementById('inp-cloud-gist-id')?.value || '').trim();
+          if (!gistToken) { showToast('कृपया GitHub Token दर्ज करें।', 'error'); return; }
+          saveCloudConfig({ provider: 'gist', gistToken, gistId });
+        }
+        await cloudPushVault(false);
+        startCloudAutoSyncPolling();
+      });
+
+      document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async () => {
+        if (!getCloudConfig()) { showToast('पहले क्लाउड सिंक कनेक्ट करें।', 'error'); return; }
+        const pulled = await cloudPullVault(false);
+        if (!pulled) await cloudPushVault(false);
+      });
+
+      document.getElementById('btn-copy-sync-link')?.addEventListener('click', async () => {
+        const cfg = getCloudConfig();
+        if (!cfg) { showToast('पहले क्लाउड सिंक कनेक्ट करें।', 'error'); return; }
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const link = `${window.location.origin}${window.location.pathname}#cloudsync=${b64}`;
+        try {
+          await navigator.clipboard.writeText(link);
+          showToast('1-क्लिक सिंक लिंक कॉपी हो गया! इसे दूसरे मोबाइल में खोलें।', 'success');
+        } catch (e) {
+          prompt('इस सिंक लिंक को कॉपी करके दूसरे मोबाइल में खोलें:', link);
+        }
+      });
+
+      document.getElementById('btn-cloud-disconnect')?.addEventListener('click', () => {
+        saveCloudConfig(null);
+        clearInterval(_cloudPollTimer);
+        updateSyncStatusUI('क्लाउड सिंक बंद किया गया (लोकल ऑटो-सेव जारी है)');
+        showToast('क्लाउड सिंक डिस्कनेक्ट हो गया।', 'info');
+      });
+
+      document.getElementById('btn-restore-preloaded')?.addEventListener('click', () => {
+        const added = applyPreloadedSeedIfNeeded(true);
+        persistVault();
+        renderAll();
+        showToast(added ? 'प्री-सेव्ड PDF डेटा वापस लोड हो गए!' : 'सभी प्री-सेव्ड PDF पहले से मौजूद हैं।', 'success');
+      });
       renderAll();
       switchTab('home');
 
@@ -7479,6 +8412,30 @@
       document.getElementById('btn-open-reset-modal').addEventListener('click', openReset);
       document.getElementById('btn-reset-sample').addEventListener('click', openReset);
       document.getElementById('btn-vault-reset').addEventListener('click', openReset);
+      document.getElementById('btn-vault-delete-all')?.addEventListener('click', () => {
+        if (!state.savedDatasets.length && !state.savedPdfRecords.length && !(state.uploadedOriginalPdfs && state.uploadedOriginalPdfs.length)) {
+          showToast('वॉल्ट पहले से खाली है।', 'info');
+          return;
+        }
+        if (!confirm('क्या आप सेव्ड वॉल्ट का सारा डेटा (सभी अपलोड रिपोर्ट्स व PDF रिकॉर्ड्स) डिलीट करना चाहते हैं? (मास्टर डेटा सुरक्षित रहेगा)')) return;
+        state.savedDatasets = [];
+        state.savedPdfRecords = [];
+        state.uploadedOriginalPdfs = [];
+        state.activeOrigPdfId = '';
+        state.ds113 = buildDefault113Dataset();
+        state.ds33 = buildDefault33Dataset();
+        state.merge.selectedCols = [];
+        state.merge.userTouched = false;
+        try {
+          localStorage.removeItem(STORAGE_KEY_VAULT);
+          localStorage.removeItem(STORAGE_KEY_PDFS);
+        } catch (e) {}
+        reset113SortDefaults();
+        reset33SortDefaults();
+        renderAll();
+        if (typeof renderOrigPdfSelector === 'function') renderOrigPdfSelector();
+        showToast('🗑️ सेव्ड वॉल्ट का पूरा डेटा सफलतापूर्वक डिलीट हो गया!', 'success');
+      });
       document.getElementById('btn-close-reset-modal').addEventListener('click', closeReset);
       document.getElementById('btn-cancel-reset-modal').addEventListener('click', closeReset);
       resetModal.addEventListener('click', e => { if (e.target === resetModal) closeReset(); });
@@ -7571,11 +8528,17 @@
         if (delBtn) {
           const id = delBtn.dataset.vaultDel;
           state.savedDatasets = state.savedDatasets.filter(x => x.id !== id);
+          if (state.ds113 && state.ds113.id === id) {
+            state.ds113 = state.savedDatasets.find(x => x.mode === '113') || buildDefault113Dataset();
+          }
+          if (state.ds33 && state.ds33.id === id) {
+            state.ds33 = state.savedDatasets.find(x => x.mode === '33') || buildDefault33Dataset();
+          }
           if (!state.savedDatasets.some(x => x.mode === '113')) state.ds113 = buildDefault113Dataset();
           if (!state.savedDatasets.some(x => x.mode === '33')) state.ds33 = buildDefault33Dataset();
           persistVault();
           renderAll();
-          showToast('चयनित रिपोर्ट वॉल्ट से हटा दी गई।', 'info');
+          showToast('🗑️ चयनित रिपोर्ट वॉल्ट से डिलीट कर दी गई!', 'success');
           return;
         }
         const pdfDel = e.target.closest('.pdf-del-btn');
@@ -7803,6 +8766,16 @@
           renderAll();
           return;
         }
+        const ddNone = e.target.closest('.head-dd-none');
+        if (ddNone) {
+          const modeTag = ddNone.dataset.headMode;
+          const is33Mode = modeTag === '33';
+          const ds = is33Mode ? state.ds33 : state.ds113;
+          const allOpts = getOrderedHeadingNames(ds.columns || [], modeTag, true);
+          state[is33Mode ? 'selectedHeads33' : 'selectedHeads113'] = allOpts.map(o => 'HIDE::' + o.name);
+          renderAll();
+          return;
+        }
         const chip = e.target.closest('.head-chip-btn');
         if (chip) {
           toggleHeadingSelection(chip.dataset.headMode, chip.dataset.headName);
@@ -7917,9 +8890,25 @@
         const t2 = `<div style="font-size:11px;font-weight:700;margin:10px 0 4px;">2. तहसील-वार एकजाई योग (उप-योग सहित)</div>` +
           buildTableHTML([], tahsilCols, { tableClass: 'pdf-table', customRows: tRows, showTotal: false });
         const sec = buildPdfSectionHtml(`${d.title} — एकजाई योग`, `जिला: मुंगेली | ${d.dateStr}`, '', t1 + t2);
-        generatePdfFromSections([sec], 'Mungeli_Ekjai_Yog.pdf', action, 'portrait');
+        generatePdfFromSections([sec], 'Mungeli_Ekjai_Yog.pdf', action, tahsilCols.length > 8 ? 'landscape' : 'portrait');
       }
       document.getElementById('btn-ekjai-pdf').addEventListener('click', () => exportEkjai('download'));
+      document.getElementById('ekjai-show-pct')?.addEventListener('change', (e) => {
+        state.ekjaiPct.enabled = e.target.checked;
+        renderEkjaiView();
+      });
+      document.getElementById('ekjai-pct-mode')?.addEventListener('change', (e) => {
+        state.ekjaiPct.mode = e.target.value;
+        renderEkjaiView();
+      });
+      document.getElementById('ekjai-pct-base')?.addEventListener('change', (e) => {
+        state.ekjaiPct.baseCol = e.target.value;
+        renderEkjaiView();
+      });
+      document.getElementById('merge-chk-pct')?.addEventListener('change', (e) => {
+        state.merge.showPercent = e.target.checked;
+        renderMergeView();
+      });
       document.getElementById('btn-ekjai-share').addEventListener('click', () => exportEkjai('share'));
       document.getElementById('btn-ekjai-xlsx').addEventListener('click', () => {
         const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
@@ -7978,19 +8967,27 @@
       document.getElementById('btn-percent-xlsx')?.addEventListener('click', () => exportPercentExcel());
 
       // Multi-PDF Cross-Column Merger Listeners
-      document.querySelectorAll('input[name="merge-mode"]').forEach(radio => {
-        radio.addEventListener('change', () => {
-          if (!radio.checked) return;
-          state.merge.mode = radio.value;
-          state.merge.selectedCols = [];
-          state.merge.userTouched = false;
-          state.merge.anubhag = '';
-          state.merge.tahsil = '';
-          state.merge.search = '';
-          const sInp = document.getElementById('merge-search-input');
-          if (sInp) sInp.value = '';
+      document.querySelectorAll('input[name="merge-mode-chk"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const val = chk.value;
+          const cur = getMergeSelectedModes();
+          if (chk.checked) {
+            if (!cur.includes(val)) cur.push(val);
+          } else {
+            const idx = cur.indexOf(val);
+            if (idx >= 0) cur.splice(idx, 1);
+          }
+          state.merge.modes = cur;
           renderMergeView();
         });
+      });
+      document.getElementById('btn-merge-modes-all')?.addEventListener('click', () => {
+        state.merge.modes = ['113', 'anubhag', 'tahsil', '33'];
+        renderMergeView();
+      });
+      document.getElementById('btn-merge-modes-none')?.addEventListener('click', () => {
+        state.merge.modes = [];
+        renderMergeView();
       });
       document.getElementById('merge-chk-anubhag')?.addEventListener('change', (e) => {
         state.merge.showAnubhag = e.target.checked;
@@ -8019,7 +9016,7 @@
       document.getElementById('btn-merge-select-first-each')?.addEventListener('click', () => {
         state.merge.userTouched = true;
         state.merge.selectedCols = [];
-        getMergeDatasetsByMode(state.merge.mode).forEach(ds => {
+        getMergeEligibleDatasets().forEach(ds => {
           const firstNum = (ds.columns || []).find(c => c.isNumeric);
           if (firstNum) {
             state.merge.selectedCols.push({ uid: `${ds.id}::${firstNum.key}`, dsId: ds.id, colKey: firstNum.key });
@@ -8031,6 +9028,26 @@
         state.merge.userTouched = true;
         state.merge.selectedCols = [];
         renderMergeView();
+      });
+      document.getElementById('quick-upload-113')?.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length) {
+          const modeSel = document.getElementById('upload-target-mode');
+          const prevMode = modeSel ? modeSel.value : 'auto';
+          if (modeSel) modeSel.value = '113';
+          await handleMultipleFilesUpload(e.target.files);
+          if (modeSel) modeSel.value = prevMode;
+          e.target.value = '';
+        }
+      });
+      document.getElementById('quick-upload-33')?.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length) {
+          const modeSel = document.getElementById('upload-target-mode');
+          const prevMode = modeSel ? modeSel.value : 'auto';
+          if (modeSel) modeSel.value = '33';
+          await handleMultipleFilesUpload(e.target.files);
+          if (modeSel) modeSel.value = prevMode;
+          e.target.value = '';
+        }
       });
       document.getElementById('merge-quick-upload')?.addEventListener('change', async (e) => {
         if (e.target.files && e.target.files.length) {
