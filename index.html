@@ -298,27 +298,44 @@
       max-width: 100% !important;
       margin: 0 auto !important;
       border-collapse: collapse;
-      table-layout: fixed !important;
-      font-size: 11px;
-      line-height: 1.38;
+      table-layout: auto !important;
+      font-size: 10.5px;
+      line-height: 1.42;
       font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Mangal', sans-serif !important;
       letter-spacing: 0 !important;
       font-variant-numeric: tabular-nums;
       box-sizing: border-box;
     }
-    /* Asymmetric vertical padding compensates for html2canvas Devanagari baseline downward shift so text sits dead-center */
+    .pdf-table .sort-ind,
+    .report-table th {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      line-height: 1.42 !important;
+      vertical-align: middle !important;
+      padding: 6px 5px !important;
+    }
+    .pdf-page-block {
+      overflow: visible !important;
+    }
+    .pdf-page-block .sort-ind {
+      display: none !important;
+    }
+    /* Clean wrap-text & vertical breathing room so Devanagari headings and dates NEVER clip in downloaded PDFs */
     .pdf-table th {
       background: #0f5132;
       color: #ffffff;
       border: 1px solid #cbd5e1;
-      padding: 2.5px 3px 8px 3px !important;
+      padding: 6px 4px 8px 4px !important;
       font-weight: 700;
       text-align: center !important;
       vertical-align: middle !important;
-      line-height: 1.32;
-      word-break: keep-all;
-      overflow-wrap: break-word;
+      line-height: 1.44 !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
       white-space: normal !important;
+      height: auto !important;
+      overflow: visible !important;
     }
     .pdf-table td {
       border: 1px solid #94a3b8;
@@ -7201,7 +7218,7 @@
         const title = customMainTitle
           ? (data.sections.length > 1 ? `${customMainTitle} — ${sec.sectionHeading}` : customMainTitle)
           : sec.sectionHeading;
-        const pdfSourcesLine = sec.participatingPdfs.map(({ ds, idx }) => `PDF-${idx + 1}: ${fixShudhHindiText(ds.sourceName || ds.title)}`).join(' | ');
+        const pdfSourcesLine = sec.participatingPdfs.map(({ ds }) => `${getPdfDisplayHeading(ds)} (${fixShudhHindiText(ds.sourceName || ds.fileName || '')})`).join('  •  ');
         const tbl = buildTableHTML(sec.outRows, sec.outCols, {
           tableClass: 'pdf-table',
           totalLabel: sec.totalLabel,
@@ -7735,11 +7752,11 @@
         : '';
       return `
         <div class="pdf-page-block">
-          <div style="text-align:center; border-bottom:2px solid #0f5132; padding-top:6px; padding-bottom:8px; margin-bottom:8px;">
-            <div style="font-size:15px; font-weight:700; color:#0f5132; line-height:1.55;">${cleanTitle}</div>
-            <div style="font-size:11.5px; font-weight:600; color:#1e293b; margin-top:3px; line-height:1.5;">${cleanSub}</div>
+          <div style="text-align:center; border-bottom:2px solid #0f5132; padding:6px 8px 8px 8px; margin-bottom:8px; max-width:100%; box-sizing:border-box;">
+            <div style="font-size:15px; font-weight:700; color:#0f5132; line-height:1.55; white-space:normal; word-break:break-word; overflow-wrap:anywhere;">${cleanTitle}</div>
+            <div style="font-size:11.5px; font-weight:600; color:#1e293b; margin-top:3px; line-height:1.5; white-space:normal; word-break:break-word; overflow-wrap:anywhere;">${cleanSub}</div>
             ${metaBlockHtml}
-            ${cleanSort ? `<div style="font-size:10.5px; color:#475569; margin-top:3px; line-height:1.45;">${cleanSort}</div>` : ''}
+            ${cleanSort ? `<div style="font-size:10px; color:#475569; margin-top:3px; line-height:1.48; white-space:normal; word-break:break-word; overflow-wrap:anywhere; max-width:100%;">${cleanSort}</div>` : ''}
           </div>
           ${tableHtml}
           <div style="display:flex; justify-content:space-between; font-size:9px; color:#64748b; margin-top:6px;">
