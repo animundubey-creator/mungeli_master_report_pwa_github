@@ -1789,6 +1789,14 @@
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> अभी सिंक करें
           </button>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-cloud-push-force" type="button" class="text-[11.5px] font-bold bg-white hover:bg-sky-50 text-sky-900 border border-sky-300 px-2.5 py-1.5 rounded-lg flex items-center justify-center gap-1">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> क्लाउड में भेजें (Upload)
+          </button>
+          <button id="btn-cloud-pull-force" type="button" class="text-[11.5px] font-bold bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 px-2.5 py-1.5 rounded-lg flex items-center justify-center gap-1">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> मोबाइल में लाएँ (Download)
+          </button>
+        </div>
 
         <div id="cloud-connected-actions" class="hidden flex flex-wrap gap-2 pt-1 border-t border-sky-200">
           <button id="btn-copy-sync-link" type="button" class="flex-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
@@ -3378,27 +3386,137 @@
       if (customMsg && msgEl) msgEl.textContent = customMsg;
     }
 
+    function normalizeFirebaseBaseUrl(rawUrl) {
+      let u = String(rawUrl || '').trim();
+      if (!u) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      try {
+        const parsed = new URL(u);
+        if (parsed.hostname.includes('console.firebase.google.com')) {
+          throw new Error('यह Console का लिंक है — कृपया डेटाबेस के ऊपर दिखने वाला https://...firebaseio.com या ...firebasedatabase.app लिंक कॉपी करें।');
+        }
+        return parsed.origin;
+      } catch (e) {
+        if (e.message.includes('Console')) throw e;
+        return u.replace(/\/+$/, '');
+      }
+    }
+
+    async function findExistingMungeliGist(token) {
+      const resp = await fetch('https://api.github.com/gists?per_page=30', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json'
+        },
+        cache: 'no-store'
+      });
+      if (!resp.ok) {
+        if (resp.status === 401) throw new Error('GitHub Token अमान्य है (401) — कृपया सही ghp_... टोकन डालें।');
+        throw new Error('GitHub Gist सूची त्रुटि: HTTP ' + resp.status);
+      }
+      const list = await resp.json();
+      if (!Array.isArray(list)) return null;
+      const found = list.find(g => g && g.files && g.files['mungeli_vault_sync.json']);
+      return found ? found.id : null;
+    }
+
+    async function fetchRemoteVaultRaw(cfg) {
+      if (!cfg) return null;
+      if (cfg.provider === 'firebase') {
+        const base = normalizeFirebaseBaseUrl(cfg.fbUrl);
+        const room = encodeURIComponent((cfg.fbRoom || 'mungeli-2026').replace(/[^a-zA-Z0-9_-]/g, '_'));
+        const resp = await fetch(`${base}/mungeli_vault/${room}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) {
+          if (resp.status === 401 || resp.status === 403) {
+            throw new Error('Firebase Rules लॉक हैं (Permission Denied) — कृपया Firebase Rules में ".read": true, ".write": true डालकर Publish करें।');
+          }
+          throw new Error('Firebase HTTP ' + resp.status);
+        }
+        const raw = await resp.json();
+        if (!raw) return null;
+        if (typeof raw.dataJson === 'string') {
+          return JSON.parse(raw.dataJson);
+        }
+        if (raw.savedDatasets && !Array.isArray(raw.savedDatasets) && typeof raw.savedDatasets === 'object') {
+          raw.savedDatasets = Object.values(raw.savedDatasets);
+        }
+        return raw;
+      } else if (cfg.provider === 'gist') {
+        let gid = (cfg.gistId || '').trim();
+        if (!gid) {
+          gid = await findExistingMungeliGist(cfg.gistToken);
+          if (gid) {
+            cfg.gistId = gid;
+            saveCloudConfig(cfg);
+            const gidInp = document.getElementById('inp-cloud-gist-id');
+            if (gidInp) gidInp.value = gid;
+          }
+        }
+        if (!gid) return null;
+        const resp = await fetch(`https://api.github.com/gists/${gid}?t=${Date.now()}`, {
+          headers: {
+            'Authorization': `Bearer ${cfg.gistToken}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!resp.ok) {
+          if (resp.status === 401) throw new Error('GitHub Token अमान्य है (401)।');
+          if (resp.status === 404) throw new Error('Gist ID नहीं मिला (404) — Gist ID खाली छोड़कर दोबारा कनेक्ट करें।');
+          throw new Error('GitHub Gist HTTP ' + resp.status);
+        }
+        const data = await resp.json();
+        const fileObj = data?.files?.['mungeli_vault_sync.json'];
+        if (!fileObj) return null;
+        let content = fileObj.content;
+        if (fileObj.truncated && fileObj.raw_url) {
+          const r2 = await fetch(fileObj.raw_url, { cache: 'no-store' });
+          if (r2.ok) content = await r2.text();
+        }
+        return content ? JSON.parse(content) : null;
+      }
+      return null;
+    }
+
     async function cloudPushVault(silent = false) {
       const cfg = getCloudConfig();
       if (!cfg) return false;
+      const nowTs = Date.now();
       const payload = {
-        updatedAt: Number(localStorage.getItem(STORAGE_KEY_VAULT_TS) || Date.now()),
+        updatedAt: nowTs,
         savedDatasets: state.savedDatasets,
         savedPdfRecords: state.savedPdfRecords.slice(0, 30)
       };
       try {
         if (cfg.provider === 'firebase') {
-          const base = cfg.fbUrl.replace(/\/+$/, '');
+          const base = normalizeFirebaseBaseUrl(cfg.fbUrl);
           const room = encodeURIComponent((cfg.fbRoom || 'mungeli-2026').replace(/[^a-zA-Z0-9_-]/g, '_'));
+          const fbBody = {
+            updatedAt: nowTs,
+            count: state.savedDatasets.length,
+            dataJson: JSON.stringify(payload)
+          };
           const resp = await fetch(`${base}/mungeli_vault/${room}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(fbBody)
           });
-          if (!resp.ok) throw new Error('Firebase HTTP ' + resp.status);
+          if (!resp.ok) {
+            if (resp.status === 401 || resp.status === 403) {
+              throw new Error('Firebase Rules लॉक हैं (Permission Denied) — कृपया Rules में Publish करें।');
+            }
+            throw new Error('Firebase HTTP ' + resp.status);
+          }
         } else if (cfg.provider === 'gist') {
+          if (!cfg.gistId) {
+            const existingId = await findExistingMungeliGist(cfg.gistToken);
+            if (existingId) {
+              cfg.gistId = existingId;
+              saveCloudConfig(cfg);
+            }
+          }
           const headers = {
-            'Authorization': `token ${cfg.gistToken}`,
+            'Authorization': `Bearer ${cfg.gistToken}`,
             'Accept': 'application/vnd.github+json',
             'Content-Type': 'application/json'
           };
@@ -3410,52 +3528,62 @@
           const url = cfg.gistId ? `https://api.github.com/gists/${cfg.gistId}` : 'https://api.github.com/gists';
           const method = cfg.gistId ? 'PATCH' : 'POST';
           const resp = await fetch(url, { method, headers, body });
-          if (!resp.ok) throw new Error('GitHub Gist HTTP ' + resp.status);
+          if (!resp.ok) {
+            if (resp.status === 401) throw new Error('GitHub Token अमान्य है (401)।');
+            if (resp.status === 403) throw new Error('GitHub Token में "gist" अनुमति (permission) टिक नहीं है।');
+            throw new Error('GitHub Gist HTTP ' + resp.status);
+          }
           const data = await resp.json();
-          if (data && data.id && !cfg.gistId) {
+          if (data && data.id) {
             cfg.gistId = data.id;
             saveCloudConfig(cfg);
             const gidInp = document.getElementById('inp-cloud-gist-id');
             if (gidInp) gidInp.value = data.id;
           }
         }
+        try { localStorage.setItem(STORAGE_KEY_VAULT_TS, String(nowTs)); } catch (e) {}
         const t = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        updateSyncStatusUI(`✅ क्लाउड में ऑटो-सेव हुआ (${t})`);
-        if (!silent) showToast('सारा डेटा क्लाउड में सुरक्षित सिंक हो गया!', 'success');
+        updateSyncStatusUI(`✅ ${state.savedDatasets.length} PDF क्लाउड में सेव हुए (${t})`);
+        if (!silent) showToast(`${state.savedDatasets.length} PDF डेटा क्लाउड में सुरक्षित अपलोड हो गए!`, 'success');
         return true;
       } catch (err) {
         updateSyncStatusUI(`⚠️ क्लाउड अपलोड त्रुटि: ${err.message}`);
-        if (!silent) showToast('क्लाउड सिंक त्रुटि: ' + err.message, 'error');
+        if (!silent) showToast('क्लाउड त्रुटि: ' + err.message, 'error');
         return false;
       }
     }
 
-    async function cloudPullVault(silent = false) {
+    async function cloudPullVault(silent = false, mergeWithLocal = false) {
       const cfg = getCloudConfig();
       if (!cfg) return false;
       try {
-        let remote = null;
-        if (cfg.provider === 'firebase') {
-          const base = cfg.fbUrl.replace(/\/+$/, '');
-          const room = encodeURIComponent((cfg.fbRoom || 'mungeli-2026').replace(/[^a-zA-Z0-9_-]/g, '_'));
-          const resp = await fetch(`${base}/mungeli_vault/${room}.json`, { cache: 'no-store' });
-          if (!resp.ok) throw new Error('Firebase HTTP ' + resp.status);
-          remote = await resp.json();
-        } else if (cfg.provider === 'gist' && cfg.gistId) {
-          const resp = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
-            headers: { 'Authorization': `token ${cfg.gistToken}`, 'Accept': 'application/vnd.github+json' },
-            cache: 'no-store'
-          });
-          if (!resp.ok) throw new Error('GitHub Gist HTTP ' + resp.status);
-          const data = await resp.json();
-          const content = data?.files?.['mungeli_vault_sync.json']?.content;
-          if (content) remote = JSON.parse(content);
-        }
+        const remote = await fetchRemoteVaultRaw(cfg);
         if (remote && Array.isArray(remote.savedDatasets)) {
+          const remoteClean = remote.savedDatasets.map(x => sanitizeDatasetHindi(x)).filter(x => !isDefaultMasterDataset(x));
           const localTs = Number(localStorage.getItem(STORAGE_KEY_VAULT_TS) || 0);
           const remoteTs = Number(remote.updatedAt || 0);
+
+          if (mergeWithLocal) {
+            const byId = new Map();
+            remoteClean.forEach(d => byId.set(d.id, d));
+            state.savedDatasets.forEach(d => { if (!byId.has(d.id)) byId.set(d.id, d); });
+            const merged = Array.from(byId.values());
+            state.savedDatasets = merged;
+            if (Array.isArray(remote.savedPdfRecords) && remote.savedPdfRecords.length > state.savedPdfRecords.length) {
+              state.savedPdfRecords = remote.savedPdfRecords;
+            }
+            localStorage.setItem(PRELOADED_SEED_TOKEN, '1');
+            syncActiveDatasetsFromVault();
+            persistVault({ skipCloudPush: true });
+            renderAll();
+            const t = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+            updateSyncStatusUI(`☁️ क्लाउड से सिंक सफल — कुल ${merged.length} PDF उपलब्ध (${t})`);
+            if (!silent) showToast(`क्लाउड से सिंक हो गया! कुल ${merged.length} PDF लोड हुए।`, 'success');
+            return { loaded: true, remoteCount: remoteClean.length, mergedCount: merged.length };
+          }
+
           if (remoteTs > localTs || !silent) {
-            state.savedDatasets = remote.savedDatasets.map(x => sanitizeDatasetHindi(x)).filter(x => !isDefaultMasterDataset(x));
+            state.savedDatasets = remoteClean;
             if (Array.isArray(remote.savedPdfRecords)) state.savedPdfRecords = remote.savedPdfRecords;
             localStorage.setItem(PRELOADED_SEED_TOKEN, '1');
             syncActiveDatasetsFromVault();
@@ -3464,19 +3592,40 @@
             renderAll();
             const t = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
             updateSyncStatusUI(`☁️ क्लाउड से ${state.savedDatasets.length} PDF लोड हुए (${t})`);
-            if (!silent) showToast(`क्लाउड से ${state.savedDatasets.length} PDF डेटा सिंक हो गए!`, 'success');
-            return true;
+            if (!silent) showToast(`क्लाउड से ${state.savedDatasets.length} PDF डेटा इस डिवाइस में आ गए!`, 'success');
+            return { loaded: true, remoteCount: remoteClean.length };
           }
-        } else if (!remote && !silent) {
-          // Remote is empty — push local vault to initialize cloud!
-          await cloudPushVault(false);
+          return { loaded: false, remoteCount: remoteClean.length };
+        }
+        if (!silent) {
+          updateSyncStatusUI('ℹ️ क्लाउड में अभी कोई डेटा नहीं मिला।');
         }
         return false;
       } catch (err) {
         updateSyncStatusUI(`⚠️ क्लाउड डाउनलोड त्रुटि: ${err.message}`);
-        if (!silent) showToast('क्लाउड सिंक त्रुटि: ' + err.message, 'error');
+        if (!silent) showToast('क्लाउड त्रुटि: ' + err.message, 'error');
         return false;
       }
+    }
+
+    async function smartCloudConnectAndSync() {
+      const cfg = getCloudConfig();
+      if (!cfg) return;
+      updateSyncStatusUI('🔄 क्लाउड से कनेक्ट कर रहे हैं...');
+      const localCount = state.savedDatasets.length;
+      const pullRes = await cloudPullVault(false, true);
+      if (pullRes && pullRes.loaded) {
+        // If local had extra datasets not in cloud, push the merged set back so both devices match!
+        if (pullRes.mergedCount > pullRes.remoteCount) {
+          await cloudPushVault(true);
+        }
+      } else if (localCount > 0) {
+        // Cloud was empty and this device has data -> upload it!
+        await cloudPushVault(false);
+      } else {
+        showToast('क्लाउड कनेक्ट हो गया! पहले उस डिवाइस से "क्लाउड में भेजें" दबाएँ जहाँ PDF अपलोड हैं।', 'info');
+      }
+      startCloudAutoSyncPolling();
     }
 
     function checkUrlCloudSyncLink() {
@@ -8457,27 +8606,51 @@
       document.getElementById('btn-home-download-html')?.addEventListener('click', exportBakedHtmlAppWithData);
       document.getElementById('btn-home-open-cloud')?.addEventListener('click', openSyncModal);
 
-      document.getElementById('btn-cloud-connect')?.addEventListener('click', async () => {
+      function readAndSaveCloudInputs() {
         const provider = document.querySelector('input[name="cloud-provider"]:checked')?.value || 'firebase';
         if (provider === 'firebase') {
-          const fbUrl = (document.getElementById('inp-cloud-fb-url')?.value || '').trim();
+          const rawUrl = (document.getElementById('inp-cloud-fb-url')?.value || '').trim();
           const fbRoom = (document.getElementById('inp-cloud-fb-room')?.value || 'mungeli-2026').trim();
-          if (!fbUrl || !fbUrl.startsWith('http')) { showToast('कृपया सही Firebase Database URL दर्ज करें।', 'error'); return; }
-          saveCloudConfig({ provider: 'firebase', fbUrl, fbRoom });
+          if (!rawUrl) { showToast('कृपया Firebase Database URL दर्ज करें।', 'error'); return null; }
+          try {
+            const fbUrl = normalizeFirebaseBaseUrl(rawUrl);
+            document.getElementById('inp-cloud-fb-url').value = fbUrl;
+            const cfg = { provider: 'firebase', fbUrl, fbRoom };
+            saveCloudConfig(cfg);
+            return cfg;
+          } catch (e) {
+            showToast(e.message, 'error');
+            updateSyncStatusUI('⚠️ ' + e.message);
+            return null;
+          }
         } else {
           const gistToken = (document.getElementById('inp-cloud-gist-token')?.value || '').trim();
           const gistId = (document.getElementById('inp-cloud-gist-id')?.value || '').trim();
-          if (!gistToken) { showToast('कृपया GitHub Token दर्ज करें।', 'error'); return; }
-          saveCloudConfig({ provider: 'gist', gistToken, gistId });
+          if (!gistToken) { showToast('कृपया GitHub Token दर्ज करें।', 'error'); return null; }
+          const cfg = { provider: 'gist', gistToken, gistId };
+          saveCloudConfig(cfg);
+          return cfg;
         }
-        await cloudPushVault(false);
-        startCloudAutoSyncPolling();
+      }
+
+      document.getElementById('btn-cloud-connect')?.addEventListener('click', async () => {
+        if (!readAndSaveCloudInputs()) return;
+        await smartCloudConnectAndSync();
       });
 
       document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async () => {
-        if (!getCloudConfig()) { showToast('पहले क्लाउड सिंक कनेक्ट करें।', 'error'); return; }
-        const pulled = await cloudPullVault(false);
-        if (!pulled) await cloudPushVault(false);
+        if (!getCloudConfig() && !readAndSaveCloudInputs()) return;
+        await smartCloudConnectAndSync();
+      });
+
+      document.getElementById('btn-cloud-push-force')?.addEventListener('click', async () => {
+        if (!getCloudConfig() && !readAndSaveCloudInputs()) return;
+        await cloudPushVault(false);
+      });
+
+      document.getElementById('btn-cloud-pull-force')?.addEventListener('click', async () => {
+        if (!getCloudConfig() && !readAndSaveCloudInputs()) return;
+        await cloudPullVault(false, false);
       });
 
       document.getElementById('btn-copy-sync-link')?.addEventListener('click', async () => {
