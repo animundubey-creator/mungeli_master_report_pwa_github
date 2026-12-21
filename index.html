@@ -389,6 +389,12 @@
       @page { size: A4 portrait; margin: 8mm; }
       .page-break { page-break-before: always; }
     }
+  
+    th.usort-th { cursor: pointer; user-select: none; transition: background-color 0.15s ease; }
+    th.usort-th:hover { filter: brightness(1.14); }
+    .sort-ind { display: inline-block; margin-left: 3px; font-size: 9.5px; opacity: 0.72; font-weight: 800; vertical-align: middle; }
+    th.usort-active .sort-ind { opacity: 1; color: #fde047; }
+    @media print { .sort-ind { display: none !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-6">
@@ -1378,7 +1384,9 @@
               <button id="btn-merge-slide-left" type="button" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300" title="बाएँ स्लाइड करें">◀ बाएँ</button>
               <button id="btn-merge-slide-right" type="button" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300" title="दाएँ स्लाइड करें">दाएँ ▶</button>
               <button id="btn-merge-select-first-each" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900">हर PDF से 1-1 कॉलम चुनें</button>
-              <button id="btn-merge-clear-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">सभी हटाएँ</button>
+              <button id="btn-merge-clear-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300">सभी टिक हटाएँ</button>
+              <button id="btn-merge-delete-all-pdfs" type="button" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs" title="केवल यहाँ की सूची से हटाएँ (क्लाउड डेटा सुरक्षित रहेगा)">✕ सभी PDF सूची से हटाएँ</button>
+              <button id="btn-merge-restore-hidden" type="button" class="hidden text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs">↺ छिपी PDF वापस लाएँ (<span id="merge-hidden-count">0</span>)</button>
             </div>
           </div>
           <div id="merge-pdf-cards" class="flex flex-nowrap overflow-x-auto gap-3 pb-2 snap-x snap-mandatory scroll-smooth"></div>
@@ -1695,6 +1703,23 @@
     </div>
   </div>
 
+  <!-- Universal In-App Confirm Modal (Works in Canvas, Mobile & Desktop — never blocked by iframe sandbox!) -->
+  <div id="app-confirm-modal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-[10050] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-rose-200">
+      <div class="flex items-start gap-3">
+        <div class="shrink-0 w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-lg">🗑️</div>
+        <div class="min-w-0">
+          <h3 id="app-confirm-title" class="text-sm font-extrabold text-slate-900">हटाने की पुष्टि करें</h3>
+          <p id="app-confirm-msg" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-app-confirm-no" type="button" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl">रद्द करें</button>
+        <button id="btn-app-confirm-yes" type="button" class="text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl shadow-sm">हाँ, हटाएँ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Cloud Sync, Auto-Save & Portable Backup Modal -->
   <div id="cloud-sync-modal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-[10002] flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
@@ -1717,6 +1742,19 @@
           <span id="sync-status-text">ऑटो-सेव सक्रिय (IndexedDB + ब्राउज़र)</span>
         </div>
         <span id="sync-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold text-[11px]">0 PDF सुरक्षित</span>
+      </div>
+
+      <!-- Auto-Saved PDF Files List with Individual & Clear-All (0 / निरंक) Delete -->
+      <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <span>📂</span> अभी ऑटो-सेव में सुरक्षित PDF फ़ाइलें
+          </div>
+          <button id="btn-sync-clear-all-zero" type="button" class="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-xs">
+            <i data-lucide="trash-2" class="w-3 h-3"></i> सभी डिलीट करें (0 / निरंक)
+          </button>
+        </div>
+        <div id="sync-autosave-list" class="space-y-1.5 max-h-[180px] overflow-y-auto"></div>
       </div>
 
       <!-- Section 1: Instant Zero-Setup Backup & Self-Contained App Export -->
@@ -2718,28 +2756,37 @@
           /प्रतिदिन|उठाव|खरीद|समितियों|शेष|मिलर्स|संग्रहण|दिनांक/.test(joinedLabels) ||
           /रिपोर्ट.*6|उठाव एवं शेष|सोसायटी/i.test((ds.title || '') + ' ' + (ds.sourceName || ''))
         );
-        if (looksLikeReport6 && metricCols.length === 11 && hasIdCol) {
-          const cleanR6 = [
-            { label: 'उपार्जन केन्द्र ID', group: '' },
-            { label: 'दिनांक की खरीदी (मे.टन)', group: 'कुल उपार्जित मात्रा' },
-            { label: 'दिनांक तक कुल खरीदी (मे.टन)', group: 'कुल उपार्जित मात्रा' },
-            { label: 'मिलर्स द्वारा उठाव (दिनांक)', group: 'धान उठाव' },
-            { label: 'मिलर्स द्वारा उठाव (कुल)', group: 'धान उठाव' },
-            { label: 'संग्रहण केन्द्र जारी (दिनांक)', group: 'धान उठाव' },
-            { label: 'संग्रहण केन्द्र जारी (कुल)', group: 'धान उठाव' },
-            { label: 'दिनांक को कुल उठाव', group: 'कुल उठाव योग' },
-            { label: 'दिनांक तक कुल उठाव', group: 'कुल उठाव योग' },
-            { label: 'उठाव का प्रतिशत (%)', group: '' },
-            { label: 'समितियों में धान शेष (मे.टन)', group: '' }
+        if (looksLikeReport6 && ((metricCols.length === 11 && hasIdCol) || metricCols.length === 10)) {
+          const r6Blob = [ds.dateStr || '', ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), ...metricCols.map(c => `${c.group || ''} ${c.label || ''}`)].join(' ');
+          const r6Dm = r6Blob.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+          const r6Dt = r6Dm ? r6Dm[1] : '';
+          const dPref = r6Dt ? `दिनांक :- ${r6Dt}` : 'दिनांक';
+          const cleanR6Core = [
+            { label: `${dPref} की खरीदी`, group: 'कुल उपार्जित मात्रा' },
+            { label: `${dPref} तक कुल खरीदी`, group: 'कुल उपार्जित मात्रा' },
+            { label: `${dPref} को मिलर्स द्वारा उठाव`, group: 'धान उठाव' },
+            { label: `${dPref} तक मिलर्स द्वारा उठाव`, group: 'धान उठाव' },
+            { label: `${dPref} को संग्रहण केन्द्र को जारी`, group: 'धान उठाव' },
+            { label: `${dPref} तक संग्रहण केन्द्र को जारी`, group: 'धान उठाव' },
+            { label: `${dPref} को कुल उठाव`, group: 'कुल उठाव योग' },
+            { label: `${dPref} तक कुल उठाव`, group: 'कुल उठाव योग' },
+            { label: `${dPref} तक उठाव का प्रतिशत`, group: '' },
+            { label: `${dPref} समितियों में धान शेष की मात्रा`, group: '' }
           ];
+          const cleanR6 = (metricCols.length === 11 && hasIdCol)
+            ? [{ label: 'उपार्जन केन्द्र ID', group: '' }, ...cleanR6Core]
+            : cleanR6Core;
           metricCols.forEach((c, idx) => {
             if (cleanR6[idx]) {
               c.label = cleanR6[idx].label;
               c.group = cleanR6[idx].group;
             }
           });
+          if (r6Dt && (!ds.dateStr || !ds.dateStr.includes(r6Dt))) {
+            ds.dateStr = `दिनांक :- ${r6Dt} की स्थिति में (मात्रा मे.टन में)`;
+          }
           if (!ds.title || /प्रित|दनां|रपोट|क ु ल/.test(ds.title)) {
-            ds.title = 'प्रतिदिन धान का उठाव एवं शेष की जानकारी (रिपोर्ट क्रं. 6)';
+            ds.title = 'प्रतिदिन धान का उठाव एवं शेष की जानकारी (सोसायटी की जानकारी : रिपोर्ट क्रं. 6)';
           }
         }
       }
@@ -3164,7 +3211,7 @@
       merge: {
         modes: ['113', 'anubhag', 'tahsil', '33'],
         mode: '113',
-        selectedCols: [], // [{ uid: dsId::colKey, dsId, colKey }]
+        selectedCols: [], // [{ uid: dsId::colKey, dsId, colKey , hiddenDsIds: [] }]
         userTouched: false,
         showAnubhag: true,
         showTahsil: true,
@@ -3202,6 +3249,7 @@
     function openVaultIDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return resolve(null);
+        try { if (!indexedDB.open) return resolve(null); } catch (e) { return resolve(null); }
         const req = indexedDB.open(IDB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -3350,6 +3398,56 @@
       updateSyncStatusUI();
     }
 
+    function renderSyncAutosaveList() {
+      const box = document.getElementById('sync-autosave-list');
+      const clearBtn = document.getElementById('btn-sync-clear-all-zero');
+      if (!box) return;
+      const list = state.savedDatasets || [];
+      if (clearBtn) clearBtn.classList.toggle('hidden', list.length === 0);
+      if (!list.length) {
+        box.innerHTML = `<div class="text-[11.5px] text-slate-500 text-center py-2 bg-white rounded-lg border border-dashed border-slate-300">
+          ✅ अभी ऑटो-सेव पूरी तरह निरंक (0) है — कोई पुरानी PDF सेव नहीं है।
+        </div>`;
+        return;
+      }
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      box.innerHTML = list.map((ds) => {
+        const modeTag = ds.mode === '33'
+          ? '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 shrink-0">33 जिले</span>'
+          : '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 shrink-0">113 केन्द्र</span>';
+        const name = fixShudhHindiText(ds.sourceName || ds.fileName || ds.title || 'PDF');
+        const dt = fixShudhHindiText(ds.dateStr || ds.savedAt || '');
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <div class="min-w-0 flex items-center gap-1.5">
+              ${modeTag}
+              <div class="min-w-0">
+                <div class="text-[11.5px] font-bold text-slate-900 truncate" title="${esc(name)}">${esc(name)}</div>
+                <div class="text-[10px] text-slate-500 truncate">${esc(dt)}</div>
+              </div>
+            </div>
+            <button type="button" data-sync-del-id="${esc(ds.id)}" class="shrink-0 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 rounded-md">
+              🗑️ हटाएँ
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('button[data-sync-del-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delId = btn.dataset.syncDelId;
+          state.savedDatasets = state.savedDatasets.filter(d => d.id !== delId);
+          if (state.merge && Array.isArray(state.merge.selectedCols)) {
+            state.merge.selectedCols = state.merge.selectedCols.filter(s => s.dsId !== delId);
+          }
+          syncActiveDatasetsFromVault();
+          persistVault({ skipCloudPush: true });
+          renderAll();
+          showToast('चुनी गई PDF लोकल ऑटो-सेव से हट गई (क्लाउड डेटा सुरक्षित है)!', 'info');
+        });
+      });
+    }
+
     function updateSyncStatusUI(customMsg) {
       const cfg = getCloudConfig();
       const cnt = state.savedDatasets.length;
@@ -3362,6 +3460,7 @@
       const msgEl = document.getElementById('cloud-last-sync-msg');
 
       if (badge) badge.textContent = `${cnt} PDF सुरक्षित`;
+      renderSyncAutosaveList();
       const homePill = document.getElementById('home-autosave-pill');
       if (homePill) homePill.textContent = `${cnt} PDF ऑटो-सेव हैं`;
       if (cfg) {
@@ -3820,6 +3919,18 @@
     // =========================================================
     // 5. UNIVERSAL PARSER (ONLINE PDF, EXCEL, CSV, PASTE)
     // =========================================================
+    let _appConfirmCb = null;
+    function appConfirm(msg, onYes, title = 'हटाने की पुष्टि करें') {
+      const modal = document.getElementById('app-confirm-modal');
+      const titleEl = document.getElementById('app-confirm-title');
+      const msgEl = document.getElementById('app-confirm-msg');
+      if (!modal || !msgEl) { onYes && onYes(); return; }
+      if (titleEl) titleEl.textContent = title;
+      msgEl.textContent = msg;
+      _appConfirmCb = onYes;
+      modal.classList.remove('hidden');
+    }
+
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toast-box');
       const colors = {
@@ -3965,7 +4076,10 @@
           const s = fixShudhHindiText(h);
           if (idx === 0) return 'क्र.';
           if (isReport6Lifting13) {
-            const map6 = ['क्र.', 'समिति / उपार्जन केन्द्र', 'उपार्जन केन्द्र ID', 'दिनांक की खरीदी (मे.टन)', 'दिनांक तक कुल खरीदी (मे.टन)', 'मिलर्स द्वारा उठाव (दिनांक)', 'मिलर्स द्वारा उठाव (कुल)', 'संग्रहण केन्द्र जारी (दिनांक)', 'संग्रहण केन्द्र जारी (कुल)', 'दिनांक को कुल उठाव', 'दिनांक तक कुल उठाव', 'उठाव का प्रतिशत (%)', 'समितियों में धान शेष (मे.टन)'];
+            const r6Src = allHdrTxt || '';
+            const r6Dm = r6Src.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+            const dPref = r6Dm ? `दिनांक :- ${r6Dm[1]}` : 'दिनांक';
+            const map6 = ['क्र.', 'समिति / उपार्जन केन्द्र', 'उपार्जन केन्द्र ID', `${dPref} की खरीदी`, `${dPref} तक कुल खरीदी`, `${dPref} को मिलर्स द्वारा उठाव`, `${dPref} तक मिलर्स द्वारा उठाव`, `${dPref} को संग्रहण केन्द्र को जारी`, `${dPref} तक संग्रहण केन्द्र को जारी`, `${dPref} को कुल उठाव`, `${dPref} तक कुल उठाव`, `${dPref} तक उठाव का प्रतिशत`, `${dPref} समितियों में धान शेष की मात्रा`];
             return map6[idx];
           }
           if (N === 16) {
@@ -5370,9 +5484,9 @@
             i += span;
           } else {
             const c = columns[i];
-            const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th rowspan="3" class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+            thead += `<th rowspan="3" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
             i++;
           }
         }
@@ -5390,9 +5504,9 @@
               i += span;
             } else {
               const c = columns[i];
-              const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+              const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
               const align = c.isNumeric ? 'num-col' : '';
-              thead += `<th rowspan="2" class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+              thead += `<th rowspan="2" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
               i++;
             }
           } else {
@@ -5405,18 +5519,18 @@
           const sg = (c.superGroup || '').trim();
           const g = (c.group || '').trim();
           if ((sg && g) || (!sg && g)) {
-            const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+            thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
           }
         });
         thead += '</tr>';
       } else if (!hasGroups) {
         thead += '<tr><th class="center-col">क्र.</th>';
         columns.forEach(c => {
-          const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+          const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
           const align = c.isNumeric ? 'num-col' : '';
-          thead += `<th class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+          thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
         });
         thead += '</tr>';
       } else {
@@ -5432,9 +5546,9 @@
             i += span;
           } else {
             const c = columns[i];
-            const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th rowspan="2" class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+            thead += `<th rowspan="2" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
             i++;
           }
         }
@@ -5442,9 +5556,9 @@
         // Row 2: Sub-headers for grouped columns only
         columns.forEach(c => {
           if (c.group && c.group.trim() !== '') {
-            const arrow = sortCol === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th class="${align}" data-sort-table="${onHeaderClickId}" data-col="${c.key}">${c.label}${arrow}</th>`;
+            thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
           }
         });
         thead += '</tr>';
@@ -6103,7 +6217,9 @@
                   <div class="flex items-center gap-2 text-[11px] font-bold">
                     <button type="button" data-sum-ds-all="${esc(ds.id)}" class="text-emerald-700 hover:underline">सभी चुनें</button>
                     <span class="text-slate-300">|</span>
-                    <button type="button" data-sum-ds-none="${esc(ds.id)}" class="text-rose-600 hover:underline">सब हटाएँ</button>
+                    <button type="button" data-sum-ds-none="${esc(ds.id)}" class="text-amber-700 hover:underline">टिक हटाएँ</button>
+                      <span class="text-slate-300">|</span>
+                      <button type="button" data-sum-ds-del="${esc(ds.id)}" class="text-rose-600 font-bold hover:underline">🗑️ हटाएँ</button>
                   </div>
                   <button type="button" class="head-dd-close text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
                 </div>
@@ -6139,6 +6255,22 @@
             const id = btn.getAttribute('data-sum-ds-all');
             Object.keys(state.summaryHiddenHeadings).forEach(k => { if (k.startsWith(id + '::')) delete state.summaryHiddenHeadings[k]; });
             renderMasterSummaryView();
+          });
+        });
+        document.querySelectorAll('[data-sum-ds-del]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const dsId = btn.dataset.sumDsDel;
+            const target = state.savedDatasets.find(d => d.id === dsId);
+            const name = target ? fixShudhHindiText(target.sourceName || target.fileName || target.title || 'PDF') : 'PDF';
+            appConfirm(`क्या आप "${name}" को पूरी तरह हटाना चाहते हैं?`, () => {
+              state.savedDatasets = state.savedDatasets.filter(d => d.id !== dsId);
+              if (state.merge) state.merge.selectedCols = (state.merge.selectedCols || []).filter(x => x.dsId !== dsId);
+              syncActiveDatasetsFromVault();
+              persistVault();
+              renderAll();
+              showToast(`"${name}" को हटा दिया गया!`, 'success');
+            });
           });
         });
         headFilterWrap.querySelectorAll('[data-sum-ds-none]').forEach(btn => {
@@ -6465,7 +6597,9 @@
       const modes = getMergeSelectedModes();
       const want113 = modes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil');
       const want33 = modes.includes('33');
+      const hidden = new Set(state.merge.hiddenDsIds || []);
       return getAllSummaryDatasets().filter(ds => {
+        if (hidden.has(ds.id)) return false;
         const dm = ds.mode || '113';
         return (dm === '113' && want113) || (dm === '33' && want33);
       });
@@ -6819,6 +6953,11 @@
       document.getElementById('merge-filter-tahsil')?.classList.toggle('hidden', !has113Mode);
 
       const data = buildMergedMultiPdfData();
+      const hiddenCount = (state.merge.hiddenDsIds || []).filter(id => allDs.some(d => d.id === id)).length;
+      const restoreBtn = document.getElementById('btn-merge-restore-hidden');
+      const hiddenCntEl = document.getElementById('merge-hidden-count');
+      if (hiddenCntEl) hiddenCntEl.textContent = String(hiddenCount);
+      if (restoreBtn) restoreBtn.classList.toggle('hidden', hiddenCount === 0);
       const badge = document.getElementById('merge-col-count-badge');
       if (badge) badge.textContent = String(data.activeSels.length);
 
@@ -6862,8 +7001,8 @@
             const fileLabel = fixShudhHindiText(ds.sourceName || ds.title || `PDF ${idx + 1}`);
             const titleLabel = fixShudhHindiText(ds.title || '');
             return `
-              <details open class="rounded-xl border ${cardCls} overflow-hidden shrink-0 w-[85vw] sm:w-[330px] md:w-[350px] snap-start shadow-xs">
-                <summary class="cursor-pointer px-3 py-2 flex items-center justify-between gap-2 bg-white/90 hover:bg-white select-none list-none">
+              <div class="rounded-xl border ${cardCls} overflow-hidden shrink-0 w-[85vw] sm:w-[330px] md:w-[350px] snap-start shadow-xs">
+                <div class="px-3 py-2 flex items-center justify-between gap-2 bg-white/95 border-b border-slate-200/70">
                   <div class="min-w-0 flex items-center gap-1.5">
                     ${typeBadge}
                     <div class="min-w-0">
@@ -6873,10 +7012,11 @@
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pickedCount ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}">${pickedCount}/${dataCols.length}</span>
-                    <button type="button" data-merge-all-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800">सब</button>
-                    <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">हटाएँ</button>
+                    <button type="button" data-merge-all-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800" title="इस PDF के सभी कॉलम चुनें">सब</button>
+                    <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 hover:bg-amber-200" title="इस PDF के कॉलम टिक हटाएँ">टिक हटाएँ</button>
+                    <button type="button" data-merge-del-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700" title="इस PDF फ़ाइल को पूरी तरह हटाएँ / डिलीट करें">🗑️ हटाएँ</button>
                   </div>
-                </summary>
+                </div>
                 <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto bg-white/60">
                   ${dataCols.map(c => {
                     const uid = `${ds.id}::${c.key}`;
@@ -6889,7 +7029,7 @@
                     `;
                   }).join('')}
                 </div>
-              </details>
+              </div>
             `;
           }).join('');
 
@@ -6932,8 +7072,24 @@
               e.preventDefault(); e.stopPropagation();
               state.merge.userTouched = true;
               const dsId = btn.dataset.mergeNoneDs;
+              const before = state.merge.selectedCols.length;
               state.merge.selectedCols = state.merge.selectedCols.filter(x => x.dsId !== dsId);
               renderMergeView();
+              showToast(before !== state.merge.selectedCols.length ? 'इस PDF के सभी कॉलम टिक हटा दिए गए।' : 'इस PDF में कोई कॉलम टिक नहीं था (फ़ाइल हटाने के लिए 🗑️ हटाएँ दबाएँ)।', 'info');
+            });
+          });
+
+          cardsEl.querySelectorAll('[data-merge-del-ds]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.preventDefault(); e.stopPropagation();
+              const dsId = btn.dataset.mergeDelDs;
+              const target = state.savedDatasets.find(d => d.id === dsId);
+              const name = target ? fixShudhHindiText(target.sourceName || target.fileName || target.title || 'PDF') : 'PDF';
+              state.merge.hiddenDsIds = [...new Set([...(state.merge.hiddenDsIds || []), dsId])];
+              state.merge.userTouched = true;
+              state.merge.selectedCols = (state.merge.selectedCols || []).filter(x => x.dsId !== dsId);
+              renderMergeView();
+              showToast(`"${name}" को केवल इस सूची से हटाया गया (क्लाउड व ऑटो-सेव में सुरक्षित है)।`, 'info');
             });
           });
         }
@@ -8590,9 +8746,108 @@
     // =========================================================
     document.addEventListener('DOMContentLoaded', () => {
       initAuthGate();
-      loadSavedFromStorage();
-      checkUrlCloudSyncLink();
-      startCloudAutoSyncPolling();
+
+      // Universal Ascending / Descending Sort on ANY Table Column Header (All Reports!)
+      document.addEventListener('click', (e) => {
+        const th = e.target.closest('th.usort-th');
+        if (!th) return;
+        // Skip if this table has a dedicated state-backed sort handler (avoid double sorting)
+        const tblId = (th.getAttribute('data-sort-table') || '').trim();
+        if (tblId) return;
+
+        const table = th.closest('table');
+        if (!table) return;
+        const tbody = table.querySelector('tbody');
+        if (!tbody) return;
+
+        const colKey = th.getAttribute('data-col') || '';
+        const isNum = th.getAttribute('data-usort-num') === '1';
+
+        // Compute true visual column index of this <th> inside the table header
+        const leafThs = Array.from(table.querySelectorAll('thead th.usort-th'));
+        const attrTd = th.getAttribute('data-usort-td');
+        let tdIdx = attrTd !== null ? parseInt(attrTd, 10) : -1;
+        if (!(tdIdx >= 1)) {
+          const leafPos = leafThs.indexOf(th);
+          if (leafPos < 0) return;
+          tdIdx = leafPos + 1;
+        }
+
+        const curDir = th.getAttribute('data-usort-dir') || '';
+        const nextDir = (curDir === 'asc') ? 'desc' : 'asc';
+
+        // Reset all sibling header indicators
+        leafThs.forEach(h => {
+          h.removeAttribute('data-usort-dir');
+          h.classList.remove('usort-active');
+          const ind = h.querySelector('.sort-ind');
+          if (ind) ind.textContent = '⇅';
+        });
+        th.setAttribute('data-usort-dir', nextDir);
+        th.classList.add('usort-active');
+        const myInd = th.querySelector('.sort-ind');
+        if (myInd) myInd.textContent = (nextDir === 'asc') ? '▲' : '▼';
+
+        // Separate sortable data rows from pinned total / subtotal / section rows
+        const allRows = Array.from(tbody.querySelectorAll('tr'));
+        const dataRows = [];
+        const pinnedFooterRows = [];
+        let sawTotal = false;
+        allRows.forEach(tr => {
+          const isPinned = tr.classList.contains('total-row') ||
+                           tr.classList.contains('subtotal-row') ||
+                           tr.classList.contains('grand-total-row') ||
+                           tr.classList.contains('pdf-total-row') ||
+                           /^(कुल\s*योग|योग|जिला\s*मुंगेली\s*कुल\s*योग|छत्तीसगढ़\s*33\s*जिले\s*योग)/i.test((tr.textContent || '').trim());
+          if (isPinned) {
+            sawTotal = true;
+            pinnedFooterRows.push(tr);
+          } else if (!sawTotal && tr.children.length > tdIdx) {
+            dataRows.push(tr);
+          } else {
+            pinnedFooterRows.push(tr);
+          }
+        });
+
+        const getNum = (txt) => {
+          const cleaned = String(txt || '').replace(/,/g, '').replace(/%/g, '').replace(/[^0-9.\-]/g, '').trim();
+          const v = parseFloat(cleaned);
+          return Number.isFinite(v) ? v : -Infinity;
+        };
+
+        const mult = nextDir === 'desc' ? -1 : 1;
+        dataRows.sort((ra, rb) => {
+          const ca = (ra.children[tdIdx]?.textContent || '').trim();
+          const cb = (rb.children[tdIdx]?.textContent || '').trim();
+          if (isNum) {
+            return (getNum(ca) - getNum(cb)) * mult;
+          }
+          return ca.localeCompare(cb, 'hi') * mult;
+        });
+
+        // Re-append sorted rows & renumber क्र. column (1, 2, 3...)
+        dataRows.forEach((tr, i) => {
+          const firstTd = tr.children[0];
+          if (firstTd && /^\d+$/.test((firstTd.textContent || '').trim())) {
+            firstTd.textContent = String(i + 1);
+          }
+          tbody.appendChild(tr);
+        });
+        pinnedFooterRows.forEach(tr => tbody.appendChild(tr));
+      });
+      document.getElementById('btn-app-confirm-no')?.addEventListener('click', () => {
+        _appConfirmCb = null;
+        document.getElementById('app-confirm-modal')?.classList.add('hidden');
+      });
+      document.getElementById('btn-app-confirm-yes')?.addEventListener('click', () => {
+        const cb = _appConfirmCb;
+        _appConfirmCb = null;
+        document.getElementById('app-confirm-modal')?.classList.add('hidden');
+        if (typeof cb === 'function') cb();
+      });
+      try { loadSavedFromStorage(); } catch (e) { console.warn('loadSavedFromStorage:', e); }
+      try { checkUrlCloudSyncLink(); } catch (e) {}
+      try { startCloudAutoSyncPolling(); } catch (e) {}
 
       // Cloud Sync & Backup Modal Bindings
       const openSyncModal = () => {
@@ -8736,6 +8991,26 @@
         }
       });
 
+      document.getElementById('btn-sync-clear-all-zero')?.addEventListener('click', () => {
+        if (!state.savedDatasets.length) return;
+        appConfirm(`क्या आप ऑटो-सेव में सुरक्षित सभी ${state.savedDatasets.length} PDF डेटा को पूरी तरह डिलीट कर निरंक (0) करना चाहते हैं?`, () => {
+          state.savedDatasets = [];
+          state.savedPdfRecords = [];
+          if (state.merge) { state.merge.selectedCols = []; state.merge.userTouched = false; }
+          localStorage.setItem(PRELOADED_SEED_TOKEN, '1');
+          try {
+            localStorage.setItem(STORAGE_KEY_VAULT, '[]');
+            localStorage.setItem(STORAGE_KEY_PDFS, '[]');
+          } catch (e) {}
+          idbSet('vault_datasets', []);
+          idbSet('vault_pdfs', []);
+          syncActiveDatasetsFromVault();
+          persistVault({ skipCloudPush: true });
+          renderAll();
+          showToast('लोकल ऑटो-सेव निरंक (0) हो गया (क्लाउड बैकअप सुरक्षित है)!', 'success');
+        });
+      });
+
       document.getElementById('btn-cloud-disconnect')?.addEventListener('click', () => {
         saveCloudConfig(null);
         clearInterval(_cloudPollTimer);
@@ -8811,7 +9086,7 @@
           showToast('वॉल्ट पहले से खाली है।', 'info');
           return;
         }
-        if (!confirm('क्या आप सेव्ड वॉल्ट का सारा डेटा (सभी अपलोड रिपोर्ट्स व PDF रिकॉर्ड्स) डिलीट करना चाहते हैं? (मास्टर डेटा सुरक्षित रहेगा)')) return;
+        appConfirm('क्या आप सेव्ड वॉल्ट का सारा डेटा (सभी अपलोड रिपोर्ट्स व PDF रिकॉर्ड्स) डिलीट करना चाहते हैं? (मास्टर डेटा सुरक्षित रहेगा)', () => {
         state.savedDatasets = [];
         state.savedPdfRecords = [];
         state.uploadedOriginalPdfs = [];
@@ -8829,6 +9104,8 @@
         renderAll();
         if (typeof renderOrigPdfSelector === 'function') renderOrigPdfSelector();
         showToast('🗑️ सेव्ड वॉल्ट का पूरा डेटा सफलतापूर्वक डिलीट हो गया!', 'success');
+          idbSet('vault_datasets', []); idbSet('vault_pdfs', []); persistVault();
+        });
       });
       document.getElementById('btn-close-reset-modal').addEventListener('click', closeReset);
       document.getElementById('btn-cancel-reset-modal').addEventListener('click', closeReset);
@@ -9381,7 +9658,10 @@
       });
       document.getElementById('btn-merge-modes-none')?.addEventListener('click', () => {
         state.merge.modes = [];
+        state.merge.userTouched = true;
+        state.merge.selectedCols = [];
         renderMergeView();
+        showToast('सभी रिपोर्ट प्रकार हटा दिए गए।', 'info');
       });
       document.getElementById('merge-chk-anubhag')?.addEventListener('change', (e) => {
         state.merge.showAnubhag = e.target.checked;
@@ -9427,9 +9707,26 @@
         if (el) el.scrollBy({ left: 340, behavior: 'smooth' });
       });
       document.getElementById('btn-merge-clear-all')?.addEventListener('click', () => {
+        const had = (state.merge.selectedCols || []).length;
         state.merge.userTouched = true;
         state.merge.selectedCols = [];
         renderMergeView();
+        showToast(had ? 'सभी कॉलम टिक हटा दिए गए।' : 'कोई कॉलम टिक नहीं था (सभी PDF फ़ाइलें हटाने के लिए "🗑️ सभी PDF हटाएँ" दबाएँ)।', 'info');
+      });
+      document.getElementById('btn-merge-delete-all-pdfs')?.addEventListener('click', () => {
+        const eligible = getMergeEligibleDatasets();
+        if (!eligible.length) { showToast('सूची में हटाने के लिए कोई PDF नहीं है।', 'info'); return; }
+        const hideIds = eligible.map(d => d.id);
+        state.merge.hiddenDsIds = [...new Set([...(state.merge.hiddenDsIds || []), ...hideIds])];
+        state.merge.userTouched = true;
+        state.merge.selectedCols = (state.merge.selectedCols || []).filter(x => !hideIds.includes(x.dsId));
+        renderMergeView();
+        showToast(`${hideIds.length} PDF को केवल इस सूची से हटाया गया (क्लाउड व ऑटो-सेव में सुरक्षित हैं)।`, 'success');
+      });
+      document.getElementById('btn-merge-restore-hidden')?.addEventListener('click', () => {
+        state.merge.hiddenDsIds = [];
+        renderMergeView();
+        showToast('सभी छिपी PDF वापस सूची में आ गईं!', 'success');
       });
       document.getElementById('quick-upload-113')?.addEventListener('change', async (e) => {
         if (e.target.files && e.target.files.length) {
