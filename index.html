@@ -12,6 +12,19 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <script>
+    // Global Runtime Guard (prevents sandbox/iframe/CDN noise popups)
+    window.addEventListener('error', function(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (window.console && e) console.warn('Handled UI error:', e.message || e);
+      return true;
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (window.console && e) console.warn('Handled async rejection:', e.reason);
+      return true;
+    });
+  </script>
+  <script>
     // EARLY PWA CAPTURE (Runs before CDN scripts so Chrome/Android/Windows beforeinstallprompt is NEVER missed!)
     window.__deferredPwaPrompt = null;
     window.__swReg = null;
@@ -1063,7 +1076,26 @@
 
     <!-- TAB 2: 113 CENTERS (ALL / FILTERED) -->
     <section id="view-centers" class="hidden space-y-3">
-      <div id="vault-switcher-centers" class="inline-vault-bar"></div>
+      <div id="centers-multi-panel" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs sm:text-[13px] font-extrabold text-emerald-950">📚 113 उपार्जन केन्द्र — मल्टी PDF मर्ज व कॉलम चयन</span>
+            <span id="centers-multi-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">0 PDF • 0 कॉलम</span>
+            <div id="centers-vault-dd-wrap" class="inline-block"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-c113-scroll-l" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">◀ बाएँ</button>
+            <button id="btn-c113-scroll-r" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">दाएँ ▶</button>
+            <button id="btn-c113-pick-one" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300">हर PDF से 1-1 कॉलम</button>
+            <button id="btn-c113-pick-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white">✓ सभी चुनें</button>
+            <button id="btn-c113-pick-none" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300">सभी टिक हटाएँ</button>
+            <button id="btn-c113-toggle-body" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">▾ छुपाएँ</button>
+          </div>
+        </div>
+        <div id="centers-multi-body" class="space-y-2">
+          <div id="centers-multi-cards" class="flex gap-2.5 overflow-x-auto pb-1.5 snap-x"></div>
+        </div>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1071,6 +1103,7 @@
             <p id="centers-sub" class="text-xs text-slate-500"></p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-centers-preview" type="button" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="सक्रिय 113 केन्द्र डेटा का प्रीव्यू देखें">👁️ प्रीव्यू</button>
             <button id="btn-centers-pdf" class="text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
               <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF डाउनलोड
             </button>
@@ -1107,11 +1140,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 shadow-xs flex flex-wrap items-center gap-2">
-        <span class="text-[11px] font-bold text-emerald-900 shrink-0">हेडिंग फ़िल्टर:</span>
-        <div id="centers-heading-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
-        <button id="btn-centers-head-all" class="text-[11px] font-semibold text-emerald-700 underline shrink-0">सभी कॉलम</button>
-      </div>
+      <div id="centers-order-filter-wrap" class="bg-white rounded-xl border border-slate-200 px-3.5 py-2 shadow-xs flex flex-wrap items-center gap-2"></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div id="table-centers-wrap" class="table-wrap max-h-[68vh]"></div>
       </div>
@@ -2143,12 +2172,12 @@
         }
       });
 
-      document.getElementById("btn-toggle-pwd").addEventListener("click", () => {
+      document.getElementById("btn-toggle-pwd")?.addEventListener("click", () => {
         const inp = document.getElementById("login-pwd");
         inp.type = inp.type === "password" ? "text" : "password";
       });
 
-      document.getElementById("login-form").addEventListener("submit", async (e) => {
+      document.getElementById("login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const uid = document.getElementById("login-uid").value.trim().toLowerCase();
         const pwd = document.getElementById("login-pwd").value.trim();
@@ -2177,14 +2206,14 @@
         document.getElementById("cp-new-pwd").value = "";
         pwdModal.classList.remove("hidden");
       });
-      document.getElementById("btn-close-pwd-modal").addEventListener("click", closePwdModal);
-      document.getElementById("btn-cancel-pwd-modal").addEventListener("click", closePwdModal);
+      document.getElementById("btn-close-pwd-modal")?.addEventListener("click", closePwdModal);
+      document.getElementById("btn-cancel-pwd-modal")?.addEventListener("click", closePwdModal);
       document.getElementById("btn-logout-app")?.addEventListener("click", () => {
         lockAppShell();
         showToast("ऐप सुरक्षित रूप से लॉगआउट हो गया है।", "info");
       });
 
-      document.getElementById("change-pwd-form").addEventListener("submit", async (e) => {
+      document.getElementById("change-pwd-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const oldPwd = document.getElementById("cp-old").value.trim();
         const newUid = document.getElementById("cp-new-uid").value.trim().toLowerCase();
@@ -2789,6 +2818,7 @@
         .replace(/(?:^|(?<=\s|\())(?:प्|प्र|ा)?रं\s*भ(?=\s|$|\)|:|;|,|\.|\-)/g, 'प्रारंभ')
         .replace(/(?:^|(?<=\s|\())क\s*द्र(?=\s|$|\)|:|;|,|\.|\-)/g, 'केन्द्र')
         .replace(/(?:^|(?<=\s|\())क\s*द्रों(?=\s|$|\)|:|;|,|\.|\-)/g, 'केन्द्रों')
+        .replace(/म\.\s*े\s*ट\s*न|म\.\s*\u0947\s*ट\s*न/g, 'मे.टन')
         .replace(/मे\s+टन/g, 'मे.टन')
         .replace(/मे\.?\s*ट\s*न/g, 'मे.टन')
         .replace(/व(?:\s|\u0930\u094D|\u0930|\u094D)*ष(?:\s|\u0930\u094D|\u0930|\u094D|\u093F)*व(?:\s|\u093F)*ग\s*त/g, 'वर्ष विगत')
@@ -3343,31 +3373,27 @@
     // 3. DEFAULT DATASETS, VAULT & APP STATE
     // =========================================================
     function buildDefault113Dataset() {
+      const cleanRows = (SAMPLE_113 || []).map(r => ({
+        kendra: r.kendra || '',
+        anubhag: r.anubhag || '',
+        tahsil: r.tahsil || ''
+      }));
       return {
         id: 'default-113',
         isDefaultMaster: true,
         mode: '113',
-        title: 'वर्ष 2026-27 धान उपार्जन KPI रिपोर्ट (रिपोर्ट क्रं. 5)',
-        dateStr: 'दिनांक :- 09/12/2026 की स्थिति में (धान मात्रा मे.टन में)',
-        sourceName: 'डिफ़ॉल्ट 113 केन्द्र KPI (09/12/2026)',
-        savedAt: 'डिफ़ॉल्ट मास्टर',
-        matchedCount: 113,
+        title: '113 उपार्जन केन्द्र (जिला मुंगेली)',
+        dateStr: 'सभी अनुभाग • सभी तहसील • सभी उपार्जन केन्द्र',
+        sourceName: '113 उपार्जन केन्द्र सूची (मास्टर)',
+        savedAt: 'मास्टर सूची',
+        matchedCount: cleanRows.length,
         columns: [
           { key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false },
           { key: 'anubhag', label: 'अनुभाग', isNumeric: false },
-          { key: 'tahsil', label: 'तहसील', isNumeric: false },
-          { key: 'aavak', label: 'दिनांक की आवक (मे.टन)', isNumeric: true },
-          { key: 'kulKharidi', label: 'कुल खरीदी (मे.टन)', isNumeric: true },
-          { key: 'gatVarshQty', label: 'उपार्जित मात्रा (मे.टन)', group: 'गत वर्ष की तुलना में चयनित अवधि तक', isNumeric: true },
-          { key: 'gatVarshPct', label: 'उपार्जन का प्रतिशत', group: 'गत वर्ष की तुलना में चयनित अवधि तक', isNumeric: true, isPercent: true, ratioNum: 'kulKharidi', ratioDen: 'gatVarshQty' },
-          { key: 'panjikrit', label: 'कुल पंजीयन संख्या', group: 'पंजीकृत किसान', isNumeric: true, isInt: true },
-          { key: 'bechneWale', label: 'धान बेचने वाले किसान', group: 'पंजीकृत किसान', isNumeric: true, isInt: true },
-          { key: 'bechnePct', label: 'बेचने वाले %', group: 'पंजीकृत किसान', isNumeric: true, isPercent: true, ratioNum: 'bechneWale', ratioDen: 'panjikrit' },
-          { key: 'millerPct', label: 'मिलर्स द्वारा उठाव %', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true },
-          { key: 'sangrahanPct', label: 'संग्रहण केन्द्र जारी %', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true },
-          { key: 'kulUthavPct', label: 'कुल उठाव %', group: 'उठाव (कुल खरीदी से प्रतिशत)', isNumeric: true, isPercent: true }
+          { key: 'tahsil', label: 'तहसील', isNumeric: false }
         ],
-        rows: SAMPLE_113.map(r => ({ ...r }))
+        rows: cleanRows,
+        metaLines: []
       };
     }
 
@@ -6422,6 +6448,7 @@
             <label class="col-dd-item cursor-pointer ${active ? '' : 'opacity-65'}">
               <input type="checkbox" data-sum-ds-chk="${esc(ds.id)}" ${active ? 'checked' : ''} />
               <span class="flex-1 text-[11.5px] leading-snug font-semibold text-slate-800">${esc(cleanName)}</span>
+              <button type="button" data-preview-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 shrink-0" title="प्रीव्यू देखें">👁️ प्रीव्यू</button>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${nCols} कॉलम</span>
             </label>
           `;
@@ -6534,6 +6561,8 @@
                     <button type="button" data-sum-ds-all="${esc(ds.id)}" class="text-emerald-700 hover:underline">सभी चुनें</button>
                     <span class="text-slate-300">|</span>
                     <button type="button" data-sum-ds-none="${esc(ds.id)}" class="text-amber-700 hover:underline">टिक हटाएँ</button>
+                      <span class="text-slate-300">|</span>
+                      <button type="button" data-preview-ds="${esc(ds.id)}" class="text-indigo-700 font-bold hover:underline" title="प्रीव्यू देखें">👁️ प्रीव्यू</button>
                       <span class="text-slate-300">|</span>
                       <button type="button" data-sum-ds-del="${esc(ds.id)}" class="text-rose-600 font-bold hover:underline">🗑️ हटाएँ</button>
                   </div>
@@ -7356,30 +7385,37 @@
             const fileLabel = fixShudhHindiText(ds.sourceName || ds.title || `PDF ${idx + 1}`);
             const titleLabel = fixShudhHindiText(ds.title || '');
             return `
-              <div class="rounded-xl border ${cardCls} overflow-hidden shrink-0 w-[85vw] sm:w-[330px] md:w-[350px] snap-start shadow-xs">
-                <div class="px-3 py-2 flex items-center justify-between gap-2 bg-white/95 border-b border-slate-200/70">
-                  <div class="min-w-0 flex items-center gap-1.5">
+              <div class="rounded-xl border ${cardCls} overflow-hidden shrink-0 w-[90vw] sm:w-[365px] md:w-[395px] snap-start shadow-xs">
+                <div class="px-3 py-2.5 bg-white/95 border-b border-slate-200/80 space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[12.5px] font-extrabold text-slate-900 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="${esc(getPdfDisplayHeading(ds))}">${esc(getPdfDisplayHeading(ds))}</div>
+                      <div class="text-[10.5px] text-slate-500 truncate mt-0.5" title="${esc(fileLabel)}">${esc(fileLabel)} ${ds.dateStr ? '• ' + esc(fixShudhHindiText(ds.dateStr)) : ''}</div>
+                    </div>
+                    <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${pickedCount ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}">${pickedCount}/${dataCols.length}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
                     ${typeBadge}
-                    <div class="min-w-0">
-                      <div class="text-xs font-extrabold text-slate-900 truncate" title="${esc(getPdfDisplayHeading(ds))}">${esc(getPdfDisplayHeading(ds))}</div>
-                      <div class="text-[10px] text-slate-500 truncate" title="${esc(fileLabel)}">${esc(fileLabel)} ${ds.dateStr ? '• ' + esc(fixShudhHindiText(ds.dateStr)) : ''}</div>
+                    <div class="flex flex-wrap items-center gap-1">
+                      <button type="button" data-merge-all-ds="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800" title="इस PDF के सभी कॉलम चुनें">सब</button>
+                      <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 hover:bg-amber-200" title="इस PDF के कॉलम टिक हटाएँ">टिक हटाएँ</button>
+                      <button type="button" data-preview-ds="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200" title="इस PDF का डेटा व हेडिंग प्रीव्यू देखें">👁️ प्रीव्यू</button>
+                      <button type="button" data-merge-del-ds="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700" title="इस PDF फ़ाइल को सूची से हटाएँ">🗑️ हटाएँ</button>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pickedCount ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}">${pickedCount}/${dataCols.length}</span>
-                    <button type="button" data-merge-all-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800" title="इस PDF के सभी कॉलम चुनें">सब</button>
-                    <button type="button" data-merge-none-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 hover:bg-amber-200" title="इस PDF के कॉलम टिक हटाएँ">टिक हटाएँ</button>
-                    <button type="button" data-merge-del-ds="${esc(ds.id)}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700" title="इस PDF फ़ाइल को पूरी तरह हटाएँ / डिलीट करें">🗑️ हटाएँ</button>
-                  </div>
                 </div>
-                <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto bg-white/60">
+                <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto bg-white/60">
                   ${dataCols.map(c => {
                     const uid = `${ds.id}::${c.key}`;
                     const checked = selUidSet.has(uid);
+                    const grpHint = [c.superGroup, c.group].filter(Boolean).map(fixShudhHindiText).join(' → ');
                     return `
                       <label class="flex items-start gap-2 px-2 py-1.5 rounded-lg border text-[11px] cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
                         <input type="checkbox" data-merge-col-uid="${esc(uid)}" data-merge-ds="${esc(ds.id)}" data-merge-key="${esc(c.key)}" ${checked ? 'checked' : ''} class="mt-0.5 accent-emerald-700 shrink-0" />
-                        <span class="leading-snug">${esc(fixShudhHindiText(c.label || c.key))}</span>
+                        <span class="leading-snug min-w-0">
+                          ${grpHint ? `<span class="block text-[9.5px] font-semibold text-emerald-700/90 leading-tight mb-0.5">${esc(grpHint)}</span>` : ''}
+                          <span class="block">${esc(fixShudhHindiText(c.label || c.key))}</span>
+                        </span>
                       </label>
                     `;
                   }).join('')}
@@ -7412,7 +7448,9 @@
               const dsId = btn.dataset.mergeAllDs;
               const ds = data.dsList.find(d => d.id === dsId);
               if (!ds) return;
-              (ds.columns || []).filter(c => c.isNumeric).forEach(c => {
+              const picked = Array.isArray(pickedMap[ds.id]) ? pickedMap[ds.id] : [];
+        const allowSet = new Set(picked);
+        (ds.columns || []).filter(c => c.isNumeric && allowSet.has(c.key)).forEach(c => {
                 const uid = `${ds.id}::${c.key}`;
                 if (!state.merge.selectedCols.some(x => x.uid === uid)) {
                   state.merge.selectedCols.push({ uid, dsId: ds.id, colKey: c.key });
@@ -7852,6 +7890,7 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button data-vault-load="${ds.id}" class="vault-load-btn text-[11px] font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg">खोलें</button>
+              <button type="button" data-preview-ds="${ds.id}" class="text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-2.5 py-1.5 rounded-lg transition" title="इस PDF का डेटा प्रीव्यू देखें">👁️ प्रीव्यू</button>
               <button data-vault-del="${ds.id}" class="vault-del-btn text-[11px] font-bold bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-300 px-2.5 py-1.5 rounded-lg transition" title="वॉल्ट से डिलीट करें">🗑️ डिलीट</button>
             </div>
           </div>
@@ -7895,6 +7934,497 @@
       return sortRows(rows, sortCol, sortDir, state.ds113.columns);
     }
 
+    function renderCentersSelectedOnlyFilter(d) {
+      const wrap = document.getElementById('centers-heading-chips');
+      const cntEl = document.getElementById('centers-sel-head-count');
+      if (!wrap) return;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const visCols = filterColumnsByHeadings(d.columns || [], state.selectedHeads113, true);
+      const dataVisCols = visCols.filter(c => c.isNumeric);
+      if (cntEl) cntEl.textContent = `${dataVisCols.length} कॉलम चयनित`;
+
+      if (!dataVisCols.length) {
+        wrap.innerHTML = '<div class="text-[11px] text-slate-500">कोई संख्यात्मक कॉलम चयनित नहीं है। ऊपर <strong>"👁️ प्रीव्यू से कॉलम चुनें"</strong> दबाकर केवल ज़रूरी कॉलम टिक करें।</div>';
+        return;
+      }
+
+      wrap.innerHTML = dataVisCols.map((c, idx) => {
+        const lbl = fixShudhHindiText([c.superGroup, c.group, c.label].filter(Boolean).join(' → '));
+        return `
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-950 border border-emerald-300 shadow-2xs">
+            <span class="font-extrabold text-emerald-800">${idx + 1}.</span>
+            <span class="leading-tight">${esc(lbl)}</span>
+            <button type="button" data-centers-rm-col="${esc(c.key)}" class="ml-0.5 w-4 h-4 rounded-full bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 font-bold text-[10px] leading-none flex items-center justify-center transition" title="इस कॉलम को हटाएँ">×</button>
+          </span>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-centers-rm-col]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const colKey = btn.getAttribute('data-centers-rm-col');
+          if (d._isMultiMerged113) {
+            // Remove directly from source PDF's multi113PickedCols so it disappears completely!
+            const m = /^m113_(\d+)_(.+)$/.exec(colKey);
+            if (m) {
+              const all113Map = new Map((state.savedDatasets || []).filter(x => x && x.mode === '113').map(x => [x.id, x]));
+              const chosenArr = getMulti113Ids().map(id => all113Map.get(id)).filter(Boolean);
+              const srcDs = chosenArr[Number(m[1])];
+              const origKey = m[2];
+              if (srcDs) {
+                if (!state.multi113PickedCols) state.multi113PickedCols = {};
+                const curList = Array.isArray(state.multi113PickedCols[srcDs.id])
+                  ? [...state.multi113PickedCols[srcDs.id]]
+                  : (srcDs.columns || []).filter(c => c.isNumeric).map(c => c.key);
+                const nextList = curList.filter(k => k !== origKey);
+                if (nextList.length > 0) {
+                  state.multi113PickedCols[srcDs.id] = nextList;
+                } else {
+                  delete state.multi113PickedCols[srcDs.id];
+                  state.multi113Ids = getMulti113Ids().filter(id => id !== srcDs.id);
+                }
+                rebuildActive113FromMultiSelect();
+              }
+            }
+          } else {
+            const colObj = (d.columns || []).find(c => c.key === colKey);
+            if (colObj) {
+              const hName = typeof getColHeadingKey === 'function' ? getColHeadingKey(colObj) : colObj.label;
+              const cur = (state.selectedHeads113 || []).filter(x => x.startsWith('HIDE::'));
+              if (!cur.includes('HIDE::' + hName)) state.selectedHeads113 = [...cur, 'HIDE::' + hName];
+            }
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderCentersMultiCards() {
+      const panel = document.getElementById('centers-multi-panel');
+      const cardsEl = document.getElementById('centers-multi-cards');
+      const badgeEl = document.getElementById('centers-multi-badge');
+      if (!panel || !cardsEl) return;
+
+      const list = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      if (!list.length) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const selIds = new Set(getMulti113Ids());
+      if (!state.multi113PickedCols) state.multi113PickedCols = {};
+
+      let totalPickedCols = 0;
+      let totalSelPdfs = 0;
+      const cardBorders = ['border-emerald-300 bg-emerald-50/40', 'border-sky-300 bg-sky-50/40', 'border-amber-300 bg-amber-50/40', 'border-violet-300 bg-violet-50/40'];
+
+      const html = list.map((ds, idx) => {
+        const dataCols = (ds.columns || []).filter(c => c.isNumeric);
+        const isDsSelected = selIds.has(ds.id);
+        const pickedArr = Array.isArray(state.multi113PickedCols[ds.id])
+          ? state.multi113PickedCols[ds.id]
+          : [];
+        const pickedSet = new Set(isDsSelected ? pickedArr : []);
+        const pickedCnt = dataCols.filter(c => pickedSet.has(c.key)).length;
+        if (pickedCnt > 0) { totalSelPdfs++; totalPickedCols += pickedCnt; }
+
+        const bCls = cardBorders[idx % cardBorders.length];
+        const titleTxt = fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(ds) : (ds.title || ds.sourceName || 'रिपोर्ट'));
+        const fileTxt = fixShudhHindiText(ds.sourceName || ds.title || '');
+        const dateTxt = ds.dateStr ? ' • ' + fixShudhHindiText(ds.dateStr) : '';
+
+        return `
+          <div class="rounded-xl border ${bCls} overflow-hidden shrink-0 w-[90vw] sm:w-[365px] md:w-[395px] snap-start shadow-xs">
+            <div class="px-3 py-2.5 bg-white/95 border-b border-slate-200/80 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[12.5px] font-extrabold text-slate-900 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="${esc(titleTxt)}">${esc(titleTxt)}</div>
+                  <div class="text-[10.5px] text-slate-500 truncate mt-0.5" title="${esc(fileTxt)}">${esc(fileTxt)}${esc(dateTxt)}</div>
+                </div>
+                <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${pickedCnt ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}">${pickedCnt}/${dataCols.length}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+                <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-700 text-white">113 केन्द्र</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" data-c113-all="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800">सब</button>
+                  <button type="button" data-c113-none="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 hover:bg-amber-200">टिक हटाएँ</button>
+                  <button type="button" data-preview-ds="${esc(ds.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200">👁️ प्रीव्यू</button>
+                </div>
+              </div>
+            </div>
+            <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto bg-white/60">
+              ${dataCols.map(c => {
+                const checked = pickedSet.has(c.key);
+                const grpHint = [c.superGroup, c.group].filter(Boolean).map(fixShudhHindiText).join(' → ');
+                return `
+                  <label class="flex items-start gap-2 px-2 py-1.5 rounded-lg border text-[11px] cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+                    <input type="checkbox" data-c113-chk-ds="${esc(ds.id)}" data-c113-chk-key="${esc(c.key)}" ${checked ? 'checked' : ''} class="mt-0.5 accent-emerald-700 shrink-0" />
+                    <span class="leading-snug min-w-0">
+                      ${grpHint ? `<span class="block text-[9.5px] font-semibold text-emerald-700/90 leading-tight mb-0.5">${esc(grpHint)}</span>` : ''}
+                      <span class="block">${esc(fixShudhHindiText(c.label || c.key))}</span>
+                    </span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const prevScroll = cardsEl.scrollLeft;
+      cardsEl.innerHTML = html;
+      cardsEl.scrollLeft = prevScroll;
+
+      if (badgeEl) badgeEl.textContent = `${totalSelPdfs} PDF • ${totalPickedCols} कॉलम चयनित`;
+
+      // Render Vault Saved PDF Checkbox Dropdown (113-center PDFs)
+      const ddWrap = document.getElementById('centers-vault-dd-wrap');
+      if (ddWrap) {
+        const prevDd = ddWrap.querySelector('details.col-dd');
+        const wasOpen = prevDd ? prevDd.hasAttribute('open') : false;
+        const ddRows = list.map(ds => {
+          const dCols = (ds.columns || []).filter(c => c.isNumeric);
+          const isOn = selIds.has(ds.id) && Array.isArray(state.multi113PickedCols[ds.id]) && state.multi113PickedCols[ds.id].length > 0;
+          const pCnt = isOn ? state.multi113PickedCols[ds.id].length : 0;
+          const cleanName = fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(ds) : (ds.title || ds.sourceName || 'रिपोर्ट'));
+          const fileSub = fixShudhHindiText(ds.sourceName || '');
+          return `
+            <label class="col-dd-item cursor-pointer ${isOn ? 'bg-emerald-50 border-emerald-300' : ''}">
+              <input type="checkbox" data-cvdd-ds="${esc(ds.id)}" ${isOn ? 'checked' : ''} class="accent-emerald-700 shrink-0 cursor-pointer" />
+              <span class="flex-1 min-w-0 leading-snug">
+                <span class="block text-[11.5px] font-bold text-slate-800">${esc(cleanName)}</span>
+                ${fileSub && fileSub !== cleanName ? `<span class="block text-[10px] text-slate-500 truncate">${esc(fileSub)}</span>` : ''}
+              </span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${pCnt}/${dCols.length}</span>
+            </label>
+          `;
+        }).join('');
+
+        ddWrap.innerHTML = `
+          <details class="col-dd" ${wasOpen ? 'open' : ''}>
+            <summary style="padding:4px 10px;font-size:11px;min-width:175px;">
+              <span>📂 वॉल्ट PDF चुनें (${totalSelPdfs}/${list.length})</span>
+              <span style="font-size:10px;">▾</span>
+            </summary>
+            <div class="col-dd-menu">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                <span class="text-[11px] font-bold text-emerald-900">सेव्ड 113-केन्द्र PDF चुनें</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-cvdd-all="1" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
+                  <button type="button" data-cvdd-none="1" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
+                  <button type="button" data-cvdd-close="1" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 pl-1">✕</button>
+                </div>
+              </div>
+              <div class="space-y-0.5">${ddRows}</div>
+            </div>
+          </details>
+        `;
+
+        ddWrap.querySelectorAll('input[data-cvdd-ds]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const dsId = cb.getAttribute('data-cvdd-ds');
+            const dsObj = list.find(x => x.id === dsId);
+            if (!dsObj) return;
+            if (!state.multi113PickedCols) state.multi113PickedCols = {};
+            const mSet = new Set(getMulti113Ids());
+            if (cb.checked) {
+              mSet.add(dsId);
+              if (!Array.isArray(state.multi113PickedCols[dsId]) || !state.multi113PickedCols[dsId].length) {
+                state.multi113PickedCols[dsId] = (dsObj.columns || []).filter(c => c.isNumeric).map(c => c.key);
+              }
+            } else {
+              mSet.delete(dsId);
+              delete state.multi113PickedCols[dsId];
+            }
+            state.multi113Ids = Array.from(mSet);
+            state.selectedHeads113 = [];
+            state.colOrder113 = [];
+            rebuildActive113FromMultiSelect();
+            renderAll();
+          });
+        });
+        ddWrap.querySelector('[data-cvdd-all]')?.addEventListener('click', () => {
+          state.multi113Ids = list.map(d => d.id);
+          state.multi113PickedCols = {};
+          list.forEach(d => {
+            state.multi113PickedCols[d.id] = (d.columns || []).filter(c => c.isNumeric).map(c => c.key);
+          });
+          state.selectedHeads113 = [];
+          state.colOrder113 = [];
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+        ddWrap.querySelector('[data-cvdd-none]')?.addEventListener('click', () => {
+          state.multi113Ids = [];
+          state.multi113PickedCols = {};
+          state.selectedHeads113 = [];
+          state.colOrder113 = [];
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+        ddWrap.querySelector('[data-cvdd-close]')?.addEventListener('click', () => {
+          ddWrap.querySelector('details.col-dd')?.removeAttribute('open');
+        });
+      }
+
+      cardsEl.querySelectorAll('input[data-c113-chk-ds]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const dsId = cb.getAttribute('data-c113-chk-ds');
+          const key = cb.getAttribute('data-c113-chk-key');
+          const dsObj = list.find(x => x.id === dsId);
+          if (!dsObj) return;
+          if (!state.multi113PickedCols) state.multi113PickedCols = {};
+          const mSet = new Set(getMulti113Ids());
+          const baseKeys = Array.isArray(state.multi113PickedCols[dsId])
+            ? [...state.multi113PickedCols[dsId]]
+            : [];
+          const nextSet = new Set(baseKeys);
+          if (cb.checked) nextSet.add(key);
+          else nextSet.delete(key);
+
+          if (nextSet.size > 0) {
+            mSet.add(dsId);
+            state.multi113PickedCols[dsId] = (dsObj.columns || []).filter(c => c.isNumeric && nextSet.has(c.key)).map(c => c.key);
+          } else {
+            mSet.delete(dsId);
+            delete state.multi113PickedCols[dsId];
+          }
+          state.multi113Ids = Array.from(mSet);
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+      });
+
+      cardsEl.querySelectorAll('button[data-c113-all]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dsId = btn.getAttribute('data-c113-all');
+          const dsObj = list.find(x => x.id === dsId);
+          if (!dsObj) return;
+          if (!state.multi113PickedCols) state.multi113PickedCols = {};
+          const mSet = new Set(getMulti113Ids());
+          mSet.add(dsId);
+          state.multi113Ids = Array.from(mSet);
+          state.multi113PickedCols[dsId] = (dsObj.columns || []).filter(c => c.isNumeric).map(c => c.key);
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+      });
+
+      cardsEl.querySelectorAll('button[data-c113-none]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dsId = btn.getAttribute('data-c113-none');
+          if (state.multi113PickedCols) delete state.multi113PickedCols[dsId];
+          state.multi113Ids = getMulti113Ids().filter(id => id !== dsId);
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+      });
+    }
+
+    function renderCentersOrderFilterDropdown(d) {
+      const wrap = document.getElementById('centers-order-filter-wrap');
+      if (!wrap) return;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const all113 = (state.savedDatasets || []).filter(x => x && x.mode === '113');
+
+      if (!all113.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+
+      const prevScrollEl = document.getElementById('c113-hf-scroll');
+      const prevHfScroll = prevScrollEl ? prevScrollEl.scrollTop : 0;
+      const wasOpen = !!state.multi113HfOpen;
+
+      // Exact same model as Multi-PDF Merge (merge-hf-details):
+      // availCols = all numeric columns across uploaded 113-center PDFs
+      const availCols = [];
+      all113.forEach(ds => {
+        const pdfNm = fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(ds) : (ds.title || ds.sourceName || 'रिपोर्ट'));
+        (ds.columns || []).filter(c => c.isNumeric).forEach(c => {
+          const uid = ds.id + '::' + c.key;
+          const subG = [c.superGroup, c.group].filter(Boolean).map(fixShudhHindiText).join(' — ');
+          const lbl = fixShudhHindiText(c.label || c.key);
+          const fullLbl = (subG && !lbl.includes(subG)) ? `${subG} — ${lbl}` : lbl;
+          availCols.push({ uid, dsId: ds.id, colKey: c.key, pdfNm, fullLbl });
+        });
+      });
+
+      if (!availCols.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+
+      // curSel = ONLY the exact columns ticked in multi113PickedCols (in exact 1,2,3... order)
+      const orderedUids = syncMulti113OrderFromPicked();
+      const availByUid = new Map(availCols.map(a => [a.uid, a]));
+      const curSel = orderedUids.map(uid => availByUid.get(uid)).filter(Boolean);
+      const selPosMap = new Map(curSel.map((s, idx) => [s.uid, idx]));
+      const totalSel = curSel.length;
+
+      // Selected items FIRST (in exact 1,2,3... order), followed by unselected items
+      const orderedAvail = [
+        ...curSel,
+        ...availCols.filter(a => !selPosMap.has(a.uid))
+      ];
+
+      wrap.innerHTML = `
+        <span class="text-[11px] font-bold text-slate-600">हेडिंग फ़िल्टर:</span>
+        <details id="c113-hf-details" class="col-dd" ${wasOpen ? 'open' : ''}>
+          <summary class="text-xs font-bold">
+            <span>📋 हेडिंग चुनें व क्रम (1, 2, 3...) — ${totalSel}/${availCols.length}</span>
+            <span>▾</span>
+          </summary>
+          <div class="col-dd-menu" style="width:min(480px, 94vw);">
+            <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200">
+              <span class="text-[11px] font-bold text-emerald-900">क्रमांक 1, 2, 3, 4 चुनें या टिक हटाएँ</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-c113hf-all" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
+                <button type="button" id="btn-c113hf-none" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
+                <button type="button" id="btn-c113hf-close" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200">बंद करें ×</button>
+              </div>
+            </div>
+            <div id="c113-hf-scroll" class="space-y-1 max-h-[300px] overflow-y-auto pr-0.5">
+              ${orderedAvail.map(item => {
+                const pos = selPosMap.has(item.uid) ? selPosMap.get(item.uid) : -1;
+                const checked = pos >= 0;
+                const maxOpts = Math.max(totalSel, pos + 1, 1);
+                const opts = checked
+                  ? Array.from({ length: maxOpts }, (_, n) => `<option value="${n}" ${n === pos ? 'selected' : ''}>${n + 1}</option>`).join('')
+                  : `<option value="">—</option>`;
+                return `
+                  <div class="col-dd-item ${checked ? 'bg-emerald-50/70 border-emerald-200' : 'opacity-80'}">
+                    <input type="checkbox" class="c113hf-chk accent-emerald-700 w-3.5 h-3.5 shrink-0 cursor-pointer" data-c113hf-uid="${esc(item.uid)}" data-c113hf-ds="${esc(item.dsId)}" data-c113hf-col="${esc(item.colKey)}" ${checked ? 'checked' : ''} />
+                    <select class="c113hf-pos-sel col-dd-order-sel shrink-0" data-c113hf-from="${pos}" ${checked ? '' : 'disabled'}>${opts}</select>
+                    <div class="min-w-0 flex-1 leading-tight">
+                      <div class="text-[9.5px] font-bold text-emerald-800 truncate" title="${esc(item.pdfNm)}">${esc(item.pdfNm)}</div>
+                      <div class="text-[11px] font-semibold text-slate-900 break-words" title="${esc(item.fullLbl)}">${esc(item.fullLbl)}</div>
+                    </div>
+                    ${checked ? `
+                      <div class="flex items-center gap-0.5 shrink-0">
+                        <button type="button" class="c113hf-mv px-1.5 py-0.5 text-[10px] font-bold rounded border border-slate-200 bg-white hover:bg-emerald-100" data-c113hf-mv="${pos}" data-dir="-1" ${pos === 0 ? 'disabled' : ''}>↑</button>
+                        <button type="button" class="c113hf-mv px-1.5 py-0.5 text-[10px] font-bold rounded border border-slate-200 bg-white hover:bg-emerald-100" data-c113hf-mv="${pos}" data-dir="1" ${pos === totalSel - 1 ? 'disabled' : ''}>↓</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </details>
+        <button type="button" id="btn-c113hf-quick-all" class="text-[11px] font-bold text-emerald-800 hover:underline">सभी कॉलम</button>
+      `;
+
+      const hfScrollEl = document.getElementById('c113-hf-scroll');
+      if (hfScrollEl && prevHfScroll > 0) hfScrollEl.scrollTop = prevHfScroll;
+      const det = document.getElementById('c113-hf-details');
+      det?.addEventListener('toggle', () => { state.multi113HfOpen = det.open; });
+
+      document.getElementById('btn-c113hf-close')?.addEventListener('click', () => {
+        state.multi113HfOpen = false;
+        if (det) det.open = false;
+      });
+
+      const selectAllAvail113 = (keepOpen) => {
+        state.multi113HfOpen = keepOpen;
+        const newPicked = {};
+        const newIds = [];
+        const newOrder = [];
+        all113.forEach(ds => {
+          const keys = (ds.columns || []).filter(c => c.isNumeric).map(c => c.key);
+          if (keys.length) {
+            newIds.push(ds.id);
+            newPicked[ds.id] = keys;
+            keys.forEach(k => newOrder.push(ds.id + '::' + k));
+          }
+        });
+        state.multi113Ids = newIds;
+        state.multi113PickedCols = newPicked;
+        state.multi113ColOrder = newOrder;
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+        rebuildActive113FromMultiSelect();
+        renderAll();
+      };
+
+      document.getElementById('btn-c113hf-all')?.addEventListener('click', () => selectAllAvail113(true));
+      document.getElementById('btn-c113hf-quick-all')?.addEventListener('click', () => selectAllAvail113(false));
+
+      document.getElementById('btn-c113hf-none')?.addEventListener('click', () => {
+        state.multi113HfOpen = true;
+        state.multi113Ids = [];
+        state.multi113PickedCols = {};
+        state.multi113ColOrder = [];
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+        rebuildActive113FromMultiSelect();
+        renderAll();
+        showToast('सभी चयनित कॉलम हटा दिए गए।', 'info');
+      });
+
+      wrap.querySelectorAll('.c113hf-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          state.multi113HfOpen = true;
+          const uid = chk.dataset.c113hfUid;
+          const dsId = chk.dataset.c113hfDs;
+          const colKey = chk.dataset.c113hfCol;
+          if (!state.multi113PickedCols) state.multi113PickedCols = {};
+          if (!Array.isArray(state.multi113ColOrder)) state.multi113ColOrder = [];
+
+          if (chk.checked) {
+            if (!getMulti113Ids().includes(dsId)) state.multi113Ids = [...getMulti113Ids(), dsId];
+            const arr = Array.isArray(state.multi113PickedCols[dsId]) ? [...state.multi113PickedCols[dsId]] : [];
+            if (!arr.includes(colKey)) arr.push(colKey);
+            state.multi113PickedCols[dsId] = arr;
+            if (!state.multi113ColOrder.includes(uid)) state.multi113ColOrder.push(uid);
+          } else {
+            const arr = Array.isArray(state.multi113PickedCols[dsId]) ? state.multi113PickedCols[dsId].filter(k => k !== colKey) : [];
+            if (arr.length > 0) state.multi113PickedCols[dsId] = arr;
+            else {
+              delete state.multi113PickedCols[dsId];
+              state.multi113Ids = getMulti113Ids().filter(id => id !== dsId);
+            }
+            state.multi113ColOrder = state.multi113ColOrder.filter(u => u !== uid);
+          }
+          state.selectedHeads113 = [];
+          state.colOrder113 = [];
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+      });
+
+      wrap.querySelectorAll('.c113hf-pos-sel').forEach(selEl => {
+        selEl.addEventListener('change', () => {
+          const from = parseInt(selEl.dataset.c113hfFrom, 10);
+          const to = parseInt(selEl.value, 10);
+          if (isNaN(from) || isNaN(to) || from < 0) return;
+          state.multi113HfOpen = true;
+          const ord = syncMulti113OrderFromPicked();
+          const [moved] = ord.splice(from, 1);
+          ord.splice(to, 0, moved);
+          state.multi113ColOrder = ord;
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+      });
+
+      wrap.querySelectorAll('.c113hf-mv').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const from = parseInt(btn.dataset.c113hfMv, 10);
+          const to = from + parseInt(btn.dataset.dir, 10);
+          const ord = syncMulti113OrderFromPicked();
+          if (to < 0 || to >= ord.length) return;
+          state.multi113HfOpen = true;
+          const [moved] = ord.splice(from, 1);
+          ord.splice(to, 0, moved);
+          state.multi113ColOrder = ord;
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        });
+      });
+    }
+
     function renderCentersView() {
       const d = state.ds113;
       const anubhags = [...new Set(d.rows.map(r => r.anubhag).filter(Boolean))];
@@ -7914,12 +8444,13 @@
       populateSortDropdown('pack-sort-col', d.columns, state.f113.sortCol);
       document.getElementById('sort-dir-113-label').textContent = state.f113.sortDir === 'asc' ? 'आरोही (Asc) ↑' : 'अवरोही (Desc) ↓';
 
+      renderCentersMultiCards();
       const rows = getFiltered113Rows();
       document.getElementById('centers-heading').textContent = `${d.title} — ${rows.length} केन्द्र`;
       const extraM113 = (d.metaLines || []).filter(m => m && !d.title.includes(m) && !d.dateStr.includes(m)).join(' | ');
       document.getElementById('centers-sub').textContent = [d.dateStr, extraM113, state.f113.anubhag ? ('अनुभाग: ' + state.f113.anubhag) : '', state.f113.tahsil ? ('तहसील: ' + state.f113.tahsil) : ''].filter(Boolean).join(' | ');
 
-      renderHeadingChips('centers-heading-chips', d.columns, state.selectedHeads113, '113');
+      renderCentersOrderFilterDropdown(d);
       const visCols113 = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
       document.getElementById('table-centers-wrap').innerHTML = buildTableHTML(rows, visCols113, {
         sortCol: state.f113.sortCol,
@@ -8141,6 +8672,170 @@
       showToast(`फ़ाइल सक्रिय हुई: ${ds.sourceName}`, 'success');
     }
 
+    function getMulti113Ids() {
+      if (!Array.isArray(state.multi113Ids)) {
+        state.multi113Ids = [];
+        if (state.ds113 && state.ds113.id && !isDefaultMasterDataset(state.ds113) && !state.ds113._isMultiMerged113) {
+          state.multi113Ids = [state.ds113.id];
+        }
+      }
+      const validIds = new Set((state.savedDatasets || []).filter(d => d && d.mode === '113').map(d => d.id));
+      state.multi113Ids = state.multi113Ids.filter(id => validIds.has(id));
+      return state.multi113Ids;
+    }
+
+    function syncMulti113OrderFromPicked() {
+      const all113 = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      const byId = new Map(all113.map(d => [d.id, d]));
+      const pickedMap = state.multi113PickedCols || {};
+      const selIds = getMulti113Ids();
+      const validSet = new Set();
+      const naturalOrder = [];
+      selIds.forEach(id => {
+        const ds = byId.get(id);
+        if (!ds) return;
+        const pArr = Array.isArray(pickedMap[id]) ? pickedMap[id] : [];
+        const pSet = new Set(pArr);
+        (ds.columns || []).filter(c => c.isNumeric && pSet.has(c.key)).forEach(c => {
+          const uid = id + '::' + c.key;
+          validSet.add(uid);
+          naturalOrder.push(uid);
+        });
+      });
+      const existing = Array.isArray(state.multi113ColOrder) ? state.multi113ColOrder : [];
+      const kept = existing.filter(uid => validSet.has(uid));
+      const keptSet = new Set(kept);
+      naturalOrder.forEach(uid => { if (!keptSet.has(uid)) { kept.push(uid); keptSet.add(uid); } });
+      state.multi113ColOrder = kept;
+      return kept;
+    }
+
+    function rebuildActive113FromMultiSelect() {
+      const selIds = getMulti113Ids();
+      const all113 = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      const byId = new Map(all113.map(d => [d.id, d]));
+      const orderedUids = syncMulti113OrderFromPicked();
+
+      // Strictly collect ONLY columns explicitly ticked in multi113PickedCols
+      const chosenIdsWithCols = new Set(orderedUids.map(u => u.slice(0, u.indexOf('::'))));
+      const chosen = selIds.filter(id => chosenIdsWithCols.has(id)).map(id => byId.get(id)).filter(Boolean);
+
+      if (orderedUids.length === 0 || chosen.length === 0) {
+        state.ds113 = buildDefault113Dataset();
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+        return;
+      }
+
+      if (chosen.length === 1) {
+        const onlyDs = chosen[0];
+        const baseCols = (onlyDs.columns || []).filter(c => !c.isNumeric);
+        const numByKey = new Map((onlyDs.columns || []).filter(c => c.isNumeric).map(c => [c.key, c]));
+        const orderedNumCols = [];
+        orderedUids.forEach(uid => {
+          const sep = uid.indexOf('::');
+          const dId = uid.slice(0, sep);
+          const cKey = uid.slice(sep + 2);
+          if (dId === onlyDs.id && numByKey.has(cKey)) {
+            orderedNumCols.push(numByKey.get(cKey));
+          }
+        });
+        state.ds113 = {
+          ...onlyDs,
+          columns: [...baseCols, ...orderedNumCols]
+        };
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+        return;
+      }
+
+      // 2+ PDFs selected => merge ONLY explicitly ticked columns in exact multi113ColOrder!
+      const mergedCols = [
+        { key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false },
+        { key: 'anubhag', label: 'अनुभाग', isNumeric: false },
+        { key: 'tahsil', label: 'तहसील', isNumeric: false }
+      ];
+      const idxByDsId = new Map(chosen.map((ds, i) => [ds.id, i]));
+      const colMaps = []; // [{ ds, oldKey, newKey }]
+
+      orderedUids.forEach(uid => {
+        const sep = uid.indexOf('::');
+        const dId = uid.slice(0, sep);
+        const cKey = uid.slice(sep + 2);
+        const ds = byId.get(dId);
+        if (!ds || !idxByDsId.has(dId)) return;
+        const c = (ds.columns || []).find(col => col.isNumeric && col.key === cKey);
+        if (!c) return;
+        const idx = idxByDsId.get(dId);
+        const shortGroup = fixShudhHindiText(ds.title || ds.sourceName || ('पीडीएफ-' + (idx + 1)));
+        const newKey = `m113_${idx}_${c.key}`;
+        const origGrp = [c.superGroup, c.group].filter(Boolean).map(fixShudhHindiText).join(' — ');
+        mergedCols.push({
+          key: newKey,
+          label: fixShudhHindiText(c.label || c.key),
+          superGroup: shortGroup,
+          group: origGrp,
+          isNumeric: true,
+          isPercent: !!c.isPercent,
+          decimals: c.decimals
+        });
+        colMaps.push({ ds, oldKey: c.key, newKey });
+      });
+
+      const rowMap = new Map();
+      const ensureRow = (r) => {
+        const kNorm = normHi(r.kendra || '');
+        if (!kNorm) return null;
+        if (!rowMap.has(kNorm)) {
+          rowMap.set(kNorm, {
+            kendra: r.kendra || '',
+            anubhag: r.anubhag || '',
+            tahsil: r.tahsil || ''
+          });
+        } else {
+          const ex = rowMap.get(kNorm);
+          if (!ex.anubhag && r.anubhag) ex.anubhag = r.anubhag;
+          if (!ex.tahsil && r.tahsil) ex.tahsil = r.tahsil;
+        }
+        return rowMap.get(kNorm);
+      };
+
+      chosen.forEach(ds => (ds.rows || []).forEach(ensureRow));
+      const dsRowLookup = new Map();
+      chosen.forEach(ds => {
+        const m = new Map();
+        (ds.rows || []).forEach(r => {
+          const kn = normHi(r.kendra || '');
+          if (kn) m.set(kn, r);
+        });
+        dsRowLookup.set(ds.id, m);
+      });
+
+      const mergedRows = Array.from(rowMap.entries()).map(([kn, baseRow]) => {
+        const out = { ...baseRow };
+        colMaps.forEach(({ ds, oldKey, newKey }) => {
+          const srcRow = dsRowLookup.get(ds.id)?.get(kn);
+          out[newKey] = srcRow && srcRow[oldKey] !== undefined ? srcRow[oldKey] : null;
+        });
+        return out;
+      });
+
+      const latestDate = chosen.map(d => d.dateStr).filter(Boolean)[0] || '';
+      state.ds113 = {
+        id: 'multi_merged_113_' + chosen.map(d => d.id).join('_'),
+        _isMultiMerged113: true,
+        mode: '113',
+        title: '113 उपार्जन केन्द्र रिपोर्ट',
+        sourceName: chosen.map(d => fixShudhHindiText(d.sourceName || d.title)).join(' + '),
+        dateStr: latestDate,
+        metaLines: chosen.map(d => fixShudhHindiText(d.title || d.sourceName)),
+        columns: mergedCols,
+        rows: mergedRows
+      };
+      state.selectedHeads113 = [];
+      state.colOrder113 = [];
+    }
+
     function buildVaultSwitcherMarkup(mode, labelText) {
       const list = state.savedDatasets.filter(d => d.mode === mode);
       const activeDs = mode === '113' ? state.ds113 : state.ds33;
@@ -8165,18 +8860,29 @@
         return `<option value="${esc(ds.id)}" ${sel}>${esc(ds.sourceName)}${esc(dt)}</option>`;
       }).join('');
 
+      const multiIds113 = mode === '113' ? new Set(getMulti113Ids()) : null;
+      const pickedMap113 = mode === '113' ? (state.multi113PickedCols || {}) : null;
       const pillsHtml = list.map(ds => {
-        const isActive = ds.id === activeDs.id;
+        const pickedCnt113 = (mode === '113' && Array.isArray(pickedMap113[ds.id])) ? pickedMap113[ds.id].length : 0;
+        const isActive = mode === '113' ? (multiIds113.has(ds.id) && pickedCnt113 > 0) : (ds.id === activeDs.id);
         const cls = isActive
           ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm font-bold'
           : 'bg-white hover:bg-emerald-100 text-slate-800 border-emerald-200 font-medium';
+        const attr = mode === '113' ? `data-vault-multi113="${esc(ds.id)}"` : `data-vault-switch="${esc(ds.id)}"`;
         return `
-          <button type="button" data-vault-switch="${esc(ds.id)}" class="inline-vault-chip text-[11px] px-2.5 py-1 rounded-lg border whitespace-nowrap flex items-center gap-1 transition ${cls}" title="${esc(ds.sourceName)} ${ds.dateStr ? '| ' + esc(ds.dateStr) : ''}">
-            ${isActive ? '<span>✓</span>' : '<span class="opacity-60">📄</span>'}
-            <span class="max-w-[200px] truncate">${esc(ds.sourceName)}</span>
+          <button type="button" ${attr} class="inline-vault-chip text-[11px] px-2.5 py-1 rounded-lg border whitespace-nowrap flex items-center gap-1 shrink-0 transition ${cls}" title="${esc(fixShudhHindiText(ds.title || ds.sourceName))} ${ds.dateStr ? '| ' + esc(ds.dateStr) : ''}">
+            ${isActive ? '<span>✓</span>' : '<span class="opacity-70">+</span>'}
+            <span class="max-w-[200px] truncate">${esc(fixShudhHindiText(ds.sourceName || ds.title))}</span>
           </button>
         `;
       }).join('');
+
+      const multiCtrlHtml = mode === '113' ? `
+            <div class="flex flex-wrap items-center gap-1.5 ml-1">
+              <button type="button" data-multi113-all="1" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300">✓ सभी चुनें</button>
+              <button type="button" data-multi113-none="1" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300">✕ सभी हटाएँ</button>
+              ${multiIds113.size >= 2 ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">🔗 ${multiIds113.size} पीडीएफ मर्ज सक्रिय</span>` : ''}
+            </div>` : '';
 
       return `
         <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-2.5 sm:p-3 space-y-2 shadow-xs">
@@ -8186,6 +8892,7 @@
               <span>${labelText}</span>
               <span class="text-[10px] font-bold bg-emerald-700 text-white px-1.5 py-0.5 rounded-full">${list.length} सेव्ड</span>
             </div>
+            ${multiCtrlHtml}
             <select data-vault-select="${mode}" class="inline-vault-select text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800 max-w-full sm:max-w-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               ${optionsHtml}
             </select>
@@ -8217,7 +8924,7 @@
       renderMasterSummaryView();
       renderMergeView();
       renderVaultView();
-      renderCentersView();
+      try { renderCentersView(); } catch (e) { console.warn('renderCentersView err:', e); }
       renderAnubhagView();
       renderTahsilView();
       renderEkjaiView();
@@ -9567,7 +10274,7 @@
       });
 
       // Permission Modal Actions
-      document.getElementById('btn-perm-allow').addEventListener('click', () => {
+      document.getElementById('btn-perm-allow')?.addEventListener('click', () => {
         const perm = state.pendingPermission;
         if (!perm) return;
         const customName = document.getElementById('perm-custom-name').value.trim();
@@ -9592,7 +10299,7 @@
         }
       });
 
-      document.getElementById('btn-perm-deny').addEventListener('click', () => {
+      document.getElementById('btn-perm-deny')?.addEventListener('click', () => {
         const perm = state.pendingPermission;
         if (!perm) return;
         closePermissionModal();
@@ -9609,9 +10316,9 @@
       const resetModal = document.getElementById('reset-modal');
       const openReset = () => resetModal.classList.remove('hidden');
       const closeReset = () => resetModal.classList.add('hidden');
-      document.getElementById('btn-open-reset-modal').addEventListener('click', openReset);
-      document.getElementById('btn-reset-sample').addEventListener('click', openReset);
-      document.getElementById('btn-vault-reset').addEventListener('click', openReset);
+      document.getElementById('btn-open-reset-modal')?.addEventListener('click', openReset);
+      document.getElementById('btn-reset-sample')?.addEventListener('click', openReset);
+      document.getElementById('btn-vault-reset')?.addEventListener('click', openReset);
       document.getElementById('btn-vault-delete-all')?.addEventListener('click', () => {
         if (!state.savedDatasets.length && !state.savedPdfRecords.length && !(state.uploadedOriginalPdfs && state.uploadedOriginalPdfs.length)) {
           showToast('वॉल्ट पहले से खाली है।', 'info');
@@ -9638,11 +10345,11 @@
           idbSet('vault_datasets', []); idbSet('vault_pdfs', []); persistVault();
         });
       });
-      document.getElementById('btn-close-reset-modal').addEventListener('click', closeReset);
-      document.getElementById('btn-cancel-reset-modal').addEventListener('click', closeReset);
+      document.getElementById('btn-close-reset-modal')?.addEventListener('click', closeReset);
+      document.getElementById('btn-cancel-reset-modal')?.addEventListener('click', closeReset);
       resetModal.addEventListener('click', e => { if (e.target === resetModal) closeReset(); });
 
-      document.getElementById('btn-reset-113-only').addEventListener('click', () => {
+      document.getElementById('btn-reset-113-only')?.addEventListener('click', () => {
         state.ds113 = buildDefault113Dataset();
         state.savedDatasets = [state.ds113, ...state.savedDatasets.filter(d => d.mode !== '113')];
         persistVault();
@@ -9652,7 +10359,7 @@
         showToast('113 केन्द्र डेटा सफलतापूर्वक रीसेट हो गया।', 'success');
       });
 
-      document.getElementById('btn-reset-33-only').addEventListener('click', () => {
+      document.getElementById('btn-reset-33-only')?.addEventListener('click', () => {
         state.ds33 = buildDefault33Dataset();
         state.savedDatasets = [state.ds33, ...state.savedDatasets.filter(d => d.mode !== '33')];
         persistVault();
@@ -9662,7 +10369,7 @@
         showToast('33 जिले डेटा सफलतापूर्वक रीसेट हो गया।', 'success');
       });
 
-      document.getElementById('btn-reset-pdf-history').addEventListener('click', () => {
+      document.getElementById('btn-reset-pdf-history')?.addEventListener('click', () => {
         state.savedPdfRecords = [];
         persistVault();
         renderVaultView();
@@ -9670,7 +10377,7 @@
         showToast('सेव्ड PDF डाउनलोड रिकॉर्ड साफ़ कर दिए गए।', 'success');
       });
 
-      document.getElementById('btn-reset-full-vault').addEventListener('click', () => {
+      document.getElementById('btn-reset-full-vault')?.addEventListener('click', () => {
         try {
           localStorage.removeItem(STORAGE_KEY_VAULT);
           localStorage.removeItem(STORAGE_KEY_PDFS);
@@ -9707,7 +10414,7 @@
         }
       });
 
-      document.getElementById('view-vault').addEventListener('click', e => {
+      document.getElementById('view-vault')?.addEventListener('click', e => {
         const loadBtn = e.target.closest('.vault-load-btn');
         if (loadBtn) {
           const ds = state.savedDatasets.find(x => x.id === loadBtn.dataset.vaultLoad);
@@ -9752,13 +10459,13 @@
         }
       });
 
-      document.getElementById('btn-summary-pdf').addEventListener('click', () => {
+      document.getElementById('btn-summary-pdf')?.addEventListener('click', () => {
         generatePdfFromSections([buildSummaryPdfSection()], 'Mungeli_Combined_Summary_33_113.pdf', 'download', 'portrait');
       });
-      document.getElementById('btn-summary-share').addEventListener('click', () => {
+      document.getElementById('btn-summary-share')?.addEventListener('click', () => {
         generatePdfFromSections([buildSummaryPdfSection()], 'Mungeli_Combined_Summary_33_113.pdf', 'share', 'portrait');
       });
-      document.getElementById('btn-summary-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-summary-xlsx')?.addEventListener('click', () => {
         const d = state.ds113;
         const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
         const sheets = [
@@ -9772,16 +10479,16 @@
 
       // Quick upload button
       const fileInput = document.getElementById('file-input');
-      document.getElementById('btn-quick-upload').addEventListener('click', () => {
+      document.getElementById('btn-quick-upload')?.addEventListener('click', () => {
         switchTab('home');
         fileInput.click();
       });
-      document.getElementById('btn-choose-excel').addEventListener('click', (e) => {
+      document.getElementById('btn-choose-excel')?.addEventListener('click', (e) => {
         e.stopPropagation();
         fileInput.accept = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,.xlsx,.xls,.csv';
         fileInput.click();
       });
-      document.getElementById('btn-choose-pdf').addEventListener('click', (e) => {
+      document.getElementById('btn-choose-pdf')?.addEventListener('click', (e) => {
         e.stopPropagation();
         fileInput.accept = 'application/pdf,.pdf';
         fileInput.click();
@@ -9804,7 +10511,7 @@
       });
 
       // Multi-sheet loader
-      document.getElementById('btn-load-selected-sheet').addEventListener('click', () => {
+      document.getElementById('btn-load-selected-sheet')?.addEventListener('click', () => {
         if (!state.pendingWorkbook) return;
         const sheetName = document.getElementById('excel-sheet-select').value;
         const ws = state.pendingWorkbook.Sheets[sheetName];
@@ -9827,13 +10534,13 @@
       });
 
       // Paste processing
-      document.getElementById('btn-process-paste').addEventListener('click', handlePasteProcess);
-      document.getElementById('btn-clear-paste').addEventListener('click', () => {
+      document.getElementById('btn-process-paste')?.addEventListener('click', handlePasteProcess);
+      document.getElementById('btn-clear-paste')?.addEventListener('click', () => {
         document.getElementById('paste-area').value = '';
       });
 
       // Dataset switcher delegation on Home
-      document.getElementById('dataset-history-list').addEventListener('click', e => {
+      document.getElementById('dataset-history-list')?.addEventListener('click', e => {
         const btn = e.target.closest('.ds-switch-btn');
         if (!btn) return;
         const ds = state.savedDatasets.find(x => x.id === btn.dataset.dsId);
@@ -9853,15 +10560,15 @@
       });
 
       // 113 Centers Filters & Sort
-      document.getElementById('filter-search-113').addEventListener('input', e => { state.f113.search = e.target.value; renderCentersView(); });
-      document.getElementById('filter-anubhag-113').addEventListener('change', e => { state.f113.anubhag = e.target.value; state.f113.tahsil = ''; renderCentersView(); });
-      document.getElementById('filter-tahsil-113').addEventListener('change', e => { state.f113.tahsil = e.target.value; renderCentersView(); });
-      document.getElementById('sort-col-113').addEventListener('change', e => { state.f113.sortCol = e.target.value; renderCentersView(); });
-      document.getElementById('sort-dir-113').addEventListener('click', () => {
+      document.getElementById('filter-search-113')?.addEventListener('input', e => { state.f113.search = e.target.value; renderCentersView(); });
+      document.getElementById('filter-anubhag-113')?.addEventListener('change', e => { state.f113.anubhag = e.target.value; state.f113.tahsil = ''; renderCentersView(); });
+      document.getElementById('filter-tahsil-113')?.addEventListener('change', e => { state.f113.tahsil = e.target.value; renderCentersView(); });
+      document.getElementById('sort-col-113')?.addEventListener('change', e => { state.f113.sortCol = e.target.value; renderCentersView(); });
+      document.getElementById('sort-dir-113')?.addEventListener('click', () => {
         state.f113.sortDir = state.f113.sortDir === 'asc' ? 'desc' : 'asc';
         renderCentersView();
       });
-      document.getElementById('btn-reset-filters-113').addEventListener('click', () => {
+      document.getElementById('btn-reset-filters-113')?.addEventListener('click', () => {
         state.f113.search = '';
         state.f113.anubhag = '';
         state.f113.tahsil = '';
@@ -9870,57 +10577,57 @@
       });
 
       // Anubhag View Pills & Sort
-      document.getElementById('anubhag-pills').addEventListener('click', e => {
+      document.getElementById('anubhag-pills')?.addEventListener('click', e => {
         const btn = e.target.closest('.anubhag-pill');
         if (!btn) return;
         state.vAnubhag.selected = btn.dataset.anubhag;
         renderAnubhagView();
       });
-      document.getElementById('sort-col-anubhag').addEventListener('change', e => { state.vAnubhag.sortCol = e.target.value; renderAnubhagView(); });
-      document.getElementById('sort-dir-anubhag').addEventListener('click', () => {
+      document.getElementById('sort-col-anubhag')?.addEventListener('change', e => { state.vAnubhag.sortCol = e.target.value; renderAnubhagView(); });
+      document.getElementById('sort-dir-anubhag')?.addEventListener('click', () => {
         state.vAnubhag.sortDir = state.vAnubhag.sortDir === 'asc' ? 'desc' : 'asc';
         renderAnubhagView();
       });
 
       // Tahsil View Pills & Sort
-      document.getElementById('tahsil-pills').addEventListener('click', e => {
+      document.getElementById('tahsil-pills')?.addEventListener('click', e => {
         const btn = e.target.closest('.tahsil-pill');
         if (!btn) return;
         state.vTahsil.selected = btn.dataset.tahsil;
         renderTahsilView();
       });
-      document.getElementById('sort-col-tahsil').addEventListener('change', e => { state.vTahsil.sortCol = e.target.value; renderTahsilView(); });
-      document.getElementById('sort-dir-tahsil').addEventListener('click', () => {
+      document.getElementById('sort-col-tahsil')?.addEventListener('change', e => { state.vTahsil.sortCol = e.target.value; renderTahsilView(); });
+      document.getElementById('sort-dir-tahsil')?.addEventListener('click', () => {
         state.vTahsil.sortDir = state.vTahsil.sortDir === 'asc' ? 'desc' : 'asc';
         renderTahsilView();
       });
 
       // 33 Districts Search & Sort
-      document.getElementById('filter-search-33').addEventListener('input', e => { state.f33.search = e.target.value; renderDistrictsView(); });
-      document.getElementById('sort-col-33').addEventListener('change', e => { state.f33.sortCol = e.target.value; renderDistrictsView(); });
-      document.getElementById('sort-dir-33').addEventListener('click', () => {
+      document.getElementById('filter-search-33')?.addEventListener('input', e => { state.f33.search = e.target.value; renderDistrictsView(); });
+      document.getElementById('sort-col-33')?.addEventListener('change', e => { state.f33.sortCol = e.target.value; renderDistrictsView(); });
+      document.getElementById('sort-dir-33')?.addEventListener('click', () => {
         state.f33.sortDir = state.f33.sortDir === 'asc' ? 'desc' : 'asc';
         renderDistrictsView();
       });
 
       // Heading Filter Chip clicks (delegated on main)
-      document.getElementById('btn-sum-head-all').addEventListener('click', () => {
+      document.getElementById('btn-sum-head-all')?.addEventListener('click', () => {
         state.selectedHeads33 = [];
         state.selectedHeads113 = [];
         renderAll();
       });
-      document.getElementById('btn-sum-head-clear').addEventListener('click', () => {
+      document.getElementById('btn-sum-head-clear')?.addEventListener('click', () => {
         const h33 = getHeadingOptions(state.ds33.columns);
         const h113 = getHeadingOptions(state.ds113.columns);
         state.selectedHeads33 = h33.length ? [h33[0]] : [];
         state.selectedHeads113 = h113.length ? [h113[0]] : [];
         renderAll();
       });
-      document.getElementById('btn-centers-head-all').addEventListener('click', () => {
+      document.getElementById('btn-centers-head-all')?.addEventListener('click', () => {
         state.selectedHeads113 = [];
         renderAll();
       });
-      document.getElementById('btn-districts-head-all').addEventListener('click', () => {
+      document.getElementById('btn-districts-head-all')?.addEventListener('click', () => {
         state.selectedHeads33 = [];
         renderAll();
       });
@@ -10015,9 +10722,9 @@
         const sec = buildPdfSectionHtml(`${d.title} (${label.replace(/_/g, ' ')} — ${rows.length} केन्द्र)`, d.dateStr, getSortBadgeText(d.columns, state.f113.sortCol, state.f113.sortDir), tbl);
         generatePdfFromSections([sec], `Mungeli_${label}.pdf`, action, 'portrait');
       }
-      document.getElementById('btn-centers-pdf').addEventListener('click', () => exportCenters('download'));
-      document.getElementById('btn-centers-share').addEventListener('click', () => exportCenters('share'));
-      document.getElementById('btn-centers-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-centers-pdf')?.addEventListener('click', () => exportCenters('download'));
+      document.getElementById('btn-centers-share')?.addEventListener('click', () => exportCenters('share'));
+      document.getElementById('btn-centers-xlsx')?.addEventListener('click', () => {
         const rows = getFiltered113Rows();
         const cols = filterColumnsByHeadings(state.ds113.columns, state.selectedHeads113, true);
         const label = state.f113.tahsil ? `तहसील_${state.f113.tahsil}` : (state.f113.anubhag ? `अनुभाग_${state.f113.anubhag}` : '113_केन्द्र');
@@ -10033,16 +10740,16 @@
         const sec = buildPdfSectionHtml(`${d.title} — अनुभाग: ${a} (${rows.length} केन्द्र)`, d.dateStr, getSortBadgeText(d.columns, state.vAnubhag.sortCol, state.vAnubhag.sortDir), tbl);
         generatePdfFromSections([sec], `Anubhag_${a}.pdf`, action, 'portrait');
       }
-      document.getElementById('btn-anubhag-pdf').addEventListener('click', () => exportAnubhag('download'));
-      document.getElementById('btn-anubhag-share').addEventListener('click', () => exportAnubhag('share'));
-      document.getElementById('btn-anubhag-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-anubhag-pdf')?.addEventListener('click', () => exportAnubhag('download'));
+      document.getElementById('btn-anubhag-share')?.addEventListener('click', () => exportAnubhag('share'));
+      document.getElementById('btn-anubhag-xlsx')?.addEventListener('click', () => {
         const a = state.vAnubhag.selected;
         const d = state.ds113;
         const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const rows = sortRows(d.rows.filter(r => r.anubhag === a), state.vAnubhag.sortCol, state.vAnubhag.sortDir, d.columns);
         exportExcelWorkbook([{ name: `अनुभाग_${a}`, sectionTitle: `अनुभाग: ${a} (${rows.length} केन्द्र)`, columns: visCols, rows }], `Anubhag_${a}.xlsx`);
       });
-      document.getElementById('btn-anubhag-all-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-anubhag-all-xlsx')?.addEventListener('click', () => {
         const d = state.ds113;
         const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const { anubhagCols, aRows } = getEkjaiTables();
@@ -10063,16 +10770,16 @@
         const sec = buildPdfSectionHtml(`${d.title} — तहसील: ${t} (${rows.length} केन्द्र)`, d.dateStr, getSortBadgeText(d.columns, state.vTahsil.sortCol, state.vTahsil.sortDir), tbl);
         generatePdfFromSections([sec], `Tahsil_${t}.pdf`, action, 'portrait');
       }
-      document.getElementById('btn-tahsil-pdf').addEventListener('click', () => exportTahsil('download'));
-      document.getElementById('btn-tahsil-share').addEventListener('click', () => exportTahsil('share'));
-      document.getElementById('btn-tahsil-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-tahsil-pdf')?.addEventListener('click', () => exportTahsil('download'));
+      document.getElementById('btn-tahsil-share')?.addEventListener('click', () => exportTahsil('share'));
+      document.getElementById('btn-tahsil-xlsx')?.addEventListener('click', () => {
         const t = state.vTahsil.selected;
         const d = state.ds113;
         const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const rows = sortRows(d.rows.filter(r => r.tahsil === t), state.vTahsil.sortCol, state.vTahsil.sortDir, d.columns);
         exportExcelWorkbook([{ name: `तहसील_${t}`, sectionTitle: `तहसील: ${t} (${rows.length} केन्द्र)`, columns: visCols, rows }], `Tahsil_${t}.xlsx`);
       });
-      document.getElementById('btn-tahsil-all-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-tahsil-all-xlsx')?.addEventListener('click', () => {
         const d = state.ds113;
         const visCols = filterColumnsByHeadings(d.columns, state.selectedHeads113, true);
         const { tahsilCols, tRows } = getEkjaiTables();
@@ -10094,7 +10801,7 @@
         const sec = buildPdfSectionHtml(`${d.title} — एकजाई योग`, `जिला: मुंगेली | ${d.dateStr}`, '', t1 + t2);
         generatePdfFromSections([sec], 'Mungeli_Ekjai_Yog.pdf', action, tahsilCols.length > 8 ? 'landscape' : 'portrait');
       }
-      document.getElementById('btn-ekjai-pdf').addEventListener('click', () => exportEkjai('download'));
+      document.getElementById('btn-ekjai-pdf')?.addEventListener('click', () => exportEkjai('download'));
       document.getElementById('ekjai-show-pct')?.addEventListener('change', (e) => {
         state.ekjaiPct.enabled = e.target.checked;
         renderEkjaiView();
@@ -10111,15 +10818,15 @@
         state.merge.showPercent = e.target.checked;
         renderMergeView();
       });
-      document.getElementById('btn-ekjai-share').addEventListener('click', () => exportEkjai('share'));
-      document.getElementById('btn-ekjai-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-ekjai-share')?.addEventListener('click', () => exportEkjai('share'));
+      document.getElementById('btn-ekjai-xlsx')?.addEventListener('click', () => {
         const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
         exportExcelWorkbook([
           { name: 'एकजाई_अनुभाग', sectionTitle: 'अनुभाग-वार एकजाई योग', columns: anubhagCols, rows: aRows },
           { name: 'एकजाई_तहसील', sectionTitle: 'तहसील-वार एकजाई योग', columns: tahsilCols, rows: tRows }
         ], 'Mungeli_Ekjai_Yog_Report.xlsx');
       });
-      document.getElementById('btn-full-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-full-xlsx')?.addEventListener('click', () => {
         const d = state.ds113;
         const { anubhagCols, aRows, tahsilCols, tRows } = getEkjaiTables();
         const sheets = [
@@ -10356,7 +11063,344 @@
         state.summaryHeadingOrder = {};
         renderMasterSummaryView();
       });
-      document.getElementById('btn-open-hindi-dict')?.addEventListener('click', () => {
+      let _previewDsId = '';
+    let _previewShowAll = false;
+    let _previewSelectedCols = new Set();
+
+    function findDatasetByIdAny(dsId) {
+      if (!dsId) return null;
+      const inVault = (state.savedDatasets || []).find(d => d && d.id === dsId);
+      if (inVault) return inVault;
+      if (state.ds113 && state.ds113.id === dsId) return state.ds113;
+      if (state.ds33 && state.ds33.id === dsId) return state.ds33;
+      return null;
+    }
+
+    function renderDatasetPreviewContent() {
+      const ds = findDatasetByIdAny(_previewDsId);
+      if (!ds) return;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const is33 = ds.mode === '33';
+      const titleEl = document.getElementById('ds-prev-title');
+      const badgeEl = document.getElementById('ds-prev-badge');
+      const metaEl = document.getElementById('ds-prev-meta');
+      const colsEl = document.getElementById('ds-prev-cols');
+      const selCntEl = document.getElementById('ds-prev-sel-count');
+      const wrapEl = document.getElementById('ds-prev-table-wrap');
+      const togBtn = document.getElementById('btn-ds-prev-toggle-all');
+
+      const allCols = ds.columns || [];
+      const allRows = ds.rows || [];
+      const numCols = allCols.filter(c => c.isNumeric);
+      const activeCols = allCols.filter(c => _previewSelectedCols.has(c.key));
+
+      if (titleEl) titleEl.textContent = fixShudhHindiText(ds.title || ds.sourceName || 'पीडीएफ डेटा प्रीव्यू');
+      if (badgeEl) badgeEl.textContent = is33 ? '🏛️ 33 जिलेवार रिपोर्ट' : '🌾 113 उपार्जन केन्द्र';
+      if (metaEl) metaEl.textContent = `${ds.dateStr ? 'दिनांक: ' + fixShudhHindiText(ds.dateStr) + ' • ' : ''}कुल पंक्तियाँ: ${allRows.length} • कॉलम: ${allCols.length} (संख्यात्मक: ${numCols.length})`;
+      if (selCntEl) selCntEl.textContent = `चयनित: ${activeCols.length} / ${allCols.length}`;
+
+      if (colsEl) {
+        colsEl.innerHTML = allCols.map((c, idx) => {
+          const isChecked = _previewSelectedCols.has(c.key);
+          const lbl = fixShudhHindiText([c.superGroup, c.group, c.label].filter(Boolean).join(' → '));
+          const activeCls = isChecked
+            ? (c.isNumeric ? 'bg-emerald-800 text-white border-emerald-900 shadow-xs' : 'bg-indigo-800 text-white border-indigo-900 shadow-xs')
+            : 'bg-white text-slate-500 border-slate-300 opacity-70 hover:opacity-100';
+          return `<label class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-1 rounded-full border cursor-pointer select-none transition ${activeCls}">
+            <input type="checkbox" data-prev-col-chk="${esc(c.key)}" ${isChecked ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-500 cursor-pointer" />
+            <span>${idx + 1}. ${esc(lbl)}</span>
+          </label>`;
+        }).join('');
+
+        colsEl.querySelectorAll('[data-prev-col-chk]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const key = chk.getAttribute('data-prev-col-chk');
+            if (chk.checked) _previewSelectedCols.add(key);
+            else _previewSelectedCols.delete(key);
+            renderDatasetPreviewContent();
+          });
+        });
+      }
+
+      const maxRows = _previewShowAll ? allRows.length : Math.min(allRows.length, 25);
+      const shownRows = allRows.slice(0, maxRows);
+      if (togBtn) {
+        togBtn.style.display = allRows.length > 25 ? '' : 'none';
+        togBtn.textContent = _previewShowAll ? 'केवल शीर्ष 25 दिखाएँ' : `सभी ${allRows.length} पंक्तियाँ दिखाएँ`;
+      }
+
+      if (wrapEl) {
+        if (!activeCols.length) {
+          wrapEl.innerHTML = '<div class="text-center text-sm text-slate-500 py-10">कोई कॉलम चयनित नहीं है। ऊपर किसी भी कॉलम (1, 2, 3...) पर टिक करें या <strong>"✓ सभी चुनें"</strong> दबाएँ।</div>';
+          return;
+        }
+        if (!shownRows.length) {
+          wrapEl.innerHTML = '<div class="text-center text-sm text-slate-500 py-8">इस रिपोर्ट में दिखाने के लिए कोई पंक्ति डेटा उपलब्ध नहीं है।</div>';
+          return;
+        }
+        const thead = `<tr><th class="center-col" style="min-width:36px;">क्र.</th>${activeCols.map(c => {
+          const lbl = fixShudhHindiText([c.group, c.label].filter(Boolean).join(' — '));
+          return `<th class="${c.isNumeric ? 'num-col' : ''}" style="min-width:${c.isNumeric ? '105px' : '125px'};white-space:normal;">${esc(lbl)}</th>`;
+        }).join('')}</tr>`;
+        const tbody = shownRows.map((r, i) => `<tr><td class="center-col">${i + 1}</td>${activeCols.map(c => {
+          const val = c.isNumeric ? fmtVal(r[c.key], c) : fixShudhHindiText(r[c.key] ?? '—');
+          return `<td class="${c.isNumeric ? 'num-col' : ''}">${esc(val)}</td>`;
+        }).join('')}</tr>`).join('');
+        const moreNote = (!_previewShowAll && allRows.length > 25)
+          ? `<div class="text-[11px] text-slate-500 text-center mt-2">शीर्ष 25 में से ${allRows.length} पंक्तियाँ दिख रही हैं। पूरा डेटा देखने के लिए ऊपर <strong>"सभी ${allRows.length} पंक्तियाँ दिखाएँ"</strong> दबाएँ।</div>`
+          : '';
+        wrapEl.innerHTML = `<div class="overflow-x-auto"><table class="report-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>${moreNote}`;
+      }
+    }
+
+    function openDatasetPreview(dsId) {
+      const ds = findDatasetByIdAny(dsId);
+      if (!ds) {
+        showToast('प्रीव्यू के लिए यह डेटा नहीं मिला।', 'warning');
+        return;
+      }
+      _previewDsId = dsId;
+      _previewShowAll = false;
+      const savedPick = (ds.mode !== '33' && state.multi113PickedCols && Array.isArray(state.multi113PickedCols[ds.id]))
+        ? new Set(state.multi113PickedCols[ds.id])
+        : null;
+      _previewSelectedCols = new Set(
+        (ds.columns || [])
+          .filter(c => !c.isNumeric || !savedPick || savedPick.has(c.key))
+          .map(c => c.key)
+      );
+      renderDatasetPreviewContent();
+      document.getElementById('ds-preview-modal')?.classList.remove('hidden');
+    }
+
+    function applyPreviewSelectionToApp() {
+      const ds = findDatasetByIdAny(_previewDsId);
+      if (!ds) return;
+      const allCols = ds.columns || [];
+      const chosenNumKeys = allCols.filter(c => c.isNumeric && _previewSelectedCols.has(c.key)).map(c => c.key);
+
+      // 1. Apply to Mungeli Master Summary hidden headings
+      if (!state.summaryHiddenHeadings) state.summaryHiddenHeadings = {};
+      allCols.filter(c => c.isNumeric).forEach(c => {
+        const hKey = `${ds.id}::${c.key}`;
+        if (_previewSelectedCols.has(c.key)) delete state.summaryHiddenHeadings[hKey];
+        else state.summaryHiddenHeadings[hKey] = true;
+      });
+      if (chosenNumKeys.length > 0) {
+        state.summaryExcludedIds = (state.summaryExcludedIds || []).filter(id => id !== ds.id);
+      } else {
+        if (!Array.isArray(state.summaryExcludedIds)) state.summaryExcludedIds = [];
+        if (!state.summaryExcludedIds.includes(ds.id)) state.summaryExcludedIds.push(ds.id);
+      }
+
+      // 2. Apply to Multi-PDF Merge selectedCols (replaces only THIS PDF's cols, preserving all other PDFs so multi-PDF Excel works!)
+      if (state.merge && Array.isArray(state.merge.selectedCols)) {
+        state.merge.selectedCols = state.merge.selectedCols.filter(s => s && s.dsId !== ds.id);
+        chosenNumKeys.forEach(colKey => {
+          state.merge.selectedCols.push({ uid: `${ds.id}::${colKey}`, dsId: ds.id, colKey });
+        });
+        state.merge.userTouched = true;
+      }
+
+      // 3. Build EXACT 'HIDE::' + getColHeadingKey(c) tokens for active 113 / 33 views AND switch active dataset to this PDF!
+      const hideTokens = [];
+      const seenH = new Set();
+      allCols.forEach(c => {
+        if (typeof LOCKED_PRIMARY_KEYS !== 'undefined' && LOCKED_PRIMARY_KEYS.has(c.key)) return;
+        const hName = typeof getColHeadingKey === 'function' ? getColHeadingKey(c) : (c.label || c.key);
+        if (seenH.has(hName)) return;
+        seenH.add(hName);
+        if (!_previewSelectedCols.has(c.key)) {
+          hideTokens.push('HIDE::' + hName);
+        }
+      });
+
+      if (ds.mode === '33') {
+        state.ds33 = ds;
+        state.selectedHeads33 = hideTokens;
+        state.colOrder33 = [];
+      } else if (ds._isMultiMerged113) {
+        // Preview was opened on the combined merged 113 dataset itself!
+        // Map each checked m113_<idx>_<origKey> back to its source PDF so ONLY checked columns remain!
+        const all113Map = new Map((state.savedDatasets || []).filter(d => d && d.mode === '113').map(d => [d.id, d]));
+        const chosenArr = getMulti113Ids().map(id => all113Map.get(id)).filter(Boolean);
+        const perPdfPicks = new Map();
+        chosenArr.forEach(d => perPdfPicks.set(d.id, []));
+
+        allCols.filter(c => c.isNumeric && _previewSelectedCols.has(c.key)).forEach(c => {
+          const m = /^m113_(\d+)_(.+)$/.exec(c.key);
+          if (!m) return;
+          const srcDs = chosenArr[Number(m[1])];
+          const origKey = m[2];
+          if (srcDs && perPdfPicks.has(srcDs.id)) {
+            perPdfPicks.get(srcDs.id).push(origKey);
+          }
+        });
+
+        if (!state.multi113PickedCols) state.multi113PickedCols = {};
+        const nextIds = [];
+        chosenArr.forEach(srcDs => {
+          const picks = perPdfPicks.get(srcDs.id) || [];
+          if (picks.length > 0) {
+            nextIds.push(srcDs.id);
+            state.multi113PickedCols[srcDs.id] = picks;
+          } else {
+            delete state.multi113PickedCols[srcDs.id];
+          }
+        });
+        state.multi113Ids = nextIds;
+        rebuildActive113FromMultiSelect();
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+      } else {
+        if (!state.multi113PickedCols) state.multi113PickedCols = {};
+        const mSet = new Set(getMulti113Ids());
+        if (chosenNumKeys.length > 0) {
+          mSet.add(ds.id);
+          state.multi113PickedCols[ds.id] = [...chosenNumKeys];
+        } else {
+          mSet.delete(ds.id);
+          delete state.multi113PickedCols[ds.id];
+        }
+        state.multi113Ids = Array.from(mSet);
+        rebuildActive113FromMultiSelect();
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+      }
+
+      if (typeof renderAll === 'function') renderAll();
+      document.getElementById('ds-preview-modal')?.classList.add('hidden');
+      showToast(`चयनित ${chosenNumKeys.length} कॉलम सक्रिय रिपोर्ट, सारांश व मल्टी-PDF मर्ज में लागू हो गए!`, 'success');
+    }
+
+    document.addEventListener('click', (e) => {
+      const prevBtn = e.target && e.target.closest ? e.target.closest('[data-preview-ds]') : null;
+      if (!prevBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openDatasetPreview(prevBtn.getAttribute('data-preview-ds'));
+    });
+
+    document.addEventListener('click', (e) => {
+      const mBtn = e.target && e.target.closest ? e.target.closest('[data-vault-multi113]') : null;
+      if (mBtn) {
+        e.preventDefault();
+        const id = mBtn.getAttribute('data-vault-multi113');
+        const cur = new Set(getMulti113Ids());
+        if (cur.has(id)) cur.delete(id);
+        else cur.add(id);
+        state.multi113Ids = Array.from(cur);
+        rebuildActive113FromMultiSelect();
+        renderAll();
+        if (state.multi113Ids.length >= 2) {
+          showToast(`${state.multi113Ids.length} पीडीएफ नीचे एक साथ मर्ज होकर दिख रहे हैं!`, 'success');
+        }
+        return;
+      }
+      const allBtn = e.target && e.target.closest ? e.target.closest('[data-multi113-all]') : null;
+      if (allBtn) {
+        e.preventDefault();
+        state.multi113Ids = (state.savedDatasets || []).filter(d => d && d.mode === '113').map(d => d.id);
+        rebuildActive113FromMultiSelect();
+        renderAll();
+        showToast(`सभी ${state.multi113Ids.length} पीडीएफ चयनित होकर नीचे मर्ज हो गए!`, 'success');
+        return;
+      }
+      const noneBtn = e.target && e.target.closest ? e.target.closest('[data-multi113-none]') : null;
+      if (noneBtn) {
+        e.preventDefault();
+        state.multi113Ids = [];
+        state.multi113PickedCols = {};
+        state.selectedHeads113 = [];
+        state.colOrder113 = [];
+        rebuildActive113FromMultiSelect();
+        renderAll();
+        showToast('सभी 113-केन्द्र पीडीएफ हटा दिए गए। अब जिन्हें चुनना हो उन पर क्लिक करें।', 'info');
+      }
+    });
+
+    document.getElementById('btn-ds-prev-close')?.addEventListener('click', () => {
+      document.getElementById('ds-preview-modal')?.classList.add('hidden');
+    });
+    document.getElementById('btn-ds-prev-toggle-all')?.addEventListener('click', () => {
+      _previewShowAll = !_previewShowAll;
+      renderDatasetPreviewContent();
+    });
+    document.getElementById('btn-ds-prev-sel-all')?.addEventListener('click', () => {
+      const ds = findDatasetByIdAny(_previewDsId);
+      if (!ds) return;
+      _previewSelectedCols = new Set((ds.columns || []).map(c => c.key));
+      renderDatasetPreviewContent();
+    });
+    document.getElementById('btn-ds-prev-desel-all')?.addEventListener('click', () => {
+      _previewSelectedCols = new Set();
+      renderDatasetPreviewContent();
+    });
+    document.getElementById('btn-ds-prev-apply')?.addEventListener('click', () => {
+      applyPreviewSelectionToApp();
+    });
+    document.getElementById('ds-preview-modal')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'ds-preview-modal') e.target.classList.add('hidden');
+    });
+    document.getElementById('btn-centers-open-picker')?.addEventListener('click', () => { openDatasetPreview(state.ds113 && state.ds113.id ? state.ds113.id : ''); });
+    document.getElementById('btn-c113-scroll-l')?.addEventListener('click', () => {
+      document.getElementById('centers-multi-cards')?.scrollBy({ left: -380, behavior: 'smooth' });
+    });
+    document.getElementById('btn-c113-scroll-r')?.addEventListener('click', () => {
+      document.getElementById('centers-multi-cards')?.scrollBy({ left: 380, behavior: 'smooth' });
+    });
+    document.getElementById('btn-c113-pick-one')?.addEventListener('click', () => {
+      const list = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      if (!list.length) return;
+      state.multi113PickedCols = {};
+      state.multi113Ids = [];
+      list.forEach(ds => {
+        const firstNum = (ds.columns || []).find(c => c.isNumeric);
+        if (firstNum) {
+          state.multi113Ids.push(ds.id);
+          state.multi113PickedCols[ds.id] = [firstNum.key];
+        }
+      });
+      state.selectedHeads113 = [];
+      state.colOrder113 = [];
+      rebuildActive113FromMultiSelect();
+      renderAll();
+      showToast('हर 113-केन्द्र PDF से 1-1 कॉलम मर्ज हो गए!', 'success');
+    });
+    document.getElementById('btn-c113-pick-all')?.addEventListener('click', () => {
+      const list = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      state.multi113PickedCols = {};
+      state.multi113Ids = list.map(ds => ds.id);
+      list.forEach(ds => {
+        state.multi113PickedCols[ds.id] = (ds.columns || []).filter(c => c.isNumeric).map(c => c.key);
+      });
+      state.selectedHeads113 = [];
+      state.colOrder113 = [];
+      rebuildActive113FromMultiSelect();
+      renderAll();
+      showToast(`सभी ${list.length} PDF के समस्त कॉलम मर्ज हो गए!`, 'success');
+    });
+    document.getElementById('btn-c113-pick-none')?.addEventListener('click', () => {
+      state.multi113Ids = [];
+      state.multi113PickedCols = {};
+      state.selectedHeads113 = [];
+      state.colOrder113 = [];
+      rebuildActive113FromMultiSelect();
+      renderAll();
+      showToast('सभी कॉलम टिक हटा दिए गए।', 'info');
+    });
+    document.getElementById('btn-c113-toggle-body')?.addEventListener('click', (e) => {
+      const body = document.getElementById('centers-multi-body');
+      if (!body) return;
+      const hidden = body.classList.toggle('hidden');
+      e.currentTarget.textContent = hidden ? '▸ दिखाएँ' : '▾ छुपाएँ';
+    });
+    document.getElementById('btn-centers-preview')?.addEventListener('click', () => {
+      const targetId = state.ds113 && state.ds113.id ? state.ds113.id : '';
+      openDatasetPreview(targetId);
+    });
+
+    document.getElementById('btn-open-hindi-dict')?.addEventListener('click', () => {
         renderHindiDictModalList();
         document.getElementById('hindi-dict-modal')?.classList.remove('hidden');
       });
@@ -10435,9 +11479,9 @@
         renderMasterSummaryView();
       });
 
-      document.getElementById('btn-33-pdf').addEventListener('click', () => export33('download'));
-      document.getElementById('btn-33-share').addEventListener('click', () => export33('share'));
-      document.getElementById('btn-33-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-33-pdf')?.addEventListener('click', () => export33('download'));
+      document.getElementById('btn-33-share')?.addEventListener('click', () => export33('share'));
+      document.getElementById('btn-33-xlsx')?.addEventListener('click', () => {
         const cols = filterColumnsByHeadings(state.ds33.columns, state.selectedHeads33, true);
         exportExcelWorkbook([{ name: '33_जिले', sectionTitle: 'छत्तीसगढ़ 33 जिले रिपोर्ट', columns: cols, rows: getFiltered33Rows() }], 'CG_33_Jile_Report.xlsx');
       });
@@ -10450,35 +11494,35 @@
           boxes.forEach(b => { b.checked = !allChecked; });
         });
       });
-      document.getElementById('btn-pack-download').addEventListener('click', () => {
+      document.getElementById('btn-pack-download')?.addEventListener('click', () => {
         generatePdfFromSections(buildPackSections(), 'Mungeli_Master_PDF_Pack.pdf', 'download', document.getElementById('pack-orientation').value);
       });
-      document.getElementById('btn-pack-share').addEventListener('click', () => {
+      document.getElementById('btn-pack-share')?.addEventListener('click', () => {
         generatePdfFromSections(buildPackSections(), 'Mungeli_Master_PDF_Pack.pdf', 'share', document.getElementById('pack-orientation').value);
       });
-      document.getElementById('btn-pack-print').addEventListener('click', () => {
+      document.getElementById('btn-pack-print')?.addEventListener('click', () => {
         generatePdfFromSections(buildPackSections(), 'Mungeli_Master_PDF_Pack.pdf', 'print', document.getElementById('pack-orientation').value);
       });
-      document.getElementById('btn-pack-xlsx').addEventListener('click', () => {
+      document.getElementById('btn-pack-xlsx')?.addEventListener('click', () => {
         exportExcelWorkbook(buildPackExcelSheets(), 'Mungeli_Selected_Excel_Pack.xlsx');
       });
-      document.getElementById('btn-qxlsx-master').addEventListener('click', () => {
+      document.getElementById('btn-qxlsx-master')?.addEventListener('click', () => {
         document.getElementById('btn-full-xlsx').click();
       });
-      document.getElementById('btn-qxlsx-anubhag').addEventListener('click', () => {
+      document.getElementById('btn-qxlsx-anubhag')?.addEventListener('click', () => {
         document.getElementById('btn-anubhag-all-xlsx').click();
       });
-      document.getElementById('btn-qxlsx-tahsil').addEventListener('click', () => {
+      document.getElementById('btn-qxlsx-tahsil')?.addEventListener('click', () => {
         document.getElementById('btn-tahsil-all-xlsx').click();
       });
-      document.getElementById('btn-qxlsx-ekjai').addEventListener('click', () => {
+      document.getElementById('btn-qxlsx-ekjai')?.addEventListener('click', () => {
         document.getElementById('btn-ekjai-xlsx').click();
       });
-      document.getElementById('btn-qxlsx-113').addEventListener('click', () => {
+      document.getElementById('btn-qxlsx-113')?.addEventListener('click', () => {
         const d = state.ds113;
         exportExcelWorkbook([{ name: 'सभी_113_केन्द्र', sectionTitle: 'समस्त 113 उपार्जन केन्द्र', columns: d.columns, rows: d.rows }], 'Mungeli_All_113_Kendra.xlsx');
       });
-      document.getElementById('btn-qxlsx-33').addEventListener('click', () => {
+      document.getElementById('btn-qxlsx-33')?.addEventListener('click', () => {
         const d = state.ds33;
         exportExcelWorkbook([{ name: '33_जिले', sectionTitle: 'छत्तीसगढ़ 33 जिले रिपोर्ट', columns: d.columns, rows: d.rows }], 'CG_33_Jile_Report.xlsx');
       });
@@ -10486,10 +11530,10 @@
       // Direct WhatsApp Ready-to-Share Modal Handlers (0ms Fresh User Gesture!)
       const waModal = document.getElementById('wa-share-modal');
       const closeWaModal = () => waModal.classList.add('hidden');
-      document.getElementById('btn-close-wa-modal').addEventListener('click', closeWaModal);
+      document.getElementById('btn-close-wa-modal')?.addEventListener('click', closeWaModal);
       waModal.addEventListener('click', e => { if (e.target === waModal) closeWaModal(); });
 
-      document.getElementById('btn-wa-native-share').addEventListener('click', async () => {
+      document.getElementById('btn-wa-native-share')?.addEventListener('click', async () => {
         const item = state.readyPdfShare;
         if (!item) return;
         const res = await sharePdfFileNative(item);
@@ -10512,7 +11556,7 @@
         showToast('सीधे PDF फ़ाइल शेयर के लिए कृपया ऐप को Chrome / GitHub Pages PWA में खोलें।', 'info');
       });
 
-      document.getElementById('btn-wa-just-download').addEventListener('click', () => {
+      document.getElementById('btn-wa-just-download')?.addEventListener('click', () => {
         const item = state.readyPdfShare;
         if (!item) return;
         // Native <a href="blobUrl" download="safeName"> handles download at 0ms in Chrome/PWA/Desktop!
@@ -10543,7 +11587,7 @@
 
       // PWA Software Install & Update Handlers
       const pwaModal = document.getElementById('pwa-modal');
-      document.getElementById('btn-pwa-info').addEventListener('click', () => {
+      document.getElementById('btn-pwa-info')?.addEventListener('click', () => {
         if (deferredPwaPrompt && !isStandalonePwa()) {
           triggerNativePwaInstall();
         } else {
@@ -10578,8 +11622,8 @@
           location.reload();
         }
       });
-      document.getElementById('btn-close-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
-      document.getElementById('btn-ok-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
+      document.getElementById('btn-close-pwa-modal')?.addEventListener('click', () => pwaModal.classList.add('hidden'));
+      document.getElementById('btn-ok-pwa-modal')?.addEventListener('click', () => pwaModal.classList.add('hidden'));
       pwaModal.addEventListener('click', e => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
       updatePwaInstallUi();
     });
@@ -10621,6 +11665,41 @@
           💡 <strong>टिप:</strong> जहाँ सरकारी पोर्टल पर <strong>Excel (.xlsx)</strong> डाउनलोड उपलब्ध हो, वहाँ PDF के बजाय Excel अपलोड करने से हिंदी अक्षर कभी नहीं टूटते।
         </p>
       </div>
+    </div>
+  </div>
+
+
+  <!-- UNIVERSAL PDF DATASET PREVIEW MODAL -->
+  <div id="ds-preview-modal" class="hidden fixed inset-0 z-[125] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-indigo-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-900 to-indigo-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ds-prev-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white"></span>
+            <span id="ds-prev-meta" class="text-[11px] text-emerald-100"></span>
+          </div>
+          <h3 id="ds-prev-title" class="text-sm sm:text-base font-extrabold mt-0.5 leading-snug"></h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-ds-prev-toggle-all" type="button" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/25">सभी पंक्तियाँ दिखाएँ</button>
+          <button id="btn-ds-prev-close" type="button" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-sm flex items-center justify-center">✕</button>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-700">कॉलम / हेडिंग चुनें (क्लिक करके टिक करें):</span>
+            <span id="ds-prev-sel-count" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">0/0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-ds-prev-sel-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 transition">✓ सभी चुनें</button>
+            <button id="btn-ds-prev-desel-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition">✕ सभी हटाएँ</button>
+            <button id="btn-ds-prev-apply" type="button" class="text-[11px] font-bold px-3 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white shadow-sm transition">✓ ऐप रिपोर्ट में लागू करें</button>
+          </div>
+        </div>
+        <div id="ds-prev-cols" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
+      </div>
+      <div id="ds-prev-table-wrap" class="p-3 overflow-auto flex-1 bg-white"></div>
     </div>
   </div>
 
