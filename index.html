@@ -95,6 +95,7 @@
       border-bottom: 1px solid rgba(255,255,255,0.45);
       border-right: 1px solid rgba(255,255,255,0.45);
     }
+    .pdf-table th.group-th, .report-table th.group-th { white-space: normal !important; word-break: break-word !important; line-height: 1.45 !important; padding: 6px 5px !important; }
     .pdf-table th.super-group-th {
       background: #064e3b !important;
       color: #ffffff !important;
@@ -152,7 +153,8 @@
     }
     .col-dd-item:hover { background: #f0fdf4; border-color: #bbf7d0; }
     .col-dd-order-sel {
-      width: 44px;
+      width: 58px;
+      min-width: 58px;
       padding: 2px 3px;
       font-size: 11px;
       font-weight: 700;
@@ -294,11 +296,11 @@
       overflow: hidden;
     }
     .pdf-table {
-      width: 100% !important;
+      width: auto !important;
       max-width: 100% !important;
       margin: 0 auto !important;
       border-collapse: collapse;
-      table-layout: auto !important;
+      table-layout: fixed !important;
       font-size: 10.5px;
       line-height: 1.42;
       font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Mangal', sans-serif !important;
@@ -306,14 +308,58 @@
       font-variant-numeric: tabular-nums;
       box-sizing: border-box;
     }
+    .pdf-table th.center-col, .pdf-table td.center-col {
+      width: 34px !important;
+      max-width: 38px !important;
+      text-align: center !important;
+    }
+    .pdf-table th.num-col, .pdf-table td.num-col {
+      width: 118px !important;
+      max-width: 132px !important;
+      text-align: center !important;
+    }
+    .pdf-table th:not(.center-col):not(.num-col):not(.group-th):not(.super-group-th),
+    .pdf-table td:not(.center-col):not(.num-col) {
+      width: 126px !important;
+      min-width: 96px !important;
+      max-width: 145px !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      white-space: normal !important;
+    }
     .pdf-table .sort-ind,
     .report-table th {
       white-space: normal !important;
       word-break: break-word !important;
-      overflow-wrap: anywhere !important;
-      line-height: 1.42 !important;
+      overflow-wrap: break-word !important;
+      line-height: 1.44 !important;
       vertical-align: middle !important;
-      padding: 6px 5px !important;
+      padding: 6px 6px !important;
+    }
+    .report-table {
+      width: auto !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      table-layout: fixed !important;
+    }
+    .report-table th.center-col, .report-table td.center-col {
+      width: 38px !important;
+      max-width: 42px !important;
+      text-align: center !important;
+    }
+    .report-table th.num-col, .report-table td.num-col {
+      max-width: 132px !important;
+      width: 118px !important;
+      text-align: center !important;
+    }
+    .report-table th:not(.center-col):not(.num-col):not(.group-th):not(.super-group-th),
+    .report-table td:not(.center-col):not(.num-col) {
+      width: 118px !important;
+      min-width: 82px !important;
+      max-width: 136px !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
     }
     .pdf-page-block {
       overflow: visible !important;
@@ -326,16 +372,26 @@
       background: #0f5132;
       color: #ffffff;
       border: 1px solid #cbd5e1;
-      padding: 6px 4px 8px 4px !important;
+      padding: 7px 5px 10px 5px !important;
       font-weight: 700;
       text-align: center !important;
       vertical-align: middle !important;
-      line-height: 1.44 !important;
+      line-height: 1.5 !important;
       word-break: break-word !important;
       overflow-wrap: anywhere !important;
       white-space: normal !important;
       height: auto !important;
+      min-height: 44px !important;
       overflow: visible !important;
+      box-sizing: border-box !important;
+    }
+    .pdf-table th > div, .pdf-table td > div {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      line-height: 1.48 !important;
+      text-align: center !important;
+      width: 100% !important;
     }
     .pdf-table td {
       border: 1px solid #94a3b8;
@@ -344,9 +400,10 @@
       font-weight: 500;
       text-align: center !important;
       vertical-align: middle !important;
-      line-height: 1.32;
-      word-break: keep-all;
-      overflow-wrap: break-word;
+      line-height: 1.45 !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      white-space: normal !important;
       white-space: normal !important;
     }
     .pdf-table td.kendra-col {
@@ -1425,6 +1482,7 @@
           <h3 id="merge-table-heading" class="text-sm sm:text-base font-extrabold text-emerald-950">एकीकृत मल्टी-PDF डेटा टेबल</h3>
           <span id="merge-table-meta" class="text-[11px] font-semibold text-slate-500"></span>
         </div>
+        <div id="merge-heading-filter-wrap" class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100"></div>
         <div id="merge-table-wrap" class="overflow-x-auto rounded-xl border border-slate-200"></div>
       </div>
     </section>
@@ -5476,6 +5534,7 @@
         pdfTotalRow = null
       } = opts;
 
+      const fmtThLbl = (txt) => String(txt || '').replace(/\s*—\s*दिनांक/g, '<br>दिनांक').replace(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/g, '<span style="white-space:nowrap;">$1</span>');
       const hasSuperGroups = columns.some(c => c.superGroup && c.superGroup.trim() !== '');
       const hasGroups = columns.some(c => c.group && c.group.trim() !== '');
       let thead = '<thead>';
@@ -5503,7 +5562,7 @@
             const c = columns[i];
             const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th rowspan="3" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
+            thead += `<th rowspan="3" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${fmtThLbl(c.label)}${arrow}</th>`;
             i++;
           }
         }
@@ -5523,7 +5582,7 @@
               const c = columns[i];
               const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
               const align = c.isNumeric ? 'num-col' : '';
-              thead += `<th rowspan="2" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
+              thead += `<th rowspan="2" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${fmtThLbl(c.label)}${arrow}</th>`;
               i++;
             }
           } else {
@@ -5538,7 +5597,7 @@
           if ((sg && g) || (!sg && g)) {
             const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
+            thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${fmtThLbl(c.label)}${arrow}</th>`;
           }
         });
         thead += '</tr>';
@@ -5547,7 +5606,7 @@
         columns.forEach(c => {
           const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
           const align = c.isNumeric ? 'num-col' : '';
-          thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
+          thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${fmtThLbl(c.label)}${arrow}</th>`;
         });
         thead += '</tr>';
       } else {
@@ -5565,7 +5624,7 @@
             const c = columns[i];
             const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th rowspan="2" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
+            thead += `<th rowspan="2" class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${fmtThLbl(c.label)}${arrow}</th>`;
             i++;
           }
         }
@@ -5575,7 +5634,7 @@
           if (c.group && c.group.trim() !== '') {
             const isAct = sortCol === c.key; const arrow = isAct ? (sortDir === 'asc' ? ' <span class="sort-ind">▲</span>' : ' <span class="sort-ind">▼</span>') : ' <span class="sort-ind">⇅</span>';
             const align = c.isNumeric ? 'num-col' : '';
-            thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${c.label}${arrow}</th>`;
+            thead += `<th class="${align} usort-th${sortCol === c.key ? ' usort-active' : ''}" data-sort-table="${onHeaderClickId}" data-col="${c.key}" data-usort-td="${columns.indexOf(c) + 1}" data-usort-num="${c.isNumeric ? '1' : '0'}">${fmtThLbl(c.label)}${arrow}</th>`;
           }
         });
         thead += '</tr>';
@@ -6625,31 +6684,45 @@
     function getPdfDisplayHeading(ds) {
       const cleanTitle = fixShudhHindiText(ds?.title || '').trim();
       const rawFile = fixShudhHindiText(ds?.sourceName || ds?.fileName || '').replace(/\.(pdf|xlsx|xls|csv)$/i, '').trim();
-      // Prefer meaningful report title (skip generic boilerplate), else clean filename
+      const blob = `${cleanTitle} ${rawFile}`;
+      // Canonical crystal-clear spaced Hindi headings for known portal reports
+      if (/rakba|रकबा\s*समर्पित|समर्पित\s*रकबा/i.test(blob)) {
+        if (/जिलेवार|district/i.test(blob) || ds?.mode === '33') return 'जिलेवार रकबा समर्पित करने वाले किसानों की जानकारी';
+        return 'रकबा समर्पित करने वाले किसानों की जानकारी';
+      }
+      if (/token\s*detail|टोकन\s*की\s*जानकारी/i.test(blob)) return 'उपार्जन केन्द्र वार टोकन की जानकारी';
+      if (/उठाव\s*एवं\s*शेष|सोसायटी\s*की\s*जानकारी|रिपोर्ट\s*क्रं\s*:?\s*6/i.test(blob)) return 'प्रतिदिन धान का उठाव एवं शेष की जानकारी (रिपोर्ट क्रं. 6)';
+      if (/भौतिक\s*सत्यापन|inspection|रिपोर्ट\s*क्रं\s*:?\s*19/i.test(blob)) return 'जिलेवार उपार्जन केन्द्र भौतिक सत्यापन (रिपोर्ट क्रं. 19)';
+
       let best = cleanTitle;
       if (!best || best.length < 4 || /^(रिपोर्ट|report|pdf|data)$/i.test(best)) best = rawFile || 'रिपोर्ट';
-      // Compact long titles cleanly while keeping full meaning
       best = best
+        .replace(/करनेवाले/g, 'करने वाले ')
+        .replace(/किसानोंकी/g, 'किसानों की ')
+        .replace(/किसानोंक(?=\s|ज)/g, 'किसानों की ')
+        .replace(/जानकार(?=\s|$)/g, 'जानकारी')
+        .replace(/केन्द्रवार/g, 'केन्द्र वार')
+        .replace(/उपाजन/g, 'उपार्जन')
         .replace(/वर्ष\s*20\d\d-\d\d\s*(में|का|की)?\s*/gi, '')
-        .replace(/\(सोसायटी की जानकारी\s*:?\s*रिपोर्ट क्रं:?\s*\d+\)/gi, '')
         .replace(/\(धान खरीदी हेतु के\.पी\.आई\.\s*KPI रिपोर्ट\s*:?\s*रिपोर्ट क्रं:?\s*\d+\)/gi, '')
         .replace(/\s+/g, ' ')
         .trim();
-      if (!best) best = rawFile || cleanTitle || 'रिपोर्ट';
-      return best.length > 38 ? best.slice(0, 36).trim() + '…' : best;
+      return best || rawFile || cleanTitle || 'रिपोर्ट';
     }
 
     function buildSingleModeMergedSection(sectionMode, dsListAll, activeSels) {
       const targetDsMode = (sectionMode === '33') ? '33' : '113';
       const dsMap = new Map(dsListAll.map((d, i) => [d.id, { ds: d, idx: i }]));
       const modeSels = activeSels.filter(sel => {
+        if (sel.dsId === '__BASE__') return (targetDsMode === '113' && (sel.colKey === 'kendra' || sel.colKey === 'anubhag' || sel.colKey === 'tahsil')) || (targetDsMode === '33' && sel.colKey === 'jila');
         const entry = dsMap.get(sel.dsId);
         return entry && (entry.ds.mode || '113') === targetDsMode;
       });
-      if (!modeSels.length) return null;
+      const realModeSels = modeSels.filter(s => s.dsId !== '__BASE__');
+      if (!realModeSels.length) return null;
 
       // Always keep participatingPdfs in stable dsListAll order (NEVER dependent on column reorder!)
-      const usedDsIdSet = new Set(modeSels.map(s => s.dsId));
+      const usedDsIdSet = new Set(realModeSels.map(s => s.dsId));
       const participatingPdfs = dsListAll
         .map((ds, idx) => ({ ds, idx }))
         .filter(e => usedDsIdSet.has(e.ds.id));
@@ -6759,16 +6832,23 @@
       });
 
       const outCols = [];
-      if (targetDsMode === '33') {
-        outCols.push({ key: 'jila', label: 'जिला', isNumeric: false });
-      } else {
-        outCols.push({ key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false });
-        if (state.merge.showAnubhag) outCols.push({ key: 'anubhag', label: 'अनुभाग', isNumeric: false });
-        if (state.merge.showTahsil) outCols.push({ key: 'tahsil', label: 'तहसील', isNumeric: false });
+      const hasKendraSel = modeSels.some(s => s.uid === '__BASE__::kendra');
+      const hasJilaSel = modeSels.some(s => s.uid === '__BASE__::jila');
+      // If user hasn't explicitly configured base cols yet, default to keeping kendra/jila first
+      if (!state.merge.userTouched) {
+        if (targetDsMode === '33' && !hasJilaSel) outCols.push({ key: 'jila', label: 'जिला', isNumeric: false });
+        if (targetDsMode === '113' && !hasKendraSel) outCols.push({ key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false });
       }
 
       const selMeta = [];
       modeSels.forEach((sel) => {
+        if (sel.dsId === '__BASE__') {
+          if (sel.colKey === 'jila') outCols.push({ key: 'jila', label: 'जिला', isNumeric: false });
+          if (sel.colKey === 'kendra') outCols.push({ key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false });
+          if (sel.colKey === 'anubhag' && state.merge.showAnubhag) outCols.push({ key: 'anubhag', label: 'अनुभाग', isNumeric: false });
+          if (sel.colKey === 'tahsil' && state.merge.showTahsil) outCols.push({ key: 'tahsil', label: 'तहसील', isNumeric: false });
+          return;
+        }
         const entry = dsMap.get(sel.dsId);
         if (!entry) return;
         const colObj = (entry.ds.columns || []).find(c => c.key === sel.colKey);
@@ -6924,10 +7004,28 @@
       const dsMap = new Map(dsList.map((d, i) => [d.id, { ds: d, idx: i }]));
 
       state.merge.selectedCols = (state.merge.selectedCols || []).filter(sel => {
+        if (sel.dsId === '__BASE__' && (sel.colKey === 'kendra' || sel.colKey === 'jila' || sel.colKey === 'anubhag' || sel.colKey === 'tahsil')) return true;
         const entry = dsMap.get(sel.dsId);
         if (!entry) return false;
         return (entry.ds.columns || []).some(c => c.key === sel.colKey);
       });
+      // Ensure active showAnubhag / showTahsil are reflected in selectedCols once so user can reorder them 1, 2, 3...
+      if (!state.merge.userTouched) {
+        if (modes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil')) {
+          if (state.merge.showTahsil && !state.merge.selectedCols.some(s => s.uid === '__BASE__::tahsil')) {
+            state.merge.selectedCols.unshift({ uid: '__BASE__::tahsil', dsId: '__BASE__', colKey: 'tahsil' });
+          }
+          if (state.merge.showAnubhag && !state.merge.selectedCols.some(s => s.uid === '__BASE__::anubhag')) {
+            state.merge.selectedCols.unshift({ uid: '__BASE__::anubhag', dsId: '__BASE__', colKey: 'anubhag' });
+          }
+          if (!state.merge.selectedCols.some(s => s.uid === '__BASE__::kendra')) {
+            state.merge.selectedCols.unshift({ uid: '__BASE__::kendra', dsId: '__BASE__', colKey: 'kendra' });
+          }
+        }
+        if (modes.includes('33') && !state.merge.selectedCols.some(s => s.uid === '__BASE__::jila')) {
+          state.merge.selectedCols.unshift({ uid: '__BASE__::jila', dsId: '__BASE__', colKey: 'jila' });
+        }
+      }
 
       if (!state.merge.userTouched && state.merge.selectedCols.length === 0 && dsList.length > 0) {
         dsList.slice(0, 8).forEach(ds => {
@@ -6944,7 +7042,7 @@
         .map(m => buildSingleModeMergedSection(m, dsList, activeSels))
         .filter(Boolean);
 
-      const usedDsIds = [...new Set(activeSels.map(s => s.dsId))];
+      const usedDsIds = [...new Set(activeSels.filter(s => s.dsId !== '__BASE__').map(s => s.dsId))];
       const participatingPdfs = usedDsIds.map(id => dsMap.get(id)).filter(Boolean);
       return { modes, dsList, activeSels, sections, participatingPdfs };
     }
@@ -7124,9 +7222,9 @@
           orderWrap.innerHTML = data.activeSels.map((sel, pos) => {
             const ds = data.dsList.find(d => d.id === sel.dsId);
             const colObj = ds ? (ds.columns || []).find(c => c.key === sel.colKey) : null;
-            const pdfShort = ds ? getPdfDisplayHeading(ds) : 'PDF';
+            const pdfShort = sel.dsId === '__BASE__' ? 'मुख्य' : (ds ? getPdfDisplayHeading(ds) : 'PDF');
             const cleanSub = colObj?.group ? fixShudhHindiText(colObj.group) : '';
-            const cleanLbl = colObj ? fixShudhHindiText(colObj.label || colObj.key) : sel.colKey;
+            const cleanLbl = sel.dsId === '__BASE__' ? (sel.colKey === 'kendra' ? 'उपार्जन केन्द्र' : (sel.colKey === 'jila' ? 'जिला' : (sel.colKey === 'anubhag' ? 'अनुभाग' : 'तहसील'))) : (colObj ? fixShudhHindiText(colObj.label || colObj.key) : sel.colKey);
             const lbl = (cleanSub && !cleanLbl.includes(cleanSub)) ? `${cleanSub} — ${cleanLbl}` : cleanLbl;
             const opts = data.activeSels.map((_, n) => `<option value="${n}" ${n === pos ? 'selected' : ''}>${n + 1}</option>`).join('');
             return `
@@ -7164,7 +7262,9 @@
             btn.addEventListener('click', () => {
               state.merge.userTouched = true;
               const idx = parseInt(btn.dataset.mergeRm, 10);
-              state.merge.selectedCols.splice(idx, 1);
+              const [removedItem] = state.merge.selectedCols.splice(idx, 1);
+              if (removedItem?.uid === '__BASE__::anubhag') state.merge.showAnubhag = false;
+              if (removedItem?.uid === '__BASE__::tahsil') state.merge.showTahsil = false;
               renderMergeView();
             });
           });
@@ -7183,6 +7283,180 @@
       if (metaEl) {
         metaEl.textContent = `कुल सेक्शन: ${data.sections.length} • कुल चयनित कॉलम: ${data.activeSels.length}`;
       }
+      // Render inline Heading Filter & 1, 2, 3, 4... Order Dropdown right under #merge-table-heading
+      const hfWrap = document.getElementById('merge-heading-filter-wrap');
+      if (hfWrap) {
+        const prevHfScroll = document.getElementById('merge-hf-scroll')?.scrollTop || 0;
+        const availCols = [];
+        if (selModes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil')) {
+          availCols.push({ uid: '__BASE__::kendra', dsId: '__BASE__', colKey: 'kendra', pdfNm: 'मुख्य कॉलम (मुंगेली)', fullLbl: 'उपार्जन केन्द्र' });
+          availCols.push({ uid: '__BASE__::anubhag', dsId: '__BASE__', colKey: 'anubhag', pdfNm: 'मुख्य कॉलम (मुंगेली)', fullLbl: 'अनुभाग' });
+          availCols.push({ uid: '__BASE__::tahsil', dsId: '__BASE__', colKey: 'tahsil', pdfNm: 'मुख्य कॉलम (मुंगेली)', fullLbl: 'तहसील' });
+        }
+        if (selModes.includes('33')) {
+          availCols.push({ uid: '__BASE__::jila', dsId: '__BASE__', colKey: 'jila', pdfNm: 'मुख्य कॉलम (33 जिले)', fullLbl: 'जिला' });
+        }
+        data.dsList.forEach(ds => {
+          const pdfNm = getPdfDisplayHeading(ds);
+          (ds.columns || []).forEach(c => {
+            if (!c.isNumeric && (c.key === 'jila' || c.key === 'kendra' || c.key === 'anubhag' || c.key === 'tahsil' || c.key === 'samiti' || c.key === 'sno')) return;
+            const uid = `${ds.id}::${c.key}`;
+            const subG = c.group ? fixShudhHindiText(c.group) : '';
+            const lbl = fixShudhHindiText(c.label || c.key);
+            const fullLbl = (subG && !lbl.includes(subG)) ? `${subG} — ${lbl}` : lbl;
+            availCols.push({ uid, dsId: ds.id, colKey: c.key, pdfNm, fullLbl });
+          });
+        });
+
+        if (!availCols.length) {
+          hfWrap.innerHTML = '';
+        } else {
+          const curSel = state.merge.selectedCols || [];
+          const selPosMap = new Map(curSel.map((s, idx) => [s.uid, idx]));
+          const totalSel = curSel.length;
+          // Show currently selected items first (in exact 1,2,3... order), followed by unselected
+          const orderedAvail = [
+            ...curSel.map(s => availCols.find(a => a.uid === s.uid)).filter(Boolean),
+            ...availCols.filter(a => !selPosMap.has(a.uid))
+          ];
+          const wasOpen = !!state.merge.hfDropdownOpen;
+
+          hfWrap.innerHTML = `
+            <span class="text-[11px] font-bold text-slate-600">हेडिंग फ़िल्टर:</span>
+            <details id="merge-hf-details" class="col-dd" ${wasOpen ? 'open' : ''}>
+              <summary class="text-xs font-bold">
+                <span>📋 हेडिंग चुनें व क्रम (1, 2, 3...) — ${totalSel}/${availCols.length}</span>
+                <span>▾</span>
+              </summary>
+              <div class="col-dd-menu" style="width:min(480px, 94vw);">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200">
+                  <span class="text-[11px] font-bold text-emerald-900">क्रमांक 1, 2, 3, 4 चुनें या टिक हटाएँ</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-mhf-all" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
+                    <button type="button" id="btn-mhf-none" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
+                    <button type="button" id="btn-mhf-close" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200">बंद करें ×</button>
+                  </div>
+                </div>
+                <div id="merge-hf-scroll" class="space-y-1 max-h-[300px] overflow-y-auto pr-0.5">
+                  ${orderedAvail.map(item => {
+                    const pos = selPosMap.has(item.uid) ? selPosMap.get(item.uid) : -1;
+                    const checked = pos >= 0;
+                    const maxOpts = Math.max(totalSel, pos + 1, 1);
+                    const opts = checked
+                      ? Array.from({ length: maxOpts }, (_, n) => `<option value="${n}" ${n === pos ? 'selected' : ''}>${n + 1}</option>`).join('')
+                      : `<option value="">—</option>`;
+                    return `
+                      <div class="col-dd-item ${checked ? 'bg-emerald-50/70 border-emerald-200' : 'opacity-80'}">
+                        <input type="checkbox" class="mhf-chk accent-emerald-700 w-3.5 h-3.5 shrink-0" data-mhf-uid="${esc(item.uid)}" data-mhf-ds="${esc(item.dsId)}" data-mhf-col="${esc(item.colKey)}" ${checked ? 'checked' : ''} />
+                        <select class="mhf-pos-sel col-dd-order-sel shrink-0" data-mhf-from="${pos}" ${checked ? '' : 'disabled'}>${opts}</select>
+                        <div class="min-w-0 flex-1 leading-tight">
+                          <div class="text-[9.5px] font-bold text-emerald-800 truncate" title="${esc(item.pdfNm)}">${esc(item.pdfNm)}</div>
+                          <div class="text-[11px] font-semibold text-slate-900 break-words" title="${esc(item.fullLbl)}">${esc(item.fullLbl)}</div>
+                        </div>
+                        ${checked ? `
+                          <div class="flex items-center gap-0.5 shrink-0">
+                            <button type="button" class="mhf-mv px-1.5 py-0.5 text-[10px] font-bold rounded border border-slate-200 bg-white hover:bg-emerald-100" data-mhf-mv="${pos}" data-dir="-1" ${pos === 0 ? 'disabled' : ''}>↑</button>
+                            <button type="button" class="mhf-mv px-1.5 py-0.5 text-[10px] font-bold rounded border border-slate-200 bg-white hover:bg-emerald-100" data-mhf-mv="${pos}" data-dir="1" ${pos === totalSel - 1 ? 'disabled' : ''}>↓</button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </details>
+            <button type="button" id="btn-mhf-quick-all" class="text-[11px] font-bold text-emerald-800 hover:underline">सभी कॉलम</button>
+          `;
+
+          const hfScrollEl = document.getElementById('merge-hf-scroll');
+          if (hfScrollEl && prevHfScroll > 0) hfScrollEl.scrollTop = prevHfScroll;
+          const det = document.getElementById('merge-hf-details');
+          det?.addEventListener('toggle', () => { state.merge.hfDropdownOpen = det.open; });
+          document.getElementById('btn-mhf-close')?.addEventListener('click', () => {
+            state.merge.hfDropdownOpen = false;
+            if (det) det.open = false;
+          });
+          const syncBaseCheckboxes = () => {
+            const chkA = document.getElementById('merge-chk-anubhag');
+            const chkT = document.getElementById('merge-chk-tahsil');
+            if (chkA) chkA.checked = !!state.merge.showAnubhag;
+            if (chkT) chkT.checked = !!state.merge.showTahsil;
+          };
+          document.getElementById('btn-mhf-all')?.addEventListener('click', () => {
+            state.merge.userTouched = true;
+            state.merge.hfDropdownOpen = true;
+            state.merge.showAnubhag = true;
+            state.merge.showTahsil = true;
+            syncBaseCheckboxes();
+            state.merge.selectedCols = availCols.map(a => ({ uid: a.uid, dsId: a.dsId, colKey: a.colKey }));
+            renderMergeView();
+          });
+          document.getElementById('btn-mhf-quick-all')?.addEventListener('click', () => {
+            state.merge.userTouched = true;
+            state.merge.showAnubhag = true;
+            state.merge.showTahsil = true;
+            syncBaseCheckboxes();
+            state.merge.selectedCols = availCols.map(a => ({ uid: a.uid, dsId: a.dsId, colKey: a.colKey }));
+            renderMergeView();
+          });
+          document.getElementById('btn-mhf-none')?.addEventListener('click', () => {
+            state.merge.userTouched = true;
+            state.merge.hfDropdownOpen = true;
+            state.merge.showAnubhag = false;
+            state.merge.showTahsil = false;
+            const chkA = document.getElementById('merge-chk-anubhag');
+            const chkT = document.getElementById('merge-chk-tahsil');
+            if (chkA) chkA.checked = false;
+            if (chkT) chkT.checked = false;
+            state.merge.selectedCols = [];
+            renderMergeView();
+          });
+          hfWrap.querySelectorAll('.mhf-chk').forEach(chk => {
+            chk.addEventListener('change', () => {
+              state.merge.userTouched = true;
+              state.merge.hfDropdownOpen = true;
+              const uid = chk.dataset.mhfUid;
+              if (uid === '__BASE__::anubhag') state.merge.showAnubhag = chk.checked;
+              if (uid === '__BASE__::tahsil') state.merge.showTahsil = chk.checked;
+              if (chk.checked) {
+                if (!state.merge.selectedCols.some(x => x.uid === uid)) {
+                  state.merge.selectedCols.push({ uid, dsId: chk.dataset.mhfDs, colKey: chk.dataset.mhfCol });
+                }
+              } else {
+                state.merge.selectedCols = state.merge.selectedCols.filter(x => x.uid !== uid);
+              }
+              const chkA = document.getElementById('merge-chk-anubhag');
+              const chkT = document.getElementById('merge-chk-tahsil');
+              if (chkA) chkA.checked = !!state.merge.showAnubhag;
+              if (chkT) chkT.checked = !!state.merge.showTahsil;
+              renderMergeView();
+            });
+          });
+          hfWrap.querySelectorAll('.mhf-pos-sel').forEach(selEl => {
+            selEl.addEventListener('change', () => {
+              const from = parseInt(selEl.dataset.mhfFrom, 10);
+              const to = parseInt(selEl.value, 10);
+              if (isNaN(from) || isNaN(to) || from < 0) return;
+              state.merge.hfDropdownOpen = true;
+              const [moved] = state.merge.selectedCols.splice(from, 1);
+              state.merge.selectedCols.splice(to, 0, moved);
+              renderMergeView();
+            });
+          });
+          hfWrap.querySelectorAll('.mhf-mv').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const from = parseInt(btn.dataset.mhfMv, 10);
+              const to = from + parseInt(btn.dataset.dir, 10);
+              if (to < 0 || to >= state.merge.selectedCols.length) return;
+              state.merge.hfDropdownOpen = true;
+              const [moved] = state.merge.selectedCols.splice(from, 1);
+              state.merge.selectedCols.splice(to, 0, moved);
+              renderMergeView();
+            });
+          });
+        }
+      }
+
       if (wrapEl) {
         if (!data.sections.length) {
           wrapEl.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">ऊपर से एक या अधिक रिपोर्ट प्रकार चुनें और किसी भी PDF के मनचाहे कॉलम टिक करें — सभी का एकीकृत डेटा यहाँ तुरंत दिखेगा।</div>';
@@ -9682,10 +9956,12 @@
       });
       document.getElementById('merge-chk-anubhag')?.addEventListener('change', (e) => {
         state.merge.showAnubhag = e.target.checked;
+        if (!e.target.checked) state.merge.selectedCols = (state.merge.selectedCols || []).filter(s => s.uid !== '__BASE__::anubhag');
         renderMergeView();
       });
       document.getElementById('merge-chk-tahsil')?.addEventListener('change', (e) => {
         state.merge.showTahsil = e.target.checked;
+        if (!e.target.checked) state.merge.selectedCols = (state.merge.selectedCols || []).filter(s => s.uid !== '__BASE__::tahsil');
         renderMergeView();
       });
       document.getElementById('merge-filter-anubhag')?.addEventListener('change', (e) => {
