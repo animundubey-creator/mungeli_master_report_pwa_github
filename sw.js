@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mungeli-report-pwa-v59';
+const CACHE_NAME = 'mungeli-report-pwa-v66';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

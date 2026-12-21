@@ -126,6 +126,12 @@
     .col-dd > summary::-webkit-details-marker { display: none; }
     .col-dd > summary:hover { background: #ecfdf5; }
     .col-dd[open] > summary { background: #0f5132; color: #ffffff; }
+    .col-dd.col-dd-grp-33 > summary { border-color: #1d4ed8; color: #1e3a8a; background: #eff6ff; min-width: 240px; }
+    .col-dd.col-dd-grp-33 > summary:hover { background: #dbeafe; }
+    .col-dd.col-dd-grp-33[open] > summary { background: #1e40af; color: #ffffff; }
+    .col-dd.col-dd-grp-113 > summary { border-color: #0f5132; color: #064e3b; background: #ecfdf5; min-width: 255px; }
+    .col-dd.col-dd-grp-113 > summary:hover { background: #d1fae5; }
+    .col-dd.col-dd-grp-113[open] > summary { background: #0f5132; color: #ffffff; }
     .col-dd-menu {
       position: absolute;
       left: 0;
@@ -1030,6 +1036,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-summary-dedupe" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition">✨ डुप्लिकेट हेडिंग हटाएँ</button>
               <button id="btn-summary-select-all" type="button" class="text-[11px] font-semibold text-emerald-700 hover:underline">सभी पीडीएफ व हेडिंग चुनें</button>
+              <button id="btn-summary-deselect-all" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition">सभी पीडीएफ व हेडिंग हटाएँ</button>
+              <button id="btn-open-hindi-dict" type="button" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200 transition" title="कटे-फटे हिंदी शब्द को एक बार सुधारकर हमेशा के लिए सेव व क्लाउड सिंक करें">✏️ हिंदी सुधार</button>
               <span class="text-slate-300">|</span>
               <select id="master-summary-layout" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-slate-50 font-semibold text-slate-700">
                 <option value="unified">एकल व्यवस्थित समग्र सारणी (सभी पीडीएफ एक साथ)</option>
@@ -2499,6 +2507,98 @@
     // =========================================================
     // 2. DEVENAGARI NORMALIZATION & CONSONANT-SKELETON MATCHER
     // =========================================================
+    const STORAGE_KEY_HINDI_DICT = 'mungeli_pwa_hindi_dict_v1';
+    let _customHindiDictCache = null;
+
+    function getCustomHindiDict() {
+      if (Array.isArray(_customHindiDictCache)) return _customHindiDictCache;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HINDI_DICT);
+        const parsed = raw ? JSON.parse(raw) : [];
+        _customHindiDictCache = Array.isArray(parsed)
+          ? parsed.filter(r => r && typeof r.wrong === 'string' && r.wrong.trim() && typeof r.right === 'string')
+          : [];
+      } catch (e) {
+        _customHindiDictCache = [];
+      }
+      return _customHindiDictCache;
+    }
+
+    function saveCustomHindiDict(list, opts = {}) {
+      const clean = [];
+      const seen = new Set();
+      (Array.isArray(list) ? list : []).forEach(r => {
+        if (!r) return;
+        const w = String(r.wrong || '').trim();
+        const rt = String(r.right || '').trim();
+        if (!w || !rt || seen.has(w)) return;
+        seen.add(w);
+        clean.push({ id: r.id || ('hd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)), wrong: w, right: rt });
+      });
+      _customHindiDictCache = clean;
+      try { localStorage.setItem(STORAGE_KEY_HINDI_DICT, JSON.stringify(clean)); } catch (e) {}
+      if (!opts.skipCloudPush && typeof cloudPushVault === 'function' && typeof getCloudConfig === 'function' && getCloudConfig()) {
+        cloudPushVault(true);
+      }
+      return clean;
+    }
+
+    function applyCustomHindiDict(text) {
+      const dict = getCustomHindiDict();
+      if (!dict.length || !text) return text;
+      let out = text;
+      for (let i = 0; i < dict.length; i++) {
+        const r = dict[i];
+        if (r && r.wrong && out.includes(r.wrong)) {
+          out = out.split(r.wrong).join(r.right);
+        }
+      }
+      return out;
+    }
+
+    function applyHindiDictToAllDatasets() {
+      try {
+        if (Array.isArray(state.savedDatasets)) state.savedDatasets.forEach(d => sanitizeDatasetHindi(d));
+        if (state.ds113) sanitizeDatasetHindi(state.ds113);
+        if (state.ds33) sanitizeDatasetHindi(state.ds33);
+        if (typeof persistVault === 'function') persistVault({ skipCloudPush: true });
+        if (typeof renderAll === 'function') renderAll();
+      } catch (e) {
+        console.warn('applyHindiDictToAllDatasets error:', e);
+      }
+    }
+
+    function renderHindiDictModalList() {
+      const listEl = document.getElementById('hdict-list');
+      const badgeEl = document.getElementById('hdict-count-badge');
+      const dict = getCustomHindiDict();
+      if (badgeEl) badgeEl.textContent = `${dict.length} नियम`;
+      if (!listEl) return;
+      if (!dict.length) {
+        listEl.innerHTML = '<div class="text-xs text-slate-500 text-center py-4 bg-slate-50 rounded-lg border border-dashed border-slate-200">अभी कोई कस्टम सुधार नहीं जोड़ा गया है। ऊपर गलत शब्द और शुद्ध हिंदी शब्द लिखकर जोड़ें।</div>';
+        return;
+      }
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      listEl.innerHTML = dict.map(r => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+          <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-semibold break-all">${esc(r.wrong)}</span>
+            <span class="text-slate-400 font-bold">→</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold break-all">${esc(r.right)}</span>
+          </div>
+          <button type="button" data-hdict-del="${esc(r.id)}" class="shrink-0 text-[11px] font-bold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-md border border-rose-200">🗑️ हटाएँ</button>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-hdict-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-hdict-del');
+          saveCustomHindiDict(getCustomHindiDict().filter(x => x.id !== id));
+          renderHindiDictModalList();
+          showToast('सुधार नियम हटाया गया और क्लाउड में अपडेट हो गया।', 'info');
+        });
+      });
+    }
+
     function fixShudhHindiText(str) {
       if (str === null || str === undefined) return '';
       let t = String(str)
@@ -2556,6 +2656,11 @@
       // 2. CRITICAL: Remove stray spaces BEFORE Devanagari combining marks/matras & AFTER halant (eliminates ◌ु ◌ं ◌ा!)
       t = t.replace(/\s+([\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963])/g, '$1');
       t = t.replace(/\u094D\s+/g, '\u094D');
+      // 2B. Combine split Devanagari vowel signs that Chrome/wkhtmltopdf emit separately (e.g. ा + े => ो, े + ा => ो)
+      t = t
+        .replace(/\u093E\u0947|\u0947\u093E/g, '\u094B')
+        .replace(/\u093E\u0948|\u0948\u093E/g, '\u094C')
+        .replace(/\u093E\u0945/g, '\u0949');
       // 3. Fix broken spaced syllables from legacy PDF.js dumps (e.g. "द ना ंक", "ख री द", "प्र ति द न")
       const spacedFixes = [
         [/प्र\s*ति\s*द\s*न|प्रित\s*दन|प्रित\s*दिन/g, 'प्रतिदिन'],
@@ -2565,7 +2670,15 @@
         [/ख\s*री\s*दी?/g, 'खरीदी'],
         [/उ\s*ठा\s*व/g, 'उठाव'],
         [/उ\s*पा\s*र्?ज\s*न/g, 'उपार्जन'],
-        [/उपार्जित(?:जि?त|जत)|उ\s*पा\s*र्?जि\s*त|उपाजत/g, 'उपार्जित'],
+        [/उपार्जित(?:जि?त|जत)|उ\s*पा(?:\s|\u0930\u094D|\u0930|\u094D)*(?:जि|ज)\s*त/g, 'उपार्जित'],
+        [/उ\s*पा(?:\s|\u0930\u094D|\u0930|\u094D)*ज\s*न/g, 'उपार्जन'],
+        [/व(?:\s|\u0930\u094D|\u0930|\u094D)*ष(?:\s|\u0930\u094D|\u0930|\u094D|\u093F)*व(?:\s|\u093F)*ग\s*त/g, 'वर्ष विगत'],
+        [/(?:^|(?<=\s|\())द\s*व\s*स(?=\s|$|\)|:|;|,|\.|\-)/g, 'दिवस'],
+        [/वृ\s*द्?\s*धि?\s*\/\s*कमी|वृ\s*द\s*\/\s*कमी|वृ\s*द्ध\s*\/\s*कमी/g, 'वृद्धि/कमी'],
+        [/(?:^|(?<=\s|\())वृ\s*द्?\s*ध(?=\s|$|\)|:|;|,|\.|\/|कमी)/g, 'वृद्धि'],
+        [/त\s*की(?=\s|$|\)|:|;|,|\.|\-)/g, 'तक की'],
+        [/(\d{1,2}\/\d{1,2}\/\d{2,4})\s+म(?=\s|$|\)|:|;|,|\.)/g, '$1 में'],
+        [/तुलना\s+म(?=\s|$|\)|:|;|,|\.|वृ)/g, 'तुलना में'],
         [/प्र\s+दाय/g, 'प्रदाय'],
         [/मा\s*ा|माा/g, 'मात्रा'],
         [/सं\s*ग्र\s*ह\s*ण/g, 'संग्रहण'],
@@ -2601,8 +2714,8 @@
         [/(^|\s)वष(?=\s|$)/g, '$1वर्ष'],
         [/(^|\s)(?:स्थति|थित)(?=\s|$)/g, '$1स्थिति'],
         [/(^|\s)ारा(?=\s|$)/g, '$1द्वारा'],
-        [/(^|\s)क(?=\s+(?:खरीदी|खरीद|आवक|जानकारी|स्थिति|तुलना|मात्रा))/g, '$1की'],
-        [/(^|\s)म(?=\s*(?:\)|\(|$|धान|शेष|मे\.टन))/g, '$1में'],
+        [/(^|\s)क(?=\s+(?:खरीदी|खरीद|आवक|जानकारी|स्थिति|तुलना|मात्रा|गत|विगत|इस|कुल|लक्ष्य|प्रगति|प्रतिशत|अवधि|राशि|दर))/g, '$1की'],
+        [/(^|\s)म(?=\s*(?:\)|\(|$|धान|शेष|मे\.टन|उपार्जित|उपा|खरीद|टोकन|रकबा|भुगतान|उठाव|वृद्धि|वृ|कमी|प्रतिशत))/g, '$1में'],
         [/\(मे\.टन\s+म\s*\)/g, '(मे.टन में)'],
         [/मे\.टन\s+म(?=\s|\)|$)/g, 'मे.टन में'],
         [/क्विंटल\s+म(?=\s|\)|$)/g, 'क्विंटल में'],
@@ -2635,6 +2748,52 @@
         [/^\*\*+|\*\*+$/g, '']
       ];
       spacedFixes.forEach(([re, rep]) => { t = t.replace(re, rep); });
+      t = t
+        // Pure Unicode Devanagari fix for ALL broken PDF variants of "जिलेवार"
+        // (catches जलवो र, जलवाे र, जलवेार, जलवी र, जल वीर, जलवोर, जिलवार, जलेवा र, ज ल व े ा र, िजलेवा र, etc.)
+        .replace(/िजलेवा\s*र/g, 'जिलेवार')
+        .replace(/ज[\s\u093F\u0940]*ल[\s\u0947\u0948\u093E\u094B\u094C]*व[\s\u093E\u0947\u0948\u094B\u094C\u093F\u0940]*र(?=\s|$|\)|:|;|,|\.|\-)/g, 'जिलेवार')
+        // Pure Unicode Devanagari fix for ALL broken PDF variants of "विगत वर्ष की जानकारी"
+        .replace(/(?:िव|ि\s*व|वि\s*|व\s*)ग\s*त\s+व\s*र्?\s*ष\s*(?:की|क)?\s*जा\s*न\s*का\s*री/g, 'विगत वर्ष की जानकारी')
+        .replace(/(?:^|(?<=\s|\())(?:िव|ि\s*व|वि\s*|व\s*)ग\s*त(?=\s+व\s*र्?\s*ष)/g, 'विगत')
+        .replace(/वि\s*ग\s*त/g, 'विगत')
+        .replace(/व\s*ष(?=\s+(?:की|क|में|म|का|के)(?:\s|$|\)|:|;|,|\.))/g, 'वर्ष')
+        .replace(/सं\s+बंधी/g, 'संबंधी')
+        .replace(/संबं\s+धी/g, 'संबंधी')
+        .replace(/करनेवालेकिसानोंक/g, 'करने वाले किसानों की')
+        .replace(/करनेवाले/g, 'करने वाले ')
+        .replace(/किसानोंक(?=\s*ज|\s|$)/g, 'किसानों की ')
+        .replace(/किसानोंकी/g, 'किसानों की ')
+        .replace(/समर्पितरकबा/g, 'समर्पित रकबा')
+        .replace(/जानकार(?=\s|$|\.)/g, 'जानकारी')
+        .replace(/\s*:\s*रिपोर्ट/g, ' : रिपोर्ट')
+        .replace(/रिपोर्ट\s*क्रं\s*\.?\s*:\s*/g, 'रिपोर्ट क्रं.: ')
+        .replace(/जानकारी\s+PDF\b/gi, 'जानकारी')
+        // General cgpaddyonline.co.in missing-matra / split-syllable fixes
+        .replace(/वर्षिवगत/g, 'वर्ष विगत')
+        .replace(/तकी(?=\s|$|\)|:|;|,|\.)/g, 'तक की')
+        .replace(/उपा\s*ज\s*त/g, 'उपार्जित')
+        .replace(/उपा\s*ज\s*न/g, 'उपार्जन')
+        .replace(/वृ\s*द\s*\/\s*कमी/g, 'वृद्धि/कमी')
+        .replace(/त\s*ह\s*स\s*ल/g, 'तहसील')
+        .replace(/अ\s*ति\s*रि?\s*क्\s*त/g, 'अतिरिक्त')
+        .replace(/प\s*रि\s*व\s*ह\s*न/g, 'परिवहन')
+        .replace(/वि\s*त\s*र\s*ण/g, 'वितरण')
+        .replace(/वि\s*व\s*र\s*ण/g, 'विवरण')
+        .replace(/वि\s*भ\s*ा\s*ग/g, 'विभाग')
+        .replace(/स्\s*वी\s*कृ\s*त/g, 'स्वीकृत')
+        .replace(/न\s*र्?\s*धा\s*रि?\s*त/g, 'निर्धारित')
+        .replace(/प्र\s*त\s*श\s*त/g, 'प्रतिशत');
+      t = t
+        .replace(/खरीद[ाी]?\s*(?:प्|प्र|प|र|ा)*\s*रं\s*भ|खरीदीारं\s*भ|खरीदीप्रारं\s*भ/g, 'खरीदी प्रारंभ')
+        .replace(/(?:^|(?<=\s|\())(?:प्|प्र|ा)?रं\s*भ(?=\s|$|\)|:|;|,|\.|\-)/g, 'प्रारंभ')
+        .replace(/(?:^|(?<=\s|\())क\s*द्र(?=\s|$|\)|:|;|,|\.|\-)/g, 'केन्द्र')
+        .replace(/(?:^|(?<=\s|\())क\s*द्रों(?=\s|$|\)|:|;|,|\.|\-)/g, 'केन्द्रों')
+        .replace(/मे\s+टन/g, 'मे.टन')
+        .replace(/मे\.?\s*ट\s*न/g, 'मे.टन')
+        .replace(/व(?:\s|\u0930\u094D|\u0930|\u094D)*ष(?:\s|\u0930\u094D|\u0930|\u094D|\u093F)*व(?:\s|\u093F)*ग\s*त/g, 'वर्ष विगत')
+        .replace(/([\u093F\u0940\u0941\u0942\u0947\u0948\u094B\u094C])\1+/g, '$1');
+      t = applyCustomHindiDict(t);
       return t.replace(/\s+/g, ' ').trim();
     }
 
@@ -2681,6 +2840,7 @@
         ds.columns.forEach(c => {
           if (c.label) c.label = fixShudhHindiText(c.label);
           if (c.group) c.group = fixShudhHindiText(c.group);
+          if (c.superGroup) c.superGroup = fixShudhHindiText(c.superGroup);
         });
         // User rule: NEVER display समिति / सोसायटी / समिति-उपार्जन केन्द्र column in 113-center reports — ONLY उपार्जन केन्द्र!
         if (ds.mode === '113') {
@@ -3661,7 +3821,8 @@
       const payload = {
         updatedAt: nowTs,
         savedDatasets: state.savedDatasets,
-        savedPdfRecords: state.savedPdfRecords.slice(0, 30)
+        savedPdfRecords: state.savedPdfRecords.slice(0, 30),
+        hindiDict: getCustomHindiDict()
       };
       try {
         if (cfg.provider === 'firebase') {
@@ -3739,6 +3900,13 @@
           const localTs = Number(localStorage.getItem(STORAGE_KEY_VAULT_TS) || 0);
           const remoteTs = Number(remote.updatedAt || 0);
 
+          if (Array.isArray(remote.hindiDict)) {
+            if (mergeWithLocal) {
+              saveCustomHindiDict([...remote.hindiDict, ...getCustomHindiDict()], { skipCloudPush: true });
+            } else if (remoteTs > localTs || !silent) {
+              saveCustomHindiDict(remote.hindiDict, { skipCloudPush: true });
+            }
+          }
           if (mergeWithLocal) {
             const byId = new Map();
             remoteClean.forEach(d => byId.set(d.id, d));
@@ -6224,30 +6392,102 @@
       const selectedDs = allDs.filter(ds => !state.summaryExcludedIds.includes(ds.id));
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+
+
+      const ds33List = allDs.filter(ds => ds.mode === '33');
+      const ds113List = allDs.filter(ds => ds.mode !== '33');
+      const sel33Cnt = ds33List.filter(ds => !state.summaryExcludedIds.includes(ds.id)).length;
+      const sel113Cnt = ds113List.filter(ds => !state.summaryExcludedIds.includes(ds.id)).length;
+
       if (metaEl) {
-        metaEl.textContent = `कुल उपलब्ध रिपोर्ट्स: ${allDs.length} • चयनित: ${selectedDs.length} • केवल जिला मुंगेली (113 उपार्जन केन्द्र एवं राज्य तुलना)`;
+        metaEl.textContent = `कुल उपलब्ध रिपोर्ट्स: ${allDs.length} (33 जिले: ${ds33List.length} • 113 केन्द्र: ${ds113List.length}) • चयनित: ${selectedDs.length} • केवल जिला मुंगेली`;
       }
 
-      chipsEl.innerHTML = allDs.map(ds => {
-        const active = !state.summaryExcludedIds.includes(ds.id);
-        const tag = ds.mode === '33' ? '33 जिले' : '113 केन्द्र';
-        return `
-          <button type="button" data-sum-ds-id="${esc(ds.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition flex items-center gap-1.5 ${active ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-            <span>${active ? '✓' : '+'}</span>
-            <span class="truncate max-w-[220px]">${esc(ds.title || ds.sourceName)}</span>
-            <span class="text-[9px] px-1.5 py-0.2 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${tag}</span>
-          </button>
-        `;
-      }).join('');
+      const openGrpIds = new Set([...chipsEl.querySelectorAll('details.col-dd[open]')].map(d => d.getAttribute('data-sum-grp-dd')));
 
-      chipsEl.querySelectorAll('[data-sum-ds-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-sum-ds-id');
-          if (state.summaryExcludedIds.includes(id)) {
+      const restoreDsHeadings = (dsId) => {
+        if (!state.summaryHiddenHeadings) return;
+        const prefix = `${dsId}::`;
+        Object.keys(state.summaryHiddenHeadings).forEach(k => {
+          if (k.startsWith(prefix)) delete state.summaryHiddenHeadings[k];
+        });
+      };
+
+      const buildGrpDropdown = (grpKey, icon, title, list, selCnt, cls) => {
+        const rowsHtml = list.length ? list.map(ds => {
+          const active = !state.summaryExcludedIds.includes(ds.id);
+          const cleanName = fixShudhHindiText(ds.title || ds.sourceName || 'रिपोर्ट');
+          const nCols = (ds.columns || []).filter(c => c.isNumeric).length;
+          return `
+            <label class="col-dd-item cursor-pointer ${active ? '' : 'opacity-65'}">
+              <input type="checkbox" data-sum-ds-chk="${esc(ds.id)}" ${active ? 'checked' : ''} />
+              <span class="flex-1 text-[11.5px] leading-snug font-semibold text-slate-800">${esc(cleanName)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${nCols} कॉलम</span>
+            </label>
+          `;
+        }).join('') : `<div class="text-[11.5px] text-slate-500 px-2 py-3 text-center">इस श्रेणी में अभी कोई पीडीएफ अपलोड नहीं है।</div>`;
+
+        return `
+          <details class="col-dd ${cls}" data-sum-grp-dd="${grpKey}" ${openGrpIds.has(grpKey) ? 'open' : ''}>
+            <summary>
+              <span class="truncate">${icon} ${title} (${selCnt}/${list.length})</span>
+              <span style="font-size:10px;">▾</span>
+            </summary>
+            <div class="col-dd-menu">
+              <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                <span class="text-[11px] font-bold text-slate-600">${title}</span>
+                <div class="flex items-center gap-2 text-[11px] font-bold">
+                  <button type="button" data-sum-grp-all="${grpKey}" class="text-emerald-700 hover:underline">सभी चुनें</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" data-sum-grp-none="${grpKey}" class="text-rose-600 hover:underline">सभी हटाएँ</button>
+                </div>
+              </div>
+              <div class="space-y-0.5">${rowsHtml}</div>
+            </div>
+          </details>
+        `;
+      };
+
+      chipsEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2.5 w-full">
+          ${buildGrpDropdown('33', '🏛️', '33 जिलावार पीडीएफ', ds33List, sel33Cnt, 'col-dd-grp-33')}
+          ${buildGrpDropdown('113', '🌾', '113 उपार्जन केन्द्र पीडीएफ', ds113List, sel113Cnt, 'col-dd-grp-113')}
+        </div>
+      `;
+
+      chipsEl.querySelectorAll('[data-sum-ds-chk]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const id = chk.getAttribute('data-sum-ds-chk');
+          if (chk.checked) {
             state.summaryExcludedIds = state.summaryExcludedIds.filter(x => x !== id);
+            restoreDsHeadings(id);
           } else {
-            state.summaryExcludedIds.push(id);
+            if (!state.summaryExcludedIds.includes(id)) state.summaryExcludedIds.push(id);
           }
+          renderMasterSummaryView();
+        });
+      });
+
+      chipsEl.querySelectorAll('[data-sum-grp-all]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const grp = btn.getAttribute('data-sum-grp-all');
+          const targetList = grp === '33' ? ds33List : ds113List;
+          const targetIds = new Set(targetList.map(x => x.id));
+          state.summaryExcludedIds = state.summaryExcludedIds.filter(id => !targetIds.has(id));
+          targetList.forEach(ds => restoreDsHeadings(ds.id));
+          renderMasterSummaryView();
+        });
+      });
+
+      chipsEl.querySelectorAll('[data-sum-grp-none]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const grp = btn.getAttribute('data-sum-grp-none');
+          const targetList = grp === '33' ? ds33List : ds113List;
+          targetList.forEach(ds => {
+            if (!state.summaryExcludedIds.includes(ds.id)) state.summaryExcludedIds.push(ds.id);
+          });
           renderMasterSummaryView();
         });
       });
@@ -6263,7 +6503,7 @@
           allHeadingsTotal += numCols.length;
           const activeCnt = numCols.filter(c => !state.summaryHiddenHeadings[`${ds.id}::${c.key}`]).length;
           activeHeadingsTotal += activeCnt;
-          const shortTitle = fixShudhHindiText(ds.title || ds.sourceName || 'रिपोर्ट').slice(0, 28);
+          const _fullT = fixShudhHindiText(ds.title || ds.sourceName || 'रिपोर्ट'); const shortTitle = _fullT.length > 34 ? _fullT.slice(0, 33).trim() + '…' : _fullT;
           const totN = numCols.length;
           const items = numCols.map((c, idx) => {
             const hKey = `${ds.id}::${c.key}`;
@@ -6285,7 +6525,7 @@
           return `
             <details class="col-dd" data-sum-dd-id="${esc(ds.id)}" ${openDsIds.has(ds.id) ? 'open' : ''}>
               <summary>
-                <span class="truncate max-w-[190px]">${dsIdx + 1}. ${esc(shortTitle)} (${activeCnt}/${numCols.length})</span>
+                <span class="truncate max-w-[205px]">${ds.mode === "33" ? "🏛️" : "🌾"} ${dsIdx + 1}. ${esc(shortTitle)} (${activeCnt}/${numCols.length})</span>
                 <span style="font-size:10px;">▾</span>
               </summary>
               <div class="col-dd-menu">
@@ -10116,6 +10356,51 @@
         state.summaryHeadingOrder = {};
         renderMasterSummaryView();
       });
+      document.getElementById('btn-open-hindi-dict')?.addEventListener('click', () => {
+        renderHindiDictModalList();
+        document.getElementById('hindi-dict-modal')?.classList.remove('hidden');
+      });
+      document.getElementById('btn-hdict-close')?.addEventListener('click', () => {
+        document.getElementById('hindi-dict-modal')?.classList.add('hidden');
+      });
+      document.getElementById('hindi-dict-modal')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'hindi-dict-modal') e.target.classList.add('hidden');
+      });
+      document.getElementById('btn-hdict-add')?.addEventListener('click', () => {
+        const wEl = document.getElementById('inp-hdict-wrong');
+        const rEl = document.getElementById('inp-hdict-right');
+        const wrong = (wEl?.value || '').trim();
+        const right = (rEl?.value || '').trim();
+        if (!wrong || !right) {
+          showToast('कृपया गलत शब्द और शुद्ध हिंदी शब्द दोनों लिखें।', 'warning');
+          return;
+        }
+        const cur = getCustomHindiDict().filter(x => x.wrong !== wrong);
+        cur.unshift({ id: 'hd_' + Date.now(), wrong, right });
+        saveCustomHindiDict(cur);
+        if (wEl) wEl.value = '';
+        if (rEl) rEl.value = '';
+        renderHindiDictModalList();
+        applyHindiDictToAllDatasets();
+        showToast(`"${wrong}" → "${right}" सेव होकर सभी रिपोर्ट्स पर लागू व क्लाउड सिंक हो गया!`, 'success');
+      });
+      document.getElementById('btn-hdict-apply-all')?.addEventListener('click', () => {
+        applyHindiDictToAllDatasets();
+        renderHindiDictModalList();
+        showToast('सभी रिपोर्ट्स पर कस्टम हिंदी सुधार लागू हो गए!', 'success');
+      });
+      document.getElementById('btn-summary-deselect-all')?.addEventListener('click', () => {
+        const allDs = getAllSummaryDatasets();
+        state.summaryExcludedIds = allDs.map(ds => ds.id);
+        state.summaryHiddenHeadings = {};
+        allDs.forEach(ds => {
+          (ds.columns || []).forEach(c => {
+            state.summaryHiddenHeadings[`${ds.id}::${c.key}`] = true;
+          });
+        });
+        renderMasterSummaryView();
+        showToast('सभी पीडीएफ व हेडिंग हटा दिए गए। अब जिन्हें चुनना हो, उन पर क्लिक करें।', 'info');
+      });
       document.getElementById('btn-summary-dedupe')?.addEventListener('click', () => {
         const allDs = getAllSummaryDatasets();
         const selectedDs = allDs.filter(ds => !state.summaryExcludedIds.includes(ds.id));
@@ -10299,5 +10584,45 @@
       updatePwaInstallUi();
     });
   </script>
+
+  <!-- CUSTOM HINDI WORD CORRECTION DICTIONARY MODAL (Auto-Save + Cloud Sync) -->
+  <div id="hindi-dict-modal" class="hidden fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-indigo-200 w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-900 to-emerald-800 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">✏️ कस्टम हिंदी शब्द सुधार (डिक्शनरी)</h3>
+          <p class="text-[11px] text-indigo-100 mt-0.5">एक बार सुधारें — ऑटो-सेव व क्लाउड सिंक से सभी रिपोर्ट्स पर लागू होगा</p>
+        </div>
+        <button id="btn-hdict-close" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1">
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">गलत / कटा-फटा शब्द (जैसा दिख रहा है)</label>
+              <input id="inp-hdict-wrong" type="text" placeholder="जैसे: खरीदीारं भ" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-emerald-800 mb-1">शुद्ध हिंदी शब्द (जैसा चाहिए)</label>
+              <input id="inp-hdict-right" type="text" placeholder="जैसे: खरीदी प्रारंभ" class="w-full border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500 outline-none bg-white" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btn-hdict-add" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm">+ जोड़ें और लागू करें</button>
+            <button id="btn-hdict-apply-all" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 text-[11px] font-bold">🔄 सभी रिपोर्ट्स पर अभी लागू करें</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="text-xs font-bold text-slate-700">सेव किए गए कस्टम सुधार नियम:</span>
+          <span id="hdict-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 नियम</span>
+        </div>
+        <div id="hdict-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+        <p class="text-[10.5px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+          💡 <strong>टिप:</strong> जहाँ सरकारी पोर्टल पर <strong>Excel (.xlsx)</strong> डाउनलोड उपलब्ध हो, वहाँ PDF के बजाय Excel अपलोड करने से हिंदी अक्षर कभी नहीं टूटते।
+        </p>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
