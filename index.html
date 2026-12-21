@@ -1374,12 +1374,14 @@
             <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
               <i data-lucide="layers" class="w-4 h-4 text-emerald-700"></i> अपलोड किए गए PDF एवं उनके कॉलम चुनें
             </h3>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-merge-slide-left" type="button" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300" title="बाएँ स्लाइड करें">◀ बाएँ</button>
+              <button id="btn-merge-slide-right" type="button" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300" title="दाएँ स्लाइड करें">दाएँ ▶</button>
               <button id="btn-merge-select-first-each" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900">हर PDF से 1-1 कॉलम चुनें</button>
               <button id="btn-merge-clear-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">सभी हटाएँ</button>
             </div>
           </div>
-          <div id="merge-pdf-cards" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          <div id="merge-pdf-cards" class="flex flex-nowrap overflow-x-auto gap-3 pb-2 snap-x snap-mandatory scroll-smooth"></div>
         </div>
 
         <!-- Selected Columns Order Strip (क्रमांक क्रम सेट करें) -->
@@ -1388,7 +1390,7 @@
             <span class="text-xs font-extrabold text-slate-800">चयनित कॉलम का क्रम (क्रमांक बदलकर PDF में क्रम जमाएँ):</span>
             <span id="merge-selected-summary" class="text-[11px] font-bold text-emerald-800"></span>
           </div>
-          <div id="merge-selected-order" class="flex flex-wrap gap-1.5"></div>
+          <div id="merge-selected-order" class="flex flex-nowrap sm:flex-wrap overflow-x-auto gap-1.5 pb-1"></div>
         </div>
       </div>
 
@@ -6469,6 +6471,23 @@
       });
     }
 
+    function getPdfDisplayHeading(ds) {
+      const cleanTitle = fixShudhHindiText(ds?.title || '').trim();
+      const rawFile = fixShudhHindiText(ds?.sourceName || ds?.fileName || '').replace(/\.(pdf|xlsx|xls|csv)$/i, '').trim();
+      // Prefer meaningful report title (skip generic boilerplate), else clean filename
+      let best = cleanTitle;
+      if (!best || best.length < 4 || /^(रिपोर्ट|report|pdf|data)$/i.test(best)) best = rawFile || 'रिपोर्ट';
+      // Compact long titles cleanly while keeping full meaning
+      best = best
+        .replace(/वर्ष\s*20\d\d-\d\d\s*(में|का|की)?\s*/gi, '')
+        .replace(/\(सोसायटी की जानकारी\s*:?\s*रिपोर्ट क्रं:?\s*\d+\)/gi, '')
+        .replace(/\(धान खरीदी हेतु के\.पी\.आई\.\s*KPI रिपोर्ट\s*:?\s*रिपोर्ट क्रं:?\s*\d+\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!best) best = rawFile || cleanTitle || 'रिपोर्ट';
+      return best.length > 38 ? best.slice(0, 36).trim() + '…' : best;
+    }
+
     function buildSingleModeMergedSection(sectionMode, dsListAll, activeSels) {
       const targetDsMode = (sectionMode === '33') ? '33' : '113';
       const dsMap = new Map(dsListAll.map((d, i) => [d.id, { ds: d, idx: i }]));
@@ -6478,14 +6497,48 @@
       });
       if (!modeSels.length) return null;
 
-      const usedDsIds = [...new Set(modeSels.map(s => s.dsId))];
-      const participatingPdfs = usedDsIds.map(id => dsMap.get(id)).filter(Boolean);
+      // Always keep participatingPdfs in stable dsListAll order (NEVER dependent on column reorder!)
+      const usedDsIdSet = new Set(modeSels.map(s => s.dsId));
+      const participatingPdfs = dsListAll
+        .map((ds, idx) => ({ ds, idx }))
+        .filter(e => usedDsIdSet.has(e.ds.id));
       const isTotalLike = (txt) => /^(योग|कल|कुल|समस्त|टोटल|total|grand\s*total)/i.test(String(txt || '').trim());
+
+      // Build canonical master lookup from SAMPLE_113 / SAMPLE_33 so row order & key NEVER change when columns are reordered!
+      const master113ByNorm = new Map();
+      if (typeof SAMPLE_113 !== 'undefined' && Array.isArray(SAMPLE_113)) {
+        SAMPLE_113.forEach(m => {
+          const nk = normHi(fixShudhHindiText(m.kendra || ''));
+          if (nk) master113ByNorm.set(nk, m);
+        });
+      }
+      const master33ByNorm = new Map();
+      if (typeof SAMPLE_33 !== 'undefined' && Array.isArray(SAMPLE_33)) {
+        SAMPLE_33.forEach(m => {
+          const nj = normHi(fixShudhHindiText(m.jila || ''));
+          if (nj) master33ByNorm.set(nj, m);
+        });
+      }
 
       const rowBuckets = new Map();
       const rowOrder = [];
 
       if (targetDsMode === '33') {
+        const present33 = new Set();
+        participatingPdfs.forEach(({ ds }) => {
+          (ds.rows || []).forEach(r => {
+            const jName = fixShudhHindiText(r.jila || r.name || '').trim();
+            if (!jName || isTotalLike(jName)) return;
+            present33.add(normHi(jName));
+          });
+        });
+        // Seed in canonical 33-district order first
+        master33ByNorm.forEach((m, nj) => {
+          if (present33.has(nj)) {
+            rowBuckets.set(nj, { jila: m.jila, isMungeli: /मुंगेली|mungeli/i.test(m.jila) });
+            rowOrder.push(nj);
+          }
+        });
         participatingPdfs.forEach(({ ds }) => {
           (ds.rows || []).forEach(r => {
             const jName = fixShudhHindiText(r.jila || r.name || '').trim();
@@ -6498,11 +6551,32 @@
           });
         });
       } else {
+        const present113 = new Set();
         participatingPdfs.forEach(({ ds }) => {
           (ds.rows || []).forEach(r => {
             const kName = fixShudhHindiText(r.kendra || r.name || '').trim();
             if (!kName || isTotalLike(kName)) return;
-            const key = (r.id && String(r.id).trim()) ? `id_${String(r.id).trim()}` : `nm_${normHi(kName)}`;
+            present113.add(normHi(kName));
+          });
+        });
+        // Seed in canonical 1..113 order first so reordering columns NEVER shifts or duplicates any row!
+        master113ByNorm.forEach((m, nk) => {
+          if (present113.has(nk)) {
+            rowBuckets.set(nk, {
+              id: m.id || '',
+              kendra: m.kendra,
+              samiti: m.samiti || '',
+              anubhag: m.anubhag || '',
+              tahsil: m.tahsil || ''
+            });
+            rowOrder.push(nk);
+          }
+        });
+        participatingPdfs.forEach(({ ds }) => {
+          (ds.rows || []).forEach(r => {
+            const kName = fixShudhHindiText(r.kendra || r.name || '').trim();
+            if (!kName || isTotalLike(kName)) return;
+            const key = normHi(kName);
             if (!rowBuckets.has(key)) {
               rowBuckets.set(key, {
                 id: r.id || '',
@@ -6521,25 +6595,16 @@
         });
       }
 
+      // Build stable per-PDF row lookup keyed by canonical normalized name
       const dsRowLookup = new Map();
       participatingPdfs.forEach(({ ds }) => {
-        const byKey = new Map();
         const byNormName = new Map();
         (ds.rows || []).forEach(r => {
-          if (targetDsMode === '33') {
-            const jName = fixShudhHindiText(r.jila || r.name || '').trim();
-            if (!jName || isTotalLike(jName)) return;
-            byKey.set(normHi(jName), r);
-            byNormName.set(normHi(jName), r);
-          } else {
-            const kName = fixShudhHindiText(r.kendra || r.name || '').trim();
-            if (!kName || isTotalLike(kName)) return;
-            const kId = (r.id && String(r.id).trim()) ? `id_${String(r.id).trim()}` : `nm_${normHi(kName)}`;
-            byKey.set(kId, r);
-            byNormName.set(normHi(kName), r);
-          }
+          const nm = fixShudhHindiText(targetDsMode === '33' ? (r.jila || r.name || '') : (r.kendra || r.name || '')).trim();
+          if (!nm || isTotalLike(nm)) return;
+          byNormName.set(normHi(nm), r);
         });
-        dsRowLookup.set(ds.id, { byKey, byNormName });
+        dsRowLookup.set(ds.id, byNormName);
       });
 
       const outCols = [];
@@ -6552,19 +6617,27 @@
       }
 
       const selMeta = [];
-      modeSels.forEach((sel, sIdx) => {
+      modeSels.forEach((sel) => {
         const entry = dsMap.get(sel.dsId);
         if (!entry) return;
         const colObj = (entry.ds.columns || []).find(c => c.key === sel.colKey);
         if (!colObj) return;
-        const mKey = `mcol_${sIdx}`;
+        // Stable unique key bound strictly to (dsId, colKey) — NEVER shifts when column position changes!
+        const safeUid = `${entry.idx}_${String(sel.colKey).replace(/[^a-zA-Z0-9_]/g, '_')}`;
+        const mKey = `mcol_${safeUid}`;
         const cleanColLabel = fixShudhHindiText(colObj.label || colObj.key);
-        const pdfTag = participatingPdfs.length > 1 ? `[PDF-${entry.idx + 1}] ` : '';
+        const cleanSubGrp = colObj.group ? fixShudhHindiText(colObj.group) : '';
+        const fullColLabel = (cleanSubGrp && !cleanColLabel.includes(cleanSubGrp))
+          ? `${cleanSubGrp} — ${cleanColLabel}`
+          : cleanColLabel;
+        const pdfReportName = getPdfDisplayHeading(entry.ds);
         outCols.push({
           key: mKey,
-          label: `${pdfTag}${cleanColLabel}`,
+          label: fullColLabel,
+          group: participatingPdfs.length > 1 ? pdfReportName : (cleanSubGrp || pdfReportName),
           isNumeric: !!colObj.isNumeric,
           isPercent: !!colObj.isPercent,
+          isInt: !!colObj.isInt,
           decimals: colObj.decimals
         });
         selMeta.push({ mKey, dsId: sel.dsId, colKey: sel.colKey, colObj });
@@ -6586,12 +6659,8 @@
         }
         const mergedRow = { ...base };
         selMeta.forEach(({ mKey, dsId, colKey, colObj }) => {
-          const lk = dsRowLookup.get(dsId);
-          let srcRow = lk ? lk.byKey.get(rKey) : null;
-          if (!srcRow && lk) {
-            const fallbackNorm = normHi(targetDsMode === '33' ? base.jila : base.kendra);
-            srcRow = lk.byNormName.get(fallbackNorm) || null;
-          }
+          const byNorm = dsRowLookup.get(dsId);
+          const srcRow = byNorm ? byNorm.get(rKey) : null;
           if (srcRow && srcRow[colKey] !== undefined && srcRow[colKey] !== null && srcRow[colKey] !== '') {
             mergedRow[mKey] = srcRow[colKey];
           } else {
@@ -6793,14 +6862,13 @@
             const fileLabel = fixShudhHindiText(ds.sourceName || ds.title || `PDF ${idx + 1}`);
             const titleLabel = fixShudhHindiText(ds.title || '');
             return `
-              <details open class="rounded-xl border ${cardCls} overflow-hidden">
-                <summary class="cursor-pointer px-3 py-2 flex items-center justify-between gap-2 bg-white/85 hover:bg-white select-none list-none">
+              <details open class="rounded-xl border ${cardCls} overflow-hidden shrink-0 w-[85vw] sm:w-[330px] md:w-[350px] snap-start shadow-xs">
+                <summary class="cursor-pointer px-3 py-2 flex items-center justify-between gap-2 bg-white/90 hover:bg-white select-none list-none">
                   <div class="min-w-0 flex items-center gap-1.5">
-                    <span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-800 text-white">PDF-${idx + 1}</span>
                     ${typeBadge}
                     <div class="min-w-0">
-                      <div class="text-xs font-extrabold text-slate-900 truncate" title="${esc(fileLabel)}">${esc(fileLabel)}</div>
-                      <div class="text-[10px] text-slate-500 truncate">${esc(titleLabel && titleLabel !== fileLabel ? `${titleLabel} • ${fixShudhHindiText(ds.dateStr || '')}` : fixShudhHindiText(ds.dateStr || ''))}</div>
+                      <div class="text-xs font-extrabold text-slate-900 truncate" title="${esc(getPdfDisplayHeading(ds))}">${esc(getPdfDisplayHeading(ds))}</div>
+                      <div class="text-[10px] text-slate-500 truncate" title="${esc(fileLabel)}">${esc(fileLabel)} ${ds.dateStr ? '• ' + esc(fixShudhHindiText(ds.dateStr)) : ''}</div>
                     </div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
@@ -6883,13 +6951,15 @@
           orderWrap.innerHTML = data.activeSels.map((sel, pos) => {
             const ds = data.dsList.find(d => d.id === sel.dsId);
             const colObj = ds ? (ds.columns || []).find(c => c.key === sel.colKey) : null;
-            const pNum = dsIdxMap.get(sel.dsId) || 1;
-            const lbl = colObj ? fixShudhHindiText(colObj.label || colObj.key) : sel.colKey;
+            const pdfShort = ds ? getPdfDisplayHeading(ds) : 'PDF';
+            const cleanSub = colObj?.group ? fixShudhHindiText(colObj.group) : '';
+            const cleanLbl = colObj ? fixShudhHindiText(colObj.label || colObj.key) : sel.colKey;
+            const lbl = (cleanSub && !cleanLbl.includes(cleanSub)) ? `${cleanSub} — ${cleanLbl}` : cleanLbl;
             const opts = data.activeSels.map((_, n) => `<option value="${n}" ${n === pos ? 'selected' : ''}>${n + 1}</option>`).join('');
             return `
-              <div class="inline-flex items-center gap-1 bg-white border border-emerald-300 rounded-lg px-2 py-1 text-[11px] shadow-xs">
+              <div class="shrink-0 inline-flex items-center gap-1 bg-white border border-emerald-300 rounded-lg px-2 py-1 text-[11px] shadow-xs">
                 <select data-merge-pos="${pos}" class="text-[11px] font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded px-1 py-0.5">${opts}</select>
-                <span class="text-[10px] font-bold text-white bg-emerald-700 px-1.5 py-0.2 rounded">P${pNum}</span>
+                <span class="text-[10px] font-bold text-white bg-emerald-700 px-1.5 py-0.5 rounded max-w-[110px] truncate" title="${esc(pdfShort)}">${esc(pdfShort)}</span>
                 <span class="font-semibold text-slate-800 max-w-[160px] truncate" title="${esc(lbl)}">${esc(lbl)}</span>
                 <button type="button" data-merge-mv="${pos}" data-dir="-1" class="px-1 text-slate-500 hover:text-emerald-800 font-bold" ${pos === 0 ? 'disabled' : ''}>↑</button>
                 <button type="button" data-merge-mv="${pos}" data-dir="1" class="px-1 text-slate-500 hover:text-emerald-800 font-bold" ${pos === data.activeSels.length - 1 ? 'disabled' : ''}>↓</button>
@@ -9347,6 +9417,14 @@
           }
         });
         renderMergeView();
+      });
+      document.getElementById('btn-merge-slide-left')?.addEventListener('click', () => {
+        const el = document.getElementById('merge-pdf-cards');
+        if (el) el.scrollBy({ left: -340, behavior: 'smooth' });
+      });
+      document.getElementById('btn-merge-slide-right')?.addEventListener('click', () => {
+        const el = document.getElementById('merge-pdf-cards');
+        if (el) el.scrollBy({ left: 340, behavior: 'smooth' });
       });
       document.getElementById('btn-merge-clear-all')?.addEventListener('click', () => {
         state.merge.userTouched = true;
