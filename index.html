@@ -3187,6 +3187,34 @@
           delete r._needsHeal;
         });
       }
+      // Preserve exact original PDF dates for "गत वर्ष" & "इस वर्ष" comparison columns (e.g., दिनांक 22/12/2025 तक / दिनांक 22/12/2026 तक)
+      if (Array.isArray(ds.columns) && ds.columns.length) {
+        const metaTxt = [ds.dateStr || '', ds.title || '', ds.sourceName || '', ...(ds.metaLines || [])].join(' ');
+        const dm = metaTxt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (dm) {
+          const dd = dm[1].padStart(2, '0');
+          const mm = dm[2].padStart(2, '0');
+          const yyyy = parseInt(dm[3], 10);
+          const curDate = `${dd}/${mm}/${yyyy}`;
+          const prevDate = `${dd}/${mm}/${yyyy - 1}`;
+          const hasAnyDate = (s) => /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}/.test(String(s || ''));
+          ds.columns.forEach(c => {
+            if (!c) return;
+            const fullTxt = `${c.superGroup || ''} ${c.group || ''} ${c.label || ''}`;
+            if (hasAnyDate(fullTxt)) return;
+            // Apply to exact "गत वर्ष" / "इस वर्ष" headers (never altering "गत वर्ष की तुलना में..." %)
+            const isExactGat = /^\s*गत\s*वर्ष\s*$/.test(c.group || '') || /^\s*गत\s*वर्ष\s*$/.test(c.superGroup || '');
+            const isExactIs = /^\s*इस\s*वर्ष\s*$/.test(c.group || '') || /^\s*इस\s*वर्ष\s*$/.test(c.superGroup || '');
+            if (isExactGat) {
+              if (/^\s*गत\s*वर्ष\s*$/.test(c.group || '')) c.group = `गत वर्ष दिनांक ${prevDate} तक`;
+              else if (/^\s*गत\s*वर्ष\s*$/.test(c.superGroup || '')) c.superGroup = `गत वर्ष दिनांक ${prevDate} तक`;
+            } else if (isExactIs) {
+              if (/^\s*इस\s*वर्ष\s*$/.test(c.group || '')) c.group = `इस वर्ष दिनांक ${curDate} तक`;
+              else if (/^\s*इस\s*वर्ष\s*$/.test(c.superGroup || '')) c.superGroup = `इस वर्ष दिनांक ${curDate} तक`;
+            }
+          });
+        }
+      }
       return ds;
     }
 
@@ -5012,7 +5040,7 @@
       const colHeaders = [];
       const colGroups = new Array(maxCols).fill('');
       const colSuperGroups = new Array(maxCols).fill('');
-      const isMetaNoiseText = (v) => !v || /वर्ष\s*202|जिला\s*:-|दिनांक\s*:-|Date\s*:-|प्रपत्र|मात्रा\s*\(|मात्रा\s*मे\.टन|मात्रा\s*क्विंटल|रिपोर्ट\s*क्रं/i.test(v);
+      const isMetaNoiseText = (v) => !v || (/वर्ष\s*202|जिला\s*:-|दिनांक\s*:-|Date\s*:-|प्रपत्र|मात्रा\s*\(|मात्रा\s*मे\.टन|मात्रा\s*क्विंटल|रिपोर्ट\s*क्रं/i.test(v) && !/(गत\s*वर्ष|इस\s*वर्ष|दिनांक\s*\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}\s*तक)/i.test(v));
       // Detect 2-level or 3-level nested headers (superGroup -> group -> label)
       const hdrRowCount = firstDataIdx - headerStart;
       let superRow = null;
@@ -6195,7 +6223,7 @@
       const tblCls = forPdf ? 'pdf-table' : 'report-table';
       const sum33Rows = num33.map((c, i) => ({
         _sn: i + 1,
-        metric: c.group ? `${c.group} → ${c.label}` : c.label,
+        metric: [c.superGroup, c.group, c.label].filter(Boolean).join(' → '),
         mungeli: mungeliRow ? fmtVal(mungeliRow[c.key], c) : '—',
         stateTot: fmtVal(tot33[c.key], c)
       }));
