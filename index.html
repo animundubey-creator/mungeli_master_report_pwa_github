@@ -2804,6 +2804,13 @@
         .replace(/(?:िव|ि\s*व|वि\s*|व\s*)ग\s*त\s+व\s*र्?\s*ष\s*(?:की|क)?\s*जा\s*न\s*का\s*री/g, 'विगत वर्ष की जानकारी')
         .replace(/(?:^|(?<=\s|\())(?:िव|ि\s*व|वि\s*|व\s*)ग\s*त(?=\s+व\s*र्?\s*ष)/g, 'विगत')
         .replace(/वि\s*ग\s*त/g, 'विगत')
+        .replace(/सम\s*प\s*ण/g, 'समर्पण')
+        .replace(/द\s*[िै\u0947]?\s*न\s*क\s*प्र\s*ग\s*ि?\s*त/g, 'दैनिक प्रगति')
+        .replace(/द\s*ै\s*ि\s*न\s*क\s*प्र\s*ग\s*ि?\s*त/g, 'दैनिक प्रगति')
+        .replace(/ह\s*\.\s*\u0947\s*म\s*ें/g, 'हे.में')
+        .replace(/ह\s*\u0947\s*\.\s*म\s*ें/g, 'हे.में')
+        .replace(/\(\s*हे\.\s*में\s*\)/g, '(हे.में)')
+        .replace(/र\s*क\s*ब\s*ा\s*स\s*म\s*र?\s*प\s*ण/g, 'रकबा समर्पण')
         .replace(/व\s*ष(?=\s+(?:की|क|में|म|का|के)(?:\s|$|\)|:|;|,|\.))/g, 'वर्ष')
         .replace(/सं\s+बंधी/g, 'संबंधी')
         .replace(/संबं\s+धी/g, 'संबंधी')
@@ -3186,6 +3193,116 @@
           }
           delete r._needsHeal;
         });
+      }
+      // Auto-repair numeric-only portal ID titles (e.g. "40004301") using real Hindi heading from metaLines/file
+      const isCodeOnlyTitle = (s) => !s || /^\s*\d{4,12}(?:\.[a-z0-9]+)?\s*$/i.test(String(s).trim());
+      if (isCodeOnlyTitle(ds.title)) {
+        const realMeta = (ds.metaLines || []).map(m => fixShudhHindiText(m || '').trim()).find(m => m && !isCodeOnlyTitle(m) && !/^दिनांक|^Date\s*:-/i.test(m));
+        const inferred = typeof getPdfDisplayHeading === 'function' ? getPdfDisplayHeading(ds) : '';
+        if (inferred && !isCodeOnlyTitle(inferred)) ds.title = inferred;
+        else if (realMeta) ds.title = realMeta;
+      }
+      if (isCodeOnlyTitle(ds.sourceName)) {
+        if (ds.title && !isCodeOnlyTitle(ds.title)) ds.sourceName = ds.title;
+      }
+      // Also strip leading numeric portal ID noise from sourceName/metaLines display
+      if (ds.sourceName && /^\s*\d{5,12}\s*[•\-–:]\s*/.test(ds.sourceName)) {
+        ds.sourceName = ds.sourceName.replace(/^\s*\d{5,12}\s*[•\-–:]\s*/, '').trim();
+      }
+      // Canonical 2-level nested header structure for 8-column 33-district Rakba Samarpan report (exact match to original PDF)
+      if (Array.isArray(ds.columns) && ds.columns.length) {
+        const rkNumCols = ds.columns.filter(c => c && c.isNumeric);
+        const rkBlob = [ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.superGroup || ''} ${c.group || ''} ${c.label || ''}`)].join(' ');
+        if (ds.mode === '33' && rkNumCols.length === 8 && /रकबा\s*समर्प|समर्पित\s*रकबा|rakba|samarpan|समपण/i.test(rkBlob)) {
+          // Extract current date (e.g. 22/12/2026) and previous-day date (e.g. 21/12/2026)
+          const dm = rkBlob.match(/चयनित\s*दिनांक\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/)
+                  || [ds.dateStr || '', ds.title || '', ds.sourceName || '', ...(ds.metaLines || [])].join(' ').match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+          let curDate = '22/12/2026';
+          let prevYearDate = '22/12/2025';
+          let prevDayDate = '21/12/2026';
+          if (dm) {
+            const dNum = parseInt(dm[1], 10);
+            const mNum = parseInt(dm[2], 10);
+            const yNum = parseInt(dm[3], 10);
+            const pad2 = (n) => String(n).padStart(2, '0');
+            curDate = `${pad2(dNum)}/${pad2(mNum)}/${yNum}`;
+            prevYearDate = `${pad2(dNum)}/${pad2(mNum)}/${yNum - 1}`;
+            // Preserve explicit date from col 5 if present, else compute exact previous calendar day
+            const col5Txt = `${rkNumCols[4].superGroup || ''} ${rkNumCols[4].group || ''} ${rkNumCols[4].label || ''}`;
+            const c5m = col5Txt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (c5m) {
+              prevDayDate = `${pad2(parseInt(c5m[1], 10))}/${pad2(parseInt(c5m[2], 10))}/${parseInt(c5m[3], 10)}`;
+            } else {
+              const dt = new Date(yNum, mNum - 1, dNum);
+              dt.setDate(dt.getDate() - 1);
+              prevDayDate = `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${dt.getFullYear()}`;
+            }
+          }
+          const rkSpec = [
+            { g: 'गत वर्ष कुल रकबा समर्पण', l: 'किसानों की संख्या', isInt: true },
+            { g: 'गत वर्ष कुल रकबा समर्पण', l: 'समर्पित रकबा (हे.में)', isInt: false },
+            { g: `गत वर्ष चयनित दिनांक ${prevYearDate} तक कुल रकबा समर्पण`, l: 'किसानों की संख्या', isInt: true },
+            { g: `गत वर्ष चयनित दिनांक ${prevYearDate} तक कुल रकबा समर्पण`, l: 'समर्पित रकबा (हे.में)', isInt: false },
+            { g: '', l: `इस वर्ष दिनांक ${prevDayDate} तक कुल रकबा समर्पण`, isInt: false },
+            { g: `इस वर्ष चयनित दिनांक ${curDate} तक कुल रकबा समर्पण`, l: 'किसानों की संख्या', isInt: true },
+            { g: `इस वर्ष चयनित दिनांक ${curDate} तक कुल रकबा समर्पण`, l: 'समर्पित रकबा (हे.में)', isInt: false },
+            { g: '', l: 'दैनिक प्रगति', isInt: false }
+          ];
+          rkNumCols.forEach((col, i) => {
+            col.superGroup = '';
+            col.group = rkSpec[i].g;
+            col.label = rkSpec[i].l;
+            col.isInt = rkSpec[i].isInt;
+            col.isPercent = false;
+          });
+        }
+      }
+      // Canonical 4-column header structure for 33-district Report 92 (गत वर्ष से तुलनात्मक धान खरीदी)
+      if (Array.isArray(ds.columns) && ds.columns.length) {
+        const r92NumCols = ds.columns.filter(c => c && c.isNumeric);
+        const r92Blob = [ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.superGroup || ''} ${c.group || ''} ${c.label || ''}`)].join(' ');
+        const isR92 = ds.mode === '33'
+          && r92NumCols.length === 4
+          && (/रिपोर्ट\s*क्रं\.?\s*:?\s*92|वृद्धि\s*\/\s*कमी|विगत\s*दिवस|गत\s*वर्ष\s*से\s*तुलन/i.test(r92Blob))
+          && !/रकबा\s*समर्प|समर्पित\s*रकबा|rakba|samarpan/i.test(r92Blob);
+        if (isR92) {
+          const pad2 = (n) => String(n).padStart(2, '0');
+          // Collect unique dates found in metadata or column headers
+          const metaOnly = [ds.dateStr || '', ds.title || '', ds.sourceName || '', ...(ds.metaLines || [])].join(' ');
+          const dm = metaOnly.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+          let curDate = '22/12/2026';
+          let prevYearDate = '22/12/2025';
+          let prevDayDate = '21/12/2026';
+          if (dm) {
+            const dNum = parseInt(dm[1], 10);
+            const mNum = parseInt(dm[2], 10);
+            const yNum = parseInt(dm[3], 10);
+            curDate = `${pad2(dNum)}/${pad2(mNum)}/${yNum}`;
+            prevYearDate = `${pad2(dNum)}/${pad2(mNum)}/${yNum - 1}`;
+            const dt = new Date(yNum, mNum - 1, dNum);
+            dt.setDate(dt.getDate() - 1);
+            prevDayDate = `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${dt.getFullYear()}`;
+          }
+          // If col 4 explicitly carries a valid DD/MM/YYYY different from curDate & prevYearDate, preserve it
+          const c4Txt = `${r92NumCols[3].superGroup || ''} ${r92NumCols[3].group || ''} ${r92NumCols[3].label || ''}`;
+          const c4Dates = [...c4Txt.matchAll(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g)].map(m => `${pad2(parseInt(m[1], 10))}/${pad2(parseInt(m[2], 10))}/${parseInt(m[3], 10)}`);
+          const explicitPrevDay = c4Dates.find(d => d !== curDate && d !== prevYearDate);
+          if (explicitPrevDay) prevDayDate = explicitPrevDay;
+
+          const r92Spec = [
+            { l: `गत वर्ष दिनांक ${prevYearDate} तक उपार्जित धान की मात्रा`, isPercent: false, isInt: false },
+            { l: `इस वर्ष दिनांक ${curDate} तक उपार्जित धान की मात्रा`, isPercent: false, isInt: false },
+            { l: 'गत वर्ष की तुलना में वृद्धि/कमी का प्रतिशत', isPercent: true, isInt: false },
+            { l: `इस वर्ष विगत दिवस ${prevDayDate} में उपार्जित धान की मात्रा`, isPercent: false, isInt: false }
+          ];
+          r92NumCols.forEach((col, i) => {
+            col.superGroup = '';
+            col.group = '';
+            col.label = r92Spec[i].l;
+            col.isPercent = r92Spec[i].isPercent;
+            col.isInt = r92Spec[i].isInt;
+          });
+        }
       }
       // Preserve exact original PDF dates for "गत वर्ष" & "इस वर्ष" comparison columns (e.g., दिनांक 22/12/2025 तक / दिनांक 22/12/2026 तक)
       if (Array.isArray(ds.columns) && ds.columns.length) {
@@ -4942,6 +5059,7 @@
       for (let i = 0; i < Math.min(12, cleanRows.length); i++) {
         const nonEmpty = cleanRows[i].filter(Boolean);
         const joined = fixShudhHindiText(nonEmpty.join(' ').trim());
+        if (/^\d{5,12}$/.test(joined)) continue;
         if (!joined) continue;
         // Stop collecting top meta once we hit the actual table header ("क्र.") or first numeric data row
         if (nonEmpty.length >= 3 && (/^(क्र\.?|क्रमांक)$/.test(nonEmpty[0]) || /^\d{1,3}$/.test(nonEmpty[0]))) break;
@@ -6997,11 +7115,16 @@
     }
 
     function getPdfDisplayHeading(ds) {
+      const isOnlyCode = (s) => /^\s*\d{4,12}(?:\.[a-z0-9]+)?\s*$/i.test(String(s || ''));
       const cleanTitle = fixShudhHindiText(ds?.title || '').trim();
       const rawFile = fixShudhHindiText(ds?.sourceName || ds?.fileName || '').replace(/\.(pdf|xlsx|xls|csv)$/i, '').trim();
-      const blob = `${cleanTitle} ${rawFile}`;
+      const metaTxt = (ds?.metaLines || []).map(x => fixShudhHindiText(x || '')).join(' ');
+      const blob = `${cleanTitle} ${rawFile} ${metaTxt}`;
       // Canonical crystal-clear spaced Hindi headings for known portal reports
-      if (/rakba|रकबा\s*समर्पित|समर्पित\s*रकबा/i.test(blob)) {
+      if (/rakba|samarpan|रकबा\s*समर्प|समर्पित\s*रकबा|समपण/i.test(blob)) {
+        if (/तुलनात्मक|गत\s*वर्ष/i.test(blob) && (/जिलेवार|district/i.test(blob) || ds?.mode === '33')) {
+          return 'जिलेवार चयनित दिनांक तक रकबा समर्पण की गत वर्ष से तुलनात्मक जानकारी';
+        }
         if (/जिलेवार|district/i.test(blob) || ds?.mode === '33') return 'जिलेवार रकबा समर्पित करने वाले किसानों की जानकारी';
         return 'रकबा समर्पित करने वाले किसानों की जानकारी';
       }
