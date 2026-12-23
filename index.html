@@ -3245,7 +3245,18 @@
             ds.title = 'मुंगेली जिले में चयनित दिनांक तक किसान वर्गीकरण अनुसार धान खरीदी एवं किसानों की जानकारी';
           }
           if (Array.isArray(ds.metaLines)) {
-            ds.metaLines = ds.metaLines.map(m => /एकड़|रकबा\s*<=|सीमां\s*त\s*कृ/i.test(m)
+            ds.metaLines = ds.metaLines
+              .filter(m => {
+                const s = String(m || '').trim();
+                if (!s) return false;
+                if ((s.match(/दिनांक/g) || []).length >= 2) return false;
+                if (/^दिनांक\s*[:\-]*\s*(?:\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})?\s*$/.test(s)) return false;
+                if (/कुल\s*उपार्जित\s*मात्रा.*धान\s*उठाव/i.test(s)) return false;
+                if (/समिति\s*\/\s*उपार्जन\s*उपार्जन\s*केन्द्र/i.test(s)) return false;
+                if (/दिनांक\s*[:\-]*\s*$/.test(s)) return false;
+                return true;
+              })
+              .map(m => /एकड़|रकबा\s*<=|सीमां\s*त\s*कृ/i.test(m)
               ? 'मात्रा मे.टन में, रकबा हेक्टेयर में // सीमांत कृषक (<= 2 एकड़), लघु कृषक (> 2 व <= 10 एकड़), दीर्घ कृषक (> 10 एकड़)'
               : fixShudhHindiText(m));
           }
@@ -9900,9 +9911,27 @@
       const srcMeta = Array.isArray(extraMetaLines)
         ? extraMetaLines
         : (is33PdfTitle ? (state.ds33.metaLines || []) : (state.ds113.metaLines || []));
+      const isJunkHeaderMeta = (line) => {
+        const s = String(line || '').trim();
+        if (!s) return true;
+        if ((s.match(/दिनांक/g) || []).length >= 2) return true;
+        if (/^दिनांक\s*[:\-]*\s*(?:\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})?\s*$/.test(s)) return true;
+        if (/कुल\s*उपार्जित\s*मात्रा.*धान\s*उठाव/i.test(s)) return true;
+        if (/समिति\s*\/\s*उपार्जन\s*उपार्जन\s*केन्द्र/i.test(s)) return true;
+        if (/^(?:दिनांक|[:\-|/\s.,])+$/i.test(s)) return true;
+        if (/दिनांक\s*[:\-]*\s*$/.test(s)) return true;
+        return false;
+      };
+      const seenMeta = new Set();
       const filteredMeta = srcMeta
-        .map(m => fixShudhHindiText(m))
-        .filter(m => m && !cleanTitle.includes(m) && !cleanSub.includes(m));
+        .map(m => fixShudhHindiText(m).replace(/\s*\|\s*/g, ' ').trim())
+        .filter(m => {
+          if (!m || cleanTitle.includes(m) || cleanSub.includes(m)) return false;
+          if (isJunkHeaderMeta(m)) return false;
+          if (seenMeta.has(m)) return false;
+          seenMeta.add(m);
+          return true;
+        });
       const metaBlockHtml = filteredMeta.length
         ? `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; font-size:13px; font-weight:700; color:#000000; background:#ffffff; border:1.5px solid #000000; border-radius:6px; padding:5px 12px; margin-top:6px; line-height:1.45; width:100%; box-sizing:border-box;">${filteredMeta.map(m => `<span>${m}</span>`).join('<span style="color:#063d24; font-weight:800;">|</span>')}</div>`
         : '';
