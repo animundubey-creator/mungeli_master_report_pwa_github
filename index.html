@@ -1456,7 +1456,8 @@
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 sm:p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-emerald-950">रिपोर्ट प्रकार चुनें (एक से अधिक चुन सकते हैं):</span>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="merge-mode-order-wrap" class="flex flex-wrap items-center gap-1.5"></div>
               <button id="btn-merge-modes-all" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
               <button id="btn-merge-modes-none" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
             </div>
@@ -1516,6 +1517,9 @@
               <button id="btn-merge-select-first-each" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900">हर PDF से 1-1 कॉलम चुनें</button>
               <button id="btn-merge-clear-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300">सभी टिक हटाएँ</button>
               <button id="btn-merge-delete-all-pdfs" type="button" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs" title="केवल यहाँ की सूची से हटाएँ (क्लाउड डेटा सुरक्षित रहेगा)">✕ सभी PDF सूची से हटाएँ</button>
+              <button id="btn-merge-pdfs-asc" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300" title="PDF आरोही क्रम (अ→ह)">↑ PDF आरोही</button>
+              <button id="btn-merge-pdfs-desc" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300" title="PDF अवरोही क्रम (ह→अ)">↓ PDF अवरोही</button>
+              <button id="btn-merge-pdfs-reset" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="मूल क्रम में रीसेट करें">↺ मूल क्रम</button>
               <button id="btn-merge-restore-hidden" type="button" class="hidden text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs">↺ छिपी PDF वापस लाएँ (<span id="merge-hidden-count">0</span>)</button>
             </div>
           </div>
@@ -7603,7 +7607,9 @@
       }
 
       const activeSels = state.merge.selectedCols;
-      const orderedModes = ['33', 'anubhag', 'tahsil', '113'].filter(m => modes.includes(m));
+      const MERGE_MODE_LABELS = { '113': '113 उपार्जन केन्द्र (मुंगेली)', 'anubhag': 'अनुभाग-वार एकजाई (3)', 'tahsil': 'तहसील-वार एकजाई (6)', '33': '33 जिलेवार (छत्तीसगढ़)' };
+      const baseModeOrder = (Array.isArray(state.merge.modeOrder) && state.merge.modeOrder.length) ? state.merge.modeOrder : ['33', 'anubhag', 'tahsil', '113'];
+      const orderedModes = [...baseModeOrder, ...['33', 'anubhag', 'tahsil', '113'].filter(x => !baseModeOrder.includes(x))].filter(m => modes.includes(m));
       const sections = orderedModes
         .map(m => buildSingleModeMergedSection(m, dsList, activeSels))
         .filter(Boolean);
@@ -7614,7 +7620,102 @@
     }
 
     function renderMergeView() {
-      const allDs = getAllSummaryDatasets();
+      const _rawMergeDs = getAllSummaryDatasets();
+      const _mPdfOrd = Array.isArray(state.merge.pdfOrder) ? state.merge.pdfOrder : [];
+      const allDs = _mPdfOrd.length
+        ? (() => {
+            const byId = new Map(_rawMergeDs.map(d => [d.id, d]));
+            const out = [];
+            _mPdfOrd.forEach(id => { if (byId.has(id)) { out.push(byId.get(id)); byId.delete(id); } });
+            byId.forEach(d => out.push(d));
+            return out;
+          })()
+        : _rawMergeDs;
+
+      // Render report-type order dropdown & आरोही / अवरोही / मूल क्रम controls
+      const modeOrdWrap = document.getElementById('merge-mode-order-wrap');
+      if (modeOrdWrap) {
+        const MODE_META = {
+          '113': '113 उपार्जन केन्द्र (मुंगेली)',
+          'anubhag': 'अनुभाग-वार एकजाई (3)',
+          'tahsil': 'तहसील-वार एकजाई (6)',
+          '33': '33 जिलेवार (छत्तीसगढ़)'
+        };
+        const curModeOrd = (Array.isArray(state.merge.modeOrder) && state.merge.modeOrder.length)
+          ? state.merge.modeOrder.slice()
+          : ['33', 'anubhag', 'tahsil', '113'];
+        ['33', 'anubhag', 'tahsil', '113'].forEach(m => { if (!curModeOrd.includes(m)) curModeOrd.push(m); });
+        const wasMoOpen = !!modeOrdWrap.querySelector('details.col-dd[open]');
+        const moRows = curModeOrd.map((m, idx) => {
+          const opts = curModeOrd.map((_, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${n + 1}</option>`).join('');
+          return `
+            <div class="col-dd-item">
+              <select class="col-dd-order-sel" data-mm-ord="${m}">${opts}</select>
+              <span class="flex-1 text-[11.5px] font-semibold">${MODE_META[m] || m}</span>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" class="col-dd-move-btn" data-mm-mv="${m}" data-mm-idx="${idx - 1}" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+                <button type="button" class="col-dd-move-btn" data-mm-mv="${m}" data-mm-idx="${idx + 1}" ${idx === curModeOrd.length - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        modeOrdWrap.innerHTML = `
+          <details class="col-dd" ${wasMoOpen ? 'open' : ''}>
+            <summary style="padding:3px 9px;font-size:10.5px;min-width:146px;border-color:#0f766e;color:#115e59;">
+              <span>📋 अनुभाग क्रम (1-4)</span>
+              <span style="font-size:10px;">▾</span>
+            </summary>
+            <div class="col-dd-menu" style="width:min(360px,92vw);">
+              <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                <span class="text-[11px] font-bold text-teal-900">113 / अनुभाग / तहसील / 33 क्रम</span>
+                <button type="button" id="btn-mm-ord-close" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
+              </div>
+              <div class="space-y-0.5">${moRows}</div>
+            </div>
+          </details>
+          <button type="button" id="btn-mm-sort-asc" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300" title="आरोही क्रम (अ→ह)">↑ आरोही</button>
+          <button type="button" id="btn-mm-sort-desc" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300" title="अवरोही क्रम (ह→अ)">↓ अवरोही</button>
+          <button type="button" id="btn-mm-sort-reset" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="मूल क्रम में रीसेट करें">↺ मूल क्रम</button>
+        `;
+        modeOrdWrap.querySelector('#btn-mm-ord-close')?.addEventListener('click', () => modeOrdWrap.querySelector('details.col-dd')?.removeAttribute('open'));
+        const setModeOrd = (arr) => { state.merge.modeOrder = arr; renderMergeView(); };
+        modeOrdWrap.querySelector('#btn-mm-sort-asc')?.addEventListener('click', () => {
+          setModeOrd(curModeOrd.slice().sort((a, b) => (MODE_META[a] || a).localeCompare(MODE_META[b] || b, 'hi')));
+          showToast('रिपोर्ट प्रकार आरोही क्रम (अ→ह) में व्यवस्थित!', 'success');
+        });
+        modeOrdWrap.querySelector('#btn-mm-sort-desc')?.addEventListener('click', () => {
+          setModeOrd(curModeOrd.slice().sort((a, b) => (MODE_META[b] || b).localeCompare(MODE_META[a] || a, 'hi')));
+          showToast('रिपोर्ट प्रकार अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
+        });
+        modeOrdWrap.querySelector('#btn-mm-sort-reset')?.addEventListener('click', () => {
+          setModeOrd(['33', 'anubhag', 'tahsil', '113']);
+          showToast('रिपोर्ट प्रकार मूल क्रम में रीसेट!', 'info');
+        });
+        modeOrdWrap.querySelectorAll('select[data-mm-ord]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const m = sel.getAttribute('data-mm-ord');
+            const to = Math.max(0, Math.min(curModeOrd.length - 1, Number(sel.value)));
+            const from = curModeOrd.indexOf(m);
+            if (from === -1 || from === to) return;
+            const next = curModeOrd.slice();
+            next.splice(from, 1);
+            next.splice(to, 0, m);
+            setModeOrd(next);
+          });
+        });
+        modeOrdWrap.querySelectorAll('button[data-mm-mv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = btn.getAttribute('data-mm-mv');
+            const to = Math.max(0, Math.min(curModeOrd.length - 1, Number(btn.getAttribute('data-mm-idx'))));
+            const from = curModeOrd.indexOf(m);
+            if (from === -1 || from === to) return;
+            const next = curModeOrd.slice();
+            next.splice(from, 1);
+            next.splice(to, 0, m);
+            setModeOrd(next);
+          });
+        });
+      }
       const all113 = allDs.filter(ds => (ds.mode || '113') === '113');
       const all33 = allDs.filter(ds => ds.mode === '33');
       const c113 = document.getElementById('merge-count-113');
@@ -12235,6 +12336,25 @@
       const sel = e.target.closest('select[data-vs-ord-mode]');
       if (sel) {
         reorderVaultDataset(sel.getAttribute('data-vs-ord-mode'), sel.getAttribute('data-vs-ord-id'), Number(sel.value));
+      }
+    });
+
+    // Delegated handlers for Multi-PDF Merge PDF cards आरोही / अवरोही / मूल क्रम
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-merge-pdfs-asc')) {
+        const list = getAllSummaryDatasets().slice().sort((a, b) => fixShudhHindiText(a.title || a.sourceName || '').localeCompare(fixShudhHindiText(b.title || b.sourceName || ''), 'hi'));
+        state.merge.pdfOrder = list.map(d => d.id);
+        renderMergeView();
+        showToast('मर्ज PDF आरोही क्रम (अ→ह) में व्यवस्थित!', 'success');
+      } else if (e.target.closest('#btn-merge-pdfs-desc')) {
+        const list = getAllSummaryDatasets().slice().sort((a, b) => fixShudhHindiText(b.title || b.sourceName || '').localeCompare(fixShudhHindiText(a.title || a.sourceName || ''), 'hi'));
+        state.merge.pdfOrder = list.map(d => d.id);
+        renderMergeView();
+        showToast('मर्ज PDF अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
+      } else if (e.target.closest('#btn-merge-pdfs-reset')) {
+        state.merge.pdfOrder = [];
+        renderMergeView();
+        showToast('मर्ज PDF मूल क्रम में रीसेट!', 'info');
       }
     });
 </script>
