@@ -1079,6 +1079,7 @@
           <div id="master-summary-dataset-chips" class="flex flex-wrap gap-1.5"></div>
           <div class="mt-2 flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
             <span class="text-xs font-bold text-emerald-900">हेडिंग फ़िल्टर (पीडीएफ वार):</span>
+            <div id="master-summary-pdf-sort-wrap" class="flex flex-wrap items-center gap-1.5"></div>
             <div id="master-summary-heading-filters" class="flex flex-wrap items-center gap-2"></div>
             <span id="master-summary-active-head-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">सभी सक्रिय</span>
           </div>
@@ -6388,7 +6389,68 @@
       (state.savedDatasets || []).forEach(pushDs);
       if (state.ds113) pushDs(state.ds113);
       if (state.ds33) pushDs(state.ds33);
+      const ord = Array.isArray(state.summaryPdfOrder) ? state.summaryPdfOrder : [];
+      if (ord.length) {
+        const byId = new Map(list.map(d => [d.id, d]));
+        const out = [];
+        ord.forEach(id => { if (byId.has(id)) { out.push(byId.get(id)); byId.delete(id); } });
+        byId.forEach(d => out.push(d));
+        return out;
+      }
       return list;
+    }
+
+    function reorderSummaryPdf(dsId, targetIdx) {
+      const ids = getAllSummaryDatasets().map(d => d.id);
+      const curIdx = ids.indexOf(dsId);
+      if (curIdx === -1) return;
+      const clamped = Math.max(0, Math.min(ids.length - 1, targetIdx));
+      if (curIdx === clamped) return;
+      ids.splice(curIdx, 1);
+      ids.splice(clamped, 0, dsId);
+      state.summaryPdfOrder = ids;
+      renderMasterSummaryView();
+    }
+
+    function sortSummaryPdfs(dir) {
+      if (dir === 'reset') {
+        state.summaryPdfOrder = [];
+        renderMasterSummaryView();
+        showToast('PDF क्रम मूल स्थिति में रीसेट हो गया।', 'info');
+        return;
+      }
+      const list = getAllSummaryDatasets().slice();
+      list.sort((a, b) => {
+        const ta = fixShudhHindiText(a.title || a.sourceName || '');
+        const tb = fixShudhHindiText(b.title || b.sourceName || '');
+        const cmp = ta.localeCompare(tb, 'hi');
+        return dir === 'desc' ? -cmp : cmp;
+      });
+      state.summaryPdfOrder = list.map(d => d.id);
+      renderMasterSummaryView();
+      showToast(dir === 'asc' ? 'PDF आरोही क्रम (अ→ह) में व्यवस्थित!' : 'PDF अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
+    }
+
+    function sortSummaryHeadingsForDs(dsId, dir) {
+      if (!state.summaryHeadingOrder) state.summaryHeadingOrder = {};
+      if (dir === 'reset') {
+        delete state.summaryHeadingOrder[dsId];
+        renderMasterSummaryView();
+        showToast('हेडिंग क्रम मूल स्थिति में रीसेट हो गया।', 'info');
+        return;
+      }
+      const ds = getAllSummaryDatasets().find(x => x.id === dsId);
+      if (!ds) return;
+      const cols = getOrderedSummaryCols(ds).slice();
+      cols.sort((a, b) => {
+        const la = fixShudhHindiText([a.superGroup, a.group, a.label].filter(Boolean).join(' '));
+        const lb = fixShudhHindiText([b.superGroup, b.group, b.label].filter(Boolean).join(' '));
+        const cmp = la.localeCompare(lb, 'hi');
+        return dir === 'desc' ? -cmp : cmp;
+      });
+      state.summaryHeadingOrder[dsId] = cols.map(c => c.key);
+      renderMasterSummaryView();
+      showToast(dir === 'asc' ? 'हेडिंग आरोही क्रम (अ→ह) में व्यवस्थित!' : 'हेडिंग अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
     }
 
     function getOrderedSummaryCols(ds) {
@@ -6683,6 +6745,61 @@
         });
       });
 
+      // Render global PDF order & Ascending/Descending sort controls
+      const pdfSortWrap = document.getElementById('master-summary-pdf-sort-wrap');
+      if (pdfSortWrap) {
+        const wasOrderOpen = !!pdfSortWrap.querySelector('details.col-dd[open]');
+        const totPdfs = selectedDs.length;
+        if (totPdfs > 0) {
+          const pdfOrdRows = selectedDs.map((ds, idx) => {
+            const _t = fixShudhHindiText(ds.title || ds.sourceName || 'रिपोर्ट');
+            const posOpts = Array.from({ length: totPdfs }, (_, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${n + 1}</option>`).join('');
+            return `
+              <div class="col-dd-item">
+                <select class="col-dd-order-sel" title="PDF क्रम चुनें" data-sum-pdf-ord="${esc(ds.id)}">${posOpts}</select>
+                <span class="flex-1 text-[11.5px] font-semibold leading-tight">${ds.mode === '33' ? '🏛️' : '🌾'} ${esc(_t)}</span>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="col-dd-move-btn" title="ऊपर" data-sum-pdf-mv="${esc(ds.id)}" data-sum-pdf-idx="${idx - 1}" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+                  <button type="button" class="col-dd-move-btn" title="नीचे" data-sum-pdf-mv="${esc(ds.id)}" data-sum-pdf-idx="${idx + 1}" ${idx === totPdfs - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          pdfSortWrap.innerHTML = `
+            <details class="col-dd" ${wasOrderOpen ? 'open' : ''}>
+              <summary style="padding:4px 10px;font-size:11px;min-width:155px;border-color:#0f766e;color:#115e59;">
+                <span>📋 PDF क्रम (1, 2, 3...)</span>
+                <span style="font-size:10px;">▾</span>
+              </summary>
+              <div class="col-dd-menu" style="width:min(420px,92vw);">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                  <span class="text-[11px] font-bold text-teal-900">जो PDF पहले चाहिए उसे 1 पर रखें</span>
+                  <button type="button" id="btn-sum-pdf-ord-close" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
+                </div>
+                <div class="space-y-0.5">${pdfOrdRows}</div>
+              </div>
+            </details>
+            <button type="button" id="btn-sum-pdf-asc" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300" title="PDF नाम आरोही क्रम (अ→ह)">↑ आरोही</button>
+            <button type="button" id="btn-sum-pdf-desc" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300" title="PDF नाम अवरोही क्रम (ह→अ)">↓ अवरोही</button>
+            <button type="button" id="btn-sum-pdf-reset" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="मूल क्रम में रीसेट करें">↺ मूल क्रम</button>
+          `;
+          pdfSortWrap.querySelector('#btn-sum-pdf-ord-close')?.addEventListener('click', () => {
+            pdfSortWrap.querySelector('details.col-dd')?.removeAttribute('open');
+          });
+          pdfSortWrap.querySelector('#btn-sum-pdf-asc')?.addEventListener('click', () => sortSummaryPdfs('asc'));
+          pdfSortWrap.querySelector('#btn-sum-pdf-desc')?.addEventListener('click', () => sortSummaryPdfs('desc'));
+          pdfSortWrap.querySelector('#btn-sum-pdf-reset')?.addEventListener('click', () => sortSummaryPdfs('reset'));
+          pdfSortWrap.querySelectorAll('select[data-sum-pdf-ord]').forEach(sel => {
+            sel.addEventListener('change', () => reorderSummaryPdf(sel.getAttribute('data-sum-pdf-ord'), Number(sel.value)));
+          });
+          pdfSortWrap.querySelectorAll('button[data-sum-pdf-mv]').forEach(btn => {
+            btn.addEventListener('click', () => reorderSummaryPdf(btn.getAttribute('data-sum-pdf-mv'), Number(btn.getAttribute('data-sum-pdf-idx'))));
+          });
+        } else {
+          pdfSortWrap.innerHTML = '';
+        }
+      }
+
       // Render Per-PDF Heading Filters as sleek Checkbox Dropdown Boxes!
       const headFilterWrap = document.getElementById('master-summary-heading-filters');
       let activeHeadingsTotal = 0;
@@ -6732,6 +6849,12 @@
                   </div>
                   <button type="button" class="head-dd-close text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
                 </div>
+                <div class="flex flex-wrap items-center gap-1.5 pb-1.5 mb-1.5 border-b border-slate-100 px-1 text-[10.5px] font-bold">
+                  <span class="text-slate-500">क्रम:</span>
+                  <button type="button" data-sum-hsort-ds="${esc(ds.id)}" data-sum-hsort-dir="asc" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">↑ आरोही (अ→ह)</button>
+                  <button type="button" data-sum-hsort-ds="${esc(ds.id)}" data-sum-hsort-dir="desc" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200">↓ अवरोही (ह→अ)</button>
+                  <button type="button" data-sum-hsort-ds="${esc(ds.id)}" data-sum-hsort-dir="reset" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">↺ मूल क्रम</button>
+                </div>
                 <div class="space-y-0.5">${items}</div>
               </div>
             </details>
@@ -6752,6 +6875,11 @@
         headFilterWrap.querySelectorAll('select[data-sum-ord-ds]').forEach(sel => {
           sel.addEventListener('change', () => {
             reorderSummaryHeading(sel.getAttribute('data-sum-ord-ds'), sel.getAttribute('data-sum-ord-col'), Number(sel.value));
+          });
+        });
+        headFilterWrap.querySelectorAll('button[data-sum-hsort-ds]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sortSummaryHeadingsForDs(btn.getAttribute('data-sum-hsort-ds'), btn.getAttribute('data-sum-hsort-dir'));
           });
         });
         headFilterWrap.querySelectorAll('button[data-sum-mv-ds]').forEach(btn => {
