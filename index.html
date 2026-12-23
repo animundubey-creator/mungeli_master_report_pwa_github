@@ -621,18 +621,23 @@
       white-space: nowrap !important;
       font-variant-numeric: tabular-nums;
     }
-    .pdf-table.pdf-cols-medium { font-size: 11px; }
-    .pdf-table.pdf-cols-medium th { padding: 4px 2.5px 5px 2.5px !important; line-height: 1.26 !important; }
+    .pdf-table thead th { font-size: 12px; font-weight: 800 !important; }
+    .pdf-table.pdf-cols-medium { font-size: 11.4px; }
+    .pdf-table.pdf-cols-medium thead th { font-size: 11.8px !important; padding: 4.5px 2.5px 5.5px 2.5px !important; line-height: 1.26 !important; }
     .pdf-table.pdf-cols-medium td { padding: 4px 2.5px 4px 2.5px !important; line-height: 1.22 !important; }
-    .pdf-table.pdf-cols-wide { font-size: 10.2px; }
-    .pdf-table.pdf-cols-wide th { padding: 3.5px 2px 4.5px 2px !important; line-height: 1.24 !important; }
+    .pdf-table.pdf-cols-wide { font-size: 10.6px; }
+    .pdf-table.pdf-cols-wide thead th { font-size: 11.2px !important; padding: 4px 2px 5px 2px !important; line-height: 1.24 !important; }
     .pdf-table.pdf-cols-wide td { padding: 3.5px 2px 3.5px 2px !important; line-height: 1.2 !important; }
-    .pdf-table.pdf-cols-xl { font-size: 9.4px; }
-    .pdf-table.pdf-cols-xl th { padding: 3px 1.6px 4px 1.6px !important; line-height: 1.22 !important; }
-    .pdf-table.pdf-cols-xl td { padding: 3px 1.6px 3px 1.6px !important; line-height: 1.18 !important; }
-    .pdf-table.pdf-cols-xxl { font-size: 8.6px; line-height: 1.2; }
-    .pdf-table.pdf-cols-xxl th { padding: 2.5px 1.4px 3.5px 1.4px !important; line-height: 1.2 !important; }
-    .pdf-table.pdf-cols-xxl td { padding: 2.4px 1.4px 2.4px 1.4px !important; line-height: 1.18 !important; }
+    .pdf-table.pdf-cols-xl { font-size: 10px; }
+    .pdf-table.pdf-cols-xl thead th { font-size: 10.8px !important; padding: 3.5px 1.6px 4.5px 1.6px !important; line-height: 1.22 !important; }
+    .pdf-table.pdf-cols-xl td { padding: 3.2px 1.6px 3.2px 1.6px !important; line-height: 1.18 !important; }
+    .pdf-table.pdf-cols-xxl { font-size: 9.4px; line-height: 1.2; width: 100% !important; max-width: 100% !important; }
+    .pdf-table.pdf-cols-xxl thead th { font-size: 10.2px !important; padding: 3px 1.4px 4px 1.4px !important; line-height: 1.2 !important; }
+    .pdf-table.pdf-cols-xxl td { padding: 2.8px 1.2px 2.8px 1.2px !important; line-height: 1.18 !important; }
+    .pdf-table.pdf-cols-xxl th.center-col:first-child, .pdf-table.pdf-cols-xxl td.center-col:first-child { width: 28px !important; min-width: 24px !important; max-width: 32px !important; }
+    .pdf-table.pdf-cols-xxl th.base-text-col, .pdf-table.pdf-cols-xxl td.base-text-col { width: 58px !important; min-width: 46px !important; max-width: 68px !important; }
+    .pdf-table.pdf-cols-xxl th.kendra-col, .pdf-table.pdf-cols-xxl td.kendra-col { width: 84px !important; min-width: 70px !important; max-width: 98px !important; }
+    .pdf-table.pdf-cols-xxl th.num-col, .pdf-table.pdf-cols-xxl td.num-col { min-width: 44px !important; width: auto !important; max-width: none !important; }
     /* Single-Page A4 Portrait Auto-Fit Mode (for Anubhag 32-43 rows, Tahsil 11-32 rows, Ekjai, 33 Districts) */
     .pdf-page-block.pdf-fit-1page { padding: 8px 8px 6px 8px; }
     .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 10.8px; line-height: 1.22; }
@@ -649,6 +654,51 @@
     .pdf-page-block h1, .pdf-page-block h2, .pdf-page-block h3, .pdf-page-block .pdf-title, .pdf-page-block .pdf-subtitle {
       color: #000000 !important;
       font-weight: 800 !important;
+    }
+
+    /* === CLEAN WHITE PRINT-FRIENDLY PDF THEME (ZERO DARK/GREEN INK FILL) === */
+    .pdf-table th,
+    .pdf-table thead th,
+    .pdf-table th.group-th,
+    .pdf-table th.super-group-th,
+    .pdf-table th.banner-th,
+    .pdf-table tr.col-num-row th {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 1.2px solid #000000 !important;
+      font-weight: 800 !important;
+    }
+    .pdf-table th.banner-th,
+    .pdf-table tr.col-num-row th {
+      border-bottom: 1.5px solid #000000 !important;
+    }
+    .pdf-table td,
+    .pdf-table tr:nth-child(even) td,
+    .pdf-table tr.total-row td,
+    .pdf-table tr.subtotal-row td,
+    .pdf-table tr.highlight-mungeli td,
+    .pdf-table .block-mini-table td.bmt-name,
+    .pdf-table .block-mini-table td.bmt-val {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    .pdf-table tr.total-row td {
+      border-top: 2px solid #000000 !important;
+      border-bottom: 2px solid #000000 !important;
+      font-weight: 800 !important;
+    }
+    .pdf-table tr.subtotal-row td {
+      border-top: 1.5px solid #000000 !important;
+      border-bottom: 1.5px solid #000000 !important;
+      font-weight: 800 !important;
+    }
+    .pdf-table tr.highlight-mungeli td {
+      border-top: 1.5px solid #000000 !important;
+      border-bottom: 1.5px solid #000000 !important;
+      font-weight: 800 !important;
+    }
+    .pdf-table thead {
+      border-bottom: 2px solid #000000 !important;
     }
 
     @media print {
@@ -9854,18 +9904,18 @@
         .map(m => fixShudhHindiText(m))
         .filter(m => m && !cleanTitle.includes(m) && !cleanSub.includes(m));
       const metaBlockHtml = filteredMeta.length
-        ? `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; font-size:10.5px; color:#0f172a; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:4px 10px; margin-top:5px; line-height:1.5;">${filteredMeta.map(m => `<span>${m}</span>`).join('<span style="color:#94a3b8;">|</span>')}</div>`
+        ? `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; font-size:13px; font-weight:700; color:#000000; background:#ffffff; border:1.5px solid #000000; border-radius:6px; padding:5px 12px; margin-top:6px; line-height:1.45; width:100%; box-sizing:border-box;">${filteredMeta.map(m => `<span>${m}</span>`).join('<span style="color:#063d24; font-weight:800;">|</span>')}</div>`
         : '';
       return `
         <div class="pdf-page-block">
-          <div style="text-align:center; border-bottom:2px solid #0f5132; padding:6px 8px 8px 8px; margin-bottom:8px; max-width:100%; box-sizing:border-box;">
-            <div style="font-size:15px; font-weight:700; color:#0f5132; line-height:1.55; white-space:normal; word-break:break-word; overflow-wrap:anywhere;">${cleanTitle}</div>
-            <div style="font-size:11.5px; font-weight:600; color:#1e293b; margin-top:3px; line-height:1.5; white-space:normal; word-break:break-word; overflow-wrap:anywhere;">${cleanSub}</div>
+          <div style="text-align:center; border-bottom:2.5px solid #000000; padding:6px 8px 8px 8px; margin-bottom:8px; width:100%; max-width:100%; box-sizing:border-box;">
+            <div style="font-size:22px; font-weight:800; color:#000000; line-height:1.4; white-space:normal; word-break:break-word; overflow-wrap:anywhere;">${cleanTitle}</div>
+            <div style="font-size:15.5px; font-weight:700; color:#000000; margin-top:4px; line-height:1.42; white-space:normal; word-break:break-word; overflow-wrap:anywhere;">${cleanSub}</div>
             ${metaBlockHtml}
-            ${cleanSort ? `<div style="font-size:10px; color:#475569; margin-top:3px; line-height:1.48; white-space:normal; word-break:break-word; overflow-wrap:anywhere; max-width:100%;">${cleanSort}</div>` : ''}
+            ${cleanSort ? `<div style="font-size:12.5px; font-weight:700; color:#000000; margin-top:4px; line-height:1.4; white-space:normal; word-break:break-word; overflow-wrap:anywhere; width:100%;">${cleanSort}</div>` : ''}
           </div>
           ${tableHtml}
-          <div style="display:flex; justify-content:space-between; font-size:9px; color:#64748b; margin-top:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#000000; font-weight:700; margin-top:6px; border-top:1.5px solid #000000; padding-top:3px;">
             <span>जिला मुंगेली (छ.ग.) — धान उपार्जन मास्टर रिपोर्ट</span>
             <span>निर्मित: ${new Date().toLocaleString('hi-IN')}</span>
           </div>
@@ -9960,7 +10010,7 @@
         const staging = document.getElementById('print-staging');
         // Wide tables in Portrait get wider virtual canvas so every column stays crisp and proportional
         const stagingW = effectiveOrient === 'landscape'
-          ? (maxColsInSec >= 26 ? 1720 : (maxColsInSec >= 20 ? 1500 : 1300))
+          ? (maxColsInSec >= 26 ? 1960 : (maxColsInSec >= 20 ? 1680 : 1400))
           : (maxColsInSec >= 18 ? 1280 : (maxColsInSec >= 14 ? 1200 : (maxColsInSec >= 11 ? 1080 : 960)));
         staging.style.width = stagingW + 'px';
         const maxPagePx = Math.floor(stagingW * (usableH / usableW));
