@@ -296,6 +296,95 @@
       font-weight: 700;
       color: #713f12;
     }
+    .report-table th.sum-heading-col {
+      min-width: 185px;
+      max-width: none !important;
+      text-align: left;
+    }
+    .report-table th.sum-detail-col {
+      min-width: 176px;
+      max-width: none !important;
+      width: 28%;
+      text-align: center;
+    }
+    .report-table td.sum-detail-cell,
+    .pdf-table td.sum-detail-cell {
+      padding: 0 !important;
+      vertical-align: middle !important;
+      white-space: normal !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+    .report-table td.sum-detail-cell {
+      min-width: 176px;
+      width: 28%;
+    }
+    .report-table .block-mini-table,
+    .pdf-table .block-mini-table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+      margin: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      box-sizing: border-box !important;
+    }
+    .report-table .block-mini-table tr,
+    .pdf-table .block-mini-table tr {
+      background: transparent !important;
+    }
+    .report-table .block-mini-table td,
+    .pdf-table .block-mini-table td {
+      border: 0 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-sizing: border-box !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      vertical-align: middle !important;
+      line-height: 1.25 !important;
+    }
+    .report-table .block-mini-table tr:last-child td,
+    .pdf-table .block-mini-table tr:last-child td {
+      border-bottom: 0 !important;
+    }
+    .report-table .block-mini-table td.bmt-name {
+      padding: 3px 6px !important;
+      border-right: 1px solid #cbd5e1 !important;
+      background: #f0fdf4 !important;
+      font-weight: 700 !important;
+      color: #064e3b !important;
+      text-align: left !important;
+      font-size: 11px !important;
+    }
+    .report-table .block-mini-table td.bmt-val {
+      padding: 3px 6px !important;
+      background: #ffffff !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      text-align: right !important;
+      font-variant-numeric: tabular-nums !important;
+      font-size: 11px !important;
+    }
+    .pdf-table .block-mini-table td.bmt-name {
+      padding: 2px 4px !important;
+      border-right: 1px solid #cbd5e1 !important;
+      background: #f0fdf4 !important;
+      font-weight: 700 !important;
+      color: #064e3b !important;
+      text-align: left !important;
+      font-size: 7.5px !important;
+    }
+    .pdf-table .block-mini-table td.bmt-val {
+      padding: 2px 4px !important;
+      background: #ffffff !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      text-align: right !important;
+      font-variant-numeric: tabular-nums !important;
+      font-size: 7.5px !important;
+    }
     .num-col { text-align: right; font-variant-numeric: tabular-nums; }
     .center-col { text-align: center; }
 
@@ -441,10 +530,19 @@
       padding-right: 4px !important;
       font-weight: 600;
     }
-    .pdf-table th:first-child, .pdf-table td:first-child {
+    .pdf-table th.center-col:first-child, .pdf-table td.center-col:first-child {
       text-align: center !important;
       white-space: nowrap !important;
       font-weight: 700;
+    }
+    .pdf-table thead th:not(.center-col) {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      line-height: 1.42 !important;
+      padding: 6px 5px 8px 5px !important;
+      height: auto !important;
+      overflow: visible !important;
     }
     .pdf-table td.num-col {
       text-align: center !important;
@@ -1517,6 +1615,7 @@
               <button id="btn-merge-select-first-each" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900">हर PDF से 1-1 कॉलम चुनें</button>
               <button id="btn-merge-clear-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300">सभी टिक हटाएँ</button>
               <button id="btn-merge-delete-all-pdfs" type="button" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs" title="केवल यहाँ की सूची से हटाएँ (क्लाउड डेटा सुरक्षित रहेगा)">✕ सभी PDF सूची से हटाएँ</button>
+              <div id="merge-pdf-picker-wrap" class="inline-block"></div>
               <button id="btn-merge-pdfs-asc" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300" title="PDF आरोही क्रम (अ→ह)">↑ PDF आरोही</button>
               <button id="btn-merge-pdfs-desc" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300" title="PDF अवरोही क्रम (ह→अ)">↓ PDF अवरोही</button>
               <button id="btn-merge-pdfs-reset" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="मूल क्रम में रीसेट करें">↺ मूल क्रम</button>
@@ -2810,6 +2909,12 @@
         .replace(/(?:^|(?<=\s|\())(?:िव|ि\s*व|वि\s*|व\s*)ग\s*त(?=\s+व\s*र्?\s*ष)/g, 'विगत')
         .replace(/वि\s*ग\s*त/g, 'विगत')
         .replace(/सम\s*प\s*ण/g, 'समर्पण')
+        .replace(/म\s*ग\s*ु?\s*ं\s*ल\s*ी/g, 'मुंगेली')
+        .replace(/ज\s*ल\s*े\s*म\s*(?=चयनित)/g, 'जिले में ')
+        .replace(/तक\s*किसान/g, 'तक किसान')
+        .replace(/व\s*ग\s*क\s*र\s*ण/g, 'वर्गीकरण')
+        .replace(/अ\s*न\s*स\s*ु\s*र/g, 'अनुसार')
+        .replace(/एवं\s*किसानों/g, 'एवं किसानों')
         .replace(/द\s*[िै\u0947]?\s*न\s*क\s*प्र\s*ग\s*ि?\s*त/g, 'दैनिक प्रगति')
         .replace(/द\s*ै\s*ि\s*न\s*क\s*प्र\s*ग\s*ि?\s*त/g, 'दैनिक प्रगति')
         .replace(/ह\s*\.\s*\u0947\s*म\s*ें/g, 'हे.में')
@@ -3309,6 +3414,16 @@
           });
         }
       }
+      // Universal default column order for 113-center reports: क्र. -> अनुभाग -> तहसील -> उपार्जन केन्द्र -> ...
+      if (ds && ds.mode === '113' && Array.isArray(ds.columns) && ds.columns.length) {
+        const bOrder = ['anubhag', 'tahsil', 'kendra'];
+        const hasBase = ds.columns.some(c => c && bOrder.includes(c.key));
+        if (hasBase) {
+          const baseCols = bOrder.map(k => ds.columns.find(c => c && c.key === k)).filter(Boolean);
+          const restCols = ds.columns.filter(c => c && !bOrder.includes(c.key));
+          ds.columns = [...baseCols, ...restCols];
+        }
+      }
       // Preserve exact original PDF dates for "गत वर्ष" & "इस वर्ष" comparison columns (e.g., दिनांक 22/12/2025 तक / दिनांक 22/12/2026 तक)
       if (Array.isArray(ds.columns) && ds.columns.length) {
         const metaTxt = [ds.dateStr || '', ds.title || '', ds.sourceName || '', ...(ds.metaLines || [])].join(' ');
@@ -3530,9 +3645,9 @@
       if (col && col.isNumeric) {
         const n = typeof val === 'number' ? val : parseNum(val);
         if (n === null) return String(val);
-        if (col.isPercent) return n.toFixed(2) + '%';
+        if (col.isPercent) return n.toFixed(2).replace(/\.?0+$/, '') + '%';
         if (col.isInt) return Math.round(n).toLocaleString('en-IN');
-        return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       }
       return String(val);
     }
@@ -3556,9 +3671,9 @@
         savedAt: 'मास्टर सूची',
         matchedCount: cleanRows.length,
         columns: [
-          { key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false },
           { key: 'anubhag', label: 'अनुभाग', isNumeric: false },
-          { key: 'tahsil', label: 'तहसील', isNumeric: false }
+          { key: 'tahsil', label: 'तहसील', isNumeric: false },
+          { key: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false }
         ],
         rows: cleanRows,
         metaLines: []
@@ -6512,10 +6627,10 @@
             const numV = parseNum(mungeliRow[c.key]);
             const denV = parseNum(mungeliRow[baseCol33.key]);
             if (numV !== null && denV && denV > 0 && numV <= denV * 1.5) {
-              pctTxt = ((numV / denV) * 100).toFixed(2) + '%';
+              pctTxt = ((numV / denV) * 100).toFixed(2).replace(/\.?0+$/, '') + '%';
             }
           } else if (!c.isPercent && baseCol33 && baseCol33.key === c.key) {
-            pctTxt = '100.00% (आधार)';
+            pctTxt = '100% (आधार)';
           }
           items.push({
             heading: fixShudhHindiText(fullHeading),
@@ -6536,23 +6651,28 @@
         });
         numCols.forEach(c => {
           const fullHeading = [c.superGroup, c.group, c.label].filter(Boolean).join(' → ');
-          const breakdown = anubhagNames.map(a => `${a}: ${fmtVal(anubhagTots[a][c.key], c)}`).join(' | ');
+          const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const breakdown = `<table class="block-mini-table"><colgroup><col style="width:42%;"><col style="width:58%;"></colgroup><tbody>${anubhagNames.map(a => {
+            return `<tr><td class="bmt-name">${esc(a)}</td><td class="bmt-val">${esc(fmtVal(anubhagTots[a][c.key], c))}</td></tr>`;
+          }).join('')}</tbody></table>`;
           const baseCol113 = allNumCols.find(x => !x.isPercent) || allNumCols[0];
           let pctTxt113 = c.isPercent ? fmtVal(totMungeli[c.key], c) : '—';
           if (!c.isPercent && baseCol113 && baseCol113.key !== c.key) {
             const numV = parseNum(totMungeli[c.key]);
             const denV = parseNum(totMungeli[baseCol113.key]);
             if (numV !== null && denV && denV > 0 && numV <= denV * 1.5) {
-              pctTxt113 = ((numV / denV) * 100).toFixed(2) + '%';
+              pctTxt113 = ((numV / denV) * 100).toFixed(2).replace(/\.?0+$/, '') + '%';
             }
           } else if (!c.isPercent && baseCol113 && baseCol113.key === c.key) {
-            pctTxt113 = '100.00% (आधार)';
+            pctTxt113 = '100% (आधार)';
           }
           items.push({
             heading: fixShudhHindiText(fullHeading),
             mungeliVal: fmtVal(totMungeli[c.key], c),
             pctVal: pctTxt113,
             detail: breakdown,
+            detailIsHtml: true,
+            detailText: anubhagNames.map(a => `${a}: ${fmtVal(anubhagTots[a][c.key], c)}`).join('\n'),
             rawVal: totMungeli[c.key],
             col: c
           });
@@ -6594,7 +6714,7 @@
               <td class="kendra-col" style="white-space:normal; line-height:1.3;">${esc(it.heading)}</td>
               <td class="num-col font-bold" style="color:#065f46; background:#f0fdf4;">${esc(it.mungeliVal)}</td>
               <td class="num-col font-bold" style="color:#92400e; background:#fffbeb;">${esc(it.pctVal || '—')}</td>
-              <td class="kendra-col" style="white-space:normal; font-size:${forPdf ? '8px' : '11.5px'}; color:#334155; line-height:1.3;">${esc(it.detail)}</td>
+              <td class="kendra-col ${it.detailIsHtml ? 'sum-detail-cell' : ''}" style="${it.detailIsHtml ? '' : 'white-space:normal; '}font-size:${forPdf ? '8px' : '11.5px'}; color:#334155; line-height:1.3;">${it.detailIsHtml ? it.detail : esc(it.detail)}</td>
             </tr>
           `;
         });
@@ -6610,7 +6730,7 @@
 
       const colgroup = forPdf
         ? '<colgroup><col style="width:5%"><col style="width:33%"><col style="width:15%"><col style="width:12%"><col style="width:35%"></colgroup>'
-        : '';
+        : '<colgroup><col style="width:5%"><col style="width:34%"><col style="width:16%"><col style="width:15%"><col style="width:30%"></colgroup>';
 
       return `
         <table class="${tblCls}">
@@ -6621,10 +6741,10 @@
             </tr>
             <tr>
               <th class="center-col">क्र.</th>
-              <th>रिपोर्ट हेडिंग / मद का विवरण</th>
+              <th class="sum-heading-col">रिपोर्ट हेडिंग / मद का विवरण</th>
               <th class="num-col">मुंगेली मान / योग</th>
               <th class="num-col">प्रतिशत (%)</th>
-              <th>${detailColHeader}</th>
+              <th class="sum-detail-col">${detailColHeader}</th>
             </tr>
           </thead>
           <tbody>
@@ -6810,6 +6930,12 @@
       let allHeadingsTotal = 0;
       if (headFilterWrap) {
         const openDsIds = new Set([...headFilterWrap.querySelectorAll('details.col-dd[open]')].map(d => d.getAttribute('data-sum-dd-id')));
+        const savedScrolls = new Map();
+        headFilterWrap.querySelectorAll('details.col-dd').forEach(d => {
+          const id = d.getAttribute('data-sum-dd-id');
+          const menu = d.querySelector('.col-dd-menu');
+          if (id && menu) savedScrolls.set(id, menu.scrollTop);
+        });
         headFilterWrap.innerHTML = selectedDs.map((ds, dsIdx) => {
           const numCols = getOrderedSummaryCols(ds);
           allHeadingsTotal += numCols.length;
@@ -6864,6 +6990,14 @@
             </details>
           `;
         }).join('') || '<span class="text-xs text-slate-500">पहले ऊपर से पीडीएफ चुनें</span>';
+
+        headFilterWrap.querySelectorAll('details.col-dd[open]').forEach(d => {
+          const id = d.getAttribute('data-sum-dd-id');
+          const menu = d.querySelector('.col-dd-menu');
+          if (id && menu && savedScrolls.has(id)) {
+            menu.scrollTop = savedScrolls.get(id);
+          }
+        });
 
         const activeBadge = document.getElementById('master-summary-active-head-badge');
         if (activeBadge) activeBadge.textContent = `${activeHeadingsTotal} / ${allHeadingsTotal} हेडिंग सक्रिय`;
@@ -6955,7 +7089,7 @@
               <td class="center-col font-medium">${i + 1}</td>
               <td class="kendra-col" style="white-space:normal;">${esc(it.heading)}</td>
               <td class="num-col font-bold text-emerald-900 bg-emerald-50/60">${esc(it.mungeliVal)}</td>
-              <td class="kendra-col text-xs text-slate-600" style="white-space:normal;">${esc(it.detail)}</td>
+              <td class="kendra-col text-xs text-slate-600 ${it.detailIsHtml ? 'sum-detail-cell' : ''}" style="${it.detailIsHtml ? '' : 'white-space:normal;'}">${it.detailIsHtml ? it.detail : esc(it.detail)}</td>
             </tr>
           `).join('');
           return `
@@ -6971,9 +7105,9 @@
                   <thead>
                     <tr>
                       <th class="center-col">क्र.</th>
-                      <th>हेडिंग / मानक</th>
+                      <th class="sum-heading-col">हेडिंग / मानक</th>
                       <th class="num-col">जिला मुंगेली</th>
-                      <th>${ds.mode === '33' ? 'राज्य में जिले की स्थिति (रैंक एवं छ.ग. योग)' : 'अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी)'}</th>
+                      <th class="sum-detail-col">${ds.mode === '33' ? 'राज्य में जिले की स्थिति (रैंक एवं छ.ग. योग)' : 'अनुभाग-वार विवरण (पथरिया / मुंगेली / लोरमी)'}</th>
                     </tr>
                   </thead>
                   <tbody>${rowsHtml}</tbody>
@@ -7034,7 +7168,7 @@
             reportName: fixShudhHindiText(ds.sourceName || ds.title || ''),
             heading: it.heading,
             mungeliVal: it.mungeliVal,
-            detail: it.detail
+            detail: it.detailText || it.detail
           });
         });
       });
@@ -7239,11 +7373,18 @@
       const want113 = modes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil');
       const want33 = modes.includes('33');
       const hidden = new Set(state.merge.hiddenDsIds || []);
-      return getAllSummaryDatasets().filter(ds => {
+      const filtered = getAllSummaryDatasets().filter(ds => {
         if (hidden.has(ds.id)) return false;
         const dm = ds.mode || '113';
         return (dm === '113' && want113) || (dm === '33' && want33);
       });
+      const ord = Array.isArray(state.merge.pdfOrder) ? state.merge.pdfOrder : [];
+      if (!ord.length) return filtered;
+      const byId = new Map(filtered.map(d => [d.id, d]));
+      const out = [];
+      ord.forEach(id => { if (byId.has(id)) { out.push(byId.get(id)); byId.delete(id); } });
+      byId.forEach(d => out.push(d));
+      return out;
     }
 
     function getPdfDisplayHeading(ds) {
@@ -7582,14 +7723,14 @@
       // Ensure active showAnubhag / showTahsil are reflected in selectedCols once so user can reorder them 1, 2, 3...
       if (!state.merge.userTouched) {
         if (modes.some(m => m === '113' || m === 'anubhag' || m === 'tahsil')) {
+          if (!state.merge.selectedCols.some(s => s.uid === '__BASE__::kendra')) {
+            state.merge.selectedCols.unshift({ uid: '__BASE__::kendra', dsId: '__BASE__', colKey: 'kendra' });
+          }
           if (state.merge.showTahsil && !state.merge.selectedCols.some(s => s.uid === '__BASE__::tahsil')) {
             state.merge.selectedCols.unshift({ uid: '__BASE__::tahsil', dsId: '__BASE__', colKey: 'tahsil' });
           }
           if (state.merge.showAnubhag && !state.merge.selectedCols.some(s => s.uid === '__BASE__::anubhag')) {
             state.merge.selectedCols.unshift({ uid: '__BASE__::anubhag', dsId: '__BASE__', colKey: 'anubhag' });
-          }
-          if (!state.merge.selectedCols.some(s => s.uid === '__BASE__::kendra')) {
-            state.merge.selectedCols.unshift({ uid: '__BASE__::kendra', dsId: '__BASE__', colKey: 'kendra' });
           }
         }
         if (modes.includes('33') && !state.merge.selectedCols.some(s => s.uid === '__BASE__::jila')) {
@@ -7631,6 +7772,112 @@
             return out;
           })()
         : _rawMergeDs;
+
+      // Helper: reorder selectedCols so columns appear grouped in exact PDF order
+      window.syncMergeSelectedColsToPdfOrder = (orderedIds) => {
+        if (!Array.isArray(state.merge.selectedCols) || !state.merge.selectedCols.length) return;
+        const rank = new Map(orderedIds.map((id, i) => [id, i]));
+        const baseItems = state.merge.selectedCols.filter(s => s.dsId === '__BASE__');
+        const pdfItems = state.merge.selectedCols.filter(s => s.dsId !== '__BASE__');
+        pdfItems.sort((a, b) => {
+          const ra = rank.has(a.dsId) ? rank.get(a.dsId) : 9999;
+          const rb = rank.has(b.dsId) ? rank.get(b.dsId) : 9999;
+          return ra - rb;
+        });
+        state.merge.selectedCols = [...baseItems, ...pdfItems];
+      };
+
+      // Render Uploaded PDF Selector & Order Dropdown (with full Hindi names + checkboxes + 1,2,3...)
+      const pdfPickerWrap = document.getElementById('merge-pdf-picker-wrap');
+      if (pdfPickerWrap) {
+        const hiddenSet = new Set(Array.isArray(state.merge.hiddenDsIds) ? state.merge.hiddenDsIds : []);
+        const wasPkOpen = !!pdfPickerWrap.querySelector('details.col-dd[open]');
+        const visibleCnt = allDs.filter(d => !hiddenSet.has(d.id)).length;
+        const totPdfCnt = allDs.length;
+        const rowsHtml = allDs.map((ds, idx) => {
+          const isOn = !hiddenSet.has(ds.id);
+          const nm = fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(ds) : (ds.title || ds.sourceName || 'रिपोर्ट'));
+          const modeTag = ds.mode === '33' ? '33 जिले' : '113 केन्द्र';
+          const opts = allDs.map((_, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${n + 1}</option>`).join('');
+          const pickedCnt = (state.merge.selectedCols || []).filter(s => s.dsId === ds.id).length;
+          return `
+            <div class="col-dd-item ${isOn ? 'bg-emerald-50/70 border-emerald-200' : 'opacity-70'}">
+              <input type="checkbox" class="accent-emerald-700 shrink-0 cursor-pointer" data-mpk-chk="${ds.id}" ${isOn ? 'checked' : ''} />
+              <select class="col-dd-order-sel shrink-0" title="PDF क्रम चुनें" data-mpk-ord="${ds.id}">${opts}</select>
+              <div class="min-w-0 flex-1 leading-tight">
+                <div class="text-[11px] font-bold text-slate-900 break-words">${ds.mode === '33' ? '🏛️' : '🌾'} ${nm.replace(/</g, '&lt;')}</div>
+                <div class="text-[9.5px] font-semibold text-emerald-800">${modeTag} • चयनित कॉलम: ${pickedCnt}</div>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" class="col-dd-move-btn" title="ऊपर" data-mpk-mv="${ds.id}" data-mpk-idx="${idx - 1}" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+                <button type="button" class="col-dd-move-btn" title="नीचे" data-mpk-mv="${ds.id}" data-mpk-idx="${idx + 1}" ${idx === totPdfCnt - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        pdfPickerWrap.innerHTML = totPdfCnt ? `
+          <details class="col-dd" ${wasPkOpen ? 'open' : ''}>
+            <summary style="padding:4px 10px;font-size:11px;min-width:170px;border-color:#0f766e;color:#115e59;">
+              <span>📋 PDF चुनें व क्रम (${visibleCnt}/${totPdfCnt})</span>
+              <span style="font-size:10px;">▾</span>
+            </summary>
+            <div class="col-dd-menu" style="width:min(460px,93vw);">
+              <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                <span class="text-[11px] font-bold text-teal-900">PDF चुनें व क्रम तय करें (1, 2, 3...)</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-mpk-all" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
+                  <button type="button" id="btn-mpk-none" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
+                  <button type="button" id="btn-mpk-close" class="text-[10.5px] font-bold text-slate-500 hover:text-slate-800">✕</button>
+                </div>
+              </div>
+              <div class="space-y-0.5 max-h-[300px] overflow-y-auto">${rowsHtml}</div>
+            </div>
+          </details>
+        ` : '';
+
+        pdfPickerWrap.querySelector('#btn-mpk-close')?.addEventListener('click', () => pdfPickerWrap.querySelector('details.col-dd')?.removeAttribute('open'));
+        pdfPickerWrap.querySelector('#btn-mpk-all')?.addEventListener('click', () => {
+          state.merge.hiddenDsIds = [];
+          renderMergeView();
+        });
+        pdfPickerWrap.querySelector('#btn-mpk-none')?.addEventListener('click', () => {
+          state.merge.hiddenDsIds = allDs.map(d => d.id);
+          state.merge.selectedCols = (state.merge.selectedCols || []).filter(s => s.dsId === '__BASE__');
+          renderMergeView();
+        });
+        pdfPickerWrap.querySelectorAll('input[data-mpk-chk]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = cb.getAttribute('data-mpk-chk');
+            const hSet = new Set(Array.isArray(state.merge.hiddenDsIds) ? state.merge.hiddenDsIds : []);
+            if (cb.checked) {
+              hSet.delete(id);
+            } else {
+              hSet.add(id);
+              state.merge.selectedCols = (state.merge.selectedCols || []).filter(s => s.dsId !== id);
+            }
+            state.merge.hiddenDsIds = [...hSet];
+            renderMergeView();
+          });
+        });
+        const movePdfInPicker = (id, to) => {
+          const ids = allDs.map(d => d.id);
+          const from = ids.indexOf(id);
+          const clamped = Math.max(0, Math.min(ids.length - 1, to));
+          if (from === -1 || from === clamped) return;
+          ids.splice(from, 1);
+          ids.splice(clamped, 0, id);
+          state.merge.pdfOrder = ids;
+          window.syncMergeSelectedColsToPdfOrder(ids);
+          renderMergeView();
+        };
+        pdfPickerWrap.querySelectorAll('select[data-mpk-ord]').forEach(sel => {
+          sel.addEventListener('change', () => movePdfInPicker(sel.getAttribute('data-mpk-ord'), Number(sel.value)));
+        });
+        pdfPickerWrap.querySelectorAll('button[data-mpk-mv]').forEach(btn => {
+          btn.addEventListener('click', () => movePdfInPicker(btn.getAttribute('data-mpk-mv'), Number(btn.getAttribute('data-mpk-idx'))));
+        });
+      }
 
       // Render report-type order dropdown & आरोही / अवरोही / मूल क्रम controls
       const modeOrdWrap = document.getElementById('merge-mode-order-wrap');
@@ -8722,10 +8969,10 @@
 
       const selectAllAvail113 = (keepOpen) => {
         state.multi113HfOpen = keepOpen;
-        state.multi113BaseCols = ['kendra', 'anubhag', 'tahsil'];
+        state.multi113BaseCols = ['anubhag', 'tahsil', 'kendra'];
         const newPicked = {};
         const newIds = [];
-        const newOrder = ['__BASE__::kendra', '__BASE__::anubhag', '__BASE__::tahsil'];
+        const newOrder = ['__BASE__::anubhag', '__BASE__::tahsil', '__BASE__::kendra'];
         all113.forEach(ds => {
           const keys = (ds.columns || []).filter(c => c.isNumeric).map(c => c.key);
           if (keys.length) {
@@ -9093,14 +9340,14 @@
     }
 
     const BASE_113_COL_DEFS = [
-      { uid: '__BASE__::kendra', dsId: '__BASE__', colKey: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false },
       { uid: '__BASE__::anubhag', dsId: '__BASE__', colKey: 'anubhag', label: 'अनुभाग', isNumeric: false },
-      { uid: '__BASE__::tahsil', dsId: '__BASE__', colKey: 'tahsil', label: 'तहसील', isNumeric: false }
+      { uid: '__BASE__::tahsil', dsId: '__BASE__', colKey: 'tahsil', label: 'तहसील', isNumeric: false },
+      { uid: '__BASE__::kendra', dsId: '__BASE__', colKey: 'kendra', label: 'उपार्जन केन्द्र', isNumeric: false }
     ];
 
     function getMulti113BaseCols() {
       if (!Array.isArray(state.multi113BaseCols)) {
-        state.multi113BaseCols = ['kendra', 'anubhag', 'tahsil'];
+        state.multi113BaseCols = ['anubhag', 'tahsil', 'kendra'];
       }
       return state.multi113BaseCols;
     }
@@ -10406,7 +10653,7 @@
                 if (typeof v === 'number') {
                   const s = c.isInt
                     ? Math.round(v).toLocaleString('en-IN')
-                    : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    : v.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
                   if (s.length > maxNumLen) maxNumLen = s.length;
                 } else if (v !== '' && v !== null && v !== undefined) {
                   const s = String(v);
@@ -10506,7 +10753,7 @@
                 if (isNum && typeof cell.v === 'number') {
                   if (colDef.isPercent) cell.z = '0.00"%"';
                   else if (colDef.isInt) cell.z = '#,##0';
-                  else cell.z = '#,##0.00';
+                  else cell.z = '#,##0.##';
                 }
               }
             }
@@ -12342,17 +12589,20 @@
     // Delegated handlers for Multi-PDF Merge PDF cards आरोही / अवरोही / मूल क्रम
     document.addEventListener('click', (e) => {
       if (e.target.closest('#btn-merge-pdfs-asc')) {
-        const list = getAllSummaryDatasets().slice().sort((a, b) => fixShudhHindiText(a.title || a.sourceName || '').localeCompare(fixShudhHindiText(b.title || b.sourceName || ''), 'hi'));
+        const list = getAllSummaryDatasets().slice().sort((a, b) => fixShudhHindiText(getPdfDisplayHeading(a) || a.title || a.sourceName || '').localeCompare(fixShudhHindiText(getPdfDisplayHeading(b) || b.title || b.sourceName || ''), 'hi'));
         state.merge.pdfOrder = list.map(d => d.id);
+        if (window.syncMergeSelectedColsToPdfOrder) window.syncMergeSelectedColsToPdfOrder(state.merge.pdfOrder);
         renderMergeView();
-        showToast('मर्ज PDF आरोही क्रम (अ→ह) में व्यवस्थित!', 'success');
+        showToast('मर्ज PDF व कस्टम रिपोर्ट आरोही क्रम (अ→ह) में व्यवस्थित!', 'success');
       } else if (e.target.closest('#btn-merge-pdfs-desc')) {
-        const list = getAllSummaryDatasets().slice().sort((a, b) => fixShudhHindiText(b.title || b.sourceName || '').localeCompare(fixShudhHindiText(a.title || a.sourceName || ''), 'hi'));
+        const list = getAllSummaryDatasets().slice().sort((a, b) => fixShudhHindiText(getPdfDisplayHeading(b) || b.title || b.sourceName || '').localeCompare(fixShudhHindiText(getPdfDisplayHeading(a) || a.title || a.sourceName || ''), 'hi'));
         state.merge.pdfOrder = list.map(d => d.id);
+        if (window.syncMergeSelectedColsToPdfOrder) window.syncMergeSelectedColsToPdfOrder(state.merge.pdfOrder);
         renderMergeView();
-        showToast('मर्ज PDF अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
+        showToast('मर्ज PDF व कस्टम रिपोर्ट अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
       } else if (e.target.closest('#btn-merge-pdfs-reset')) {
         state.merge.pdfOrder = [];
+        if (window.syncMergeSelectedColsToPdfOrder) window.syncMergeSelectedColsToPdfOrder(getAllSummaryDatasets().map(d => d.id));
         renderMergeView();
         showToast('मर्ज PDF मूल क्रम में रीसेट!', 'info');
       }
