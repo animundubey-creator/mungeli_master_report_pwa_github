@@ -56,7 +56,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -369,21 +369,21 @@
     }
     .pdf-table .block-mini-table td.bmt-name {
       padding: 2px 4px !important;
-      border-right: 1px solid #cbd5e1 !important;
-      background: #f0fdf4 !important;
-      font-weight: 700 !important;
-      color: #064e3b !important;
+      border-right: 1px solid #1e293b !important;
+      background: #e2e8f0 !important;
+      font-weight: 800 !important;
+      color: #000000 !important;
       text-align: left !important;
-      font-size: 7.5px !important;
+      font-size: 9px !important;
     }
     .pdf-table .block-mini-table td.bmt-val {
       padding: 2px 4px !important;
       background: #ffffff !important;
-      font-weight: 700 !important;
-      color: #0f172a !important;
+      font-weight: 800 !important;
+      color: #000000 !important;
       text-align: right !important;
       font-variant-numeric: tabular-nums !important;
-      font-size: 7.5px !important;
+      font-size: 9px !important;
     }
     .num-col { text-align: right; font-variant-numeric: tabular-nums; }
     .center-col { text-align: center; }
@@ -414,17 +414,21 @@
       overflow: hidden;
     }
     .pdf-table {
-      width: auto !important;
+      width: 100% !important;
       max-width: 100% !important;
       margin: 0 auto !important;
       border-collapse: collapse;
       table-layout: fixed !important;
-      font-size: 10.5px;
-      line-height: 1.42;
+      font-size: 12px;
+      line-height: 1.3;
+      color: #000000 !important;
+      border: 1.5px solid #000000 !important;
       font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Mangal', sans-serif !important;
       letter-spacing: 0 !important;
       font-variant-numeric: tabular-nums;
       box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
     .pdf-table th.center-col, .pdf-table td.center-col {
       width: 34px !important;
@@ -487,9 +491,9 @@
     }
     /* Clean wrap-text & vertical breathing room so Devanagari headings and dates NEVER clip in downloaded PDFs */
     .pdf-table th {
-      background: #0f5132;
-      color: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: #063d24 !important;
+      color: #ffffff !important;
+      border: 1px solid #000000 !important;
       padding: 7px 5px 10px 5px !important;
       font-weight: 700;
       text-align: center !important;
@@ -512,28 +516,29 @@
       width: 100% !important;
     }
     .pdf-table td {
-      border: 1px solid #94a3b8;
-      padding: 2px 3px 7.5px 3px !important;
-      color: #0f172a;
-      font-weight: 500;
+      border: 1px solid #1e293b !important;
+      padding: 2.2px 3px 3.5px 3px !important;
+      color: #000000 !important;
+      font-weight: 700 !important;
       text-align: center !important;
       vertical-align: middle !important;
-      line-height: 1.45 !important;
+      line-height: 1.28 !important;
       word-break: break-word !important;
       overflow-wrap: anywhere !important;
-      white-space: normal !important;
       white-space: normal !important;
     }
     .pdf-table td.kendra-col {
       text-align: left !important;
       padding-left: 5px !important;
       padding-right: 4px !important;
-      font-weight: 600;
+      color: #000000 !important;
+      font-weight: 700 !important;
     }
     .pdf-table th.center-col:first-child, .pdf-table td.center-col:first-child {
       text-align: center !important;
       white-space: nowrap !important;
-      font-weight: 700;
+      color: #000000 !important;
+      font-weight: 800 !important;
     }
     .pdf-table thead th:not(.center-col) {
       white-space: normal !important;
@@ -549,37 +554,44 @@
       white-space: nowrap !important;
       font-variant-numeric: tabular-nums;
     }
-    .pdf-table.pdf-cols-medium { font-size: 10px; }
-    .pdf-table.pdf-cols-medium th { padding: 2px 2.5px 7px 2.5px !important; }
-    .pdf-table.pdf-cols-medium td { padding: 1.8px 2.5px 6.8px 2.5px !important; }
-    .pdf-table.pdf-cols-wide { font-size: 9.2px; }
-    .pdf-table.pdf-cols-wide th { padding: 2px 2px 6.5px 2px !important; }
-    .pdf-table.pdf-cols-wide td { padding: 1.5px 2px 6px 2px !important; }
-    .pdf-table.pdf-cols-xl { font-size: 8.3px; }
-    .pdf-table.pdf-cols-xl th { padding: 1.8px 1.5px 5.8px 1.5px !important; }
-    .pdf-table.pdf-cols-xl td { padding: 1.2px 1.5px 5.2px 1.5px !important; }
-    .pdf-table.pdf-cols-xxl { font-size: 7.4px; line-height: 1.26; }
-    .pdf-table.pdf-cols-xxl th { padding: 1.5px 1.5px 5.2px 1.5px !important; line-height: 1.24; }
-    .pdf-table.pdf-cols-xxl td { padding: 1px 1.5px 4.8px 1.5px !important; line-height: 1.24; }
+    .pdf-table.pdf-cols-medium { font-size: 11.4px; }
+    .pdf-table.pdf-cols-medium th { padding: 3.5px 2.5px 4.5px 2.5px !important; }
+    .pdf-table.pdf-cols-medium td { padding: 2px 2.5px 3px 2.5px !important; }
+    .pdf-table.pdf-cols-wide { font-size: 10.6px; }
+    .pdf-table.pdf-cols-wide th { padding: 3px 2px 4px 2px !important; }
+    .pdf-table.pdf-cols-wide td { padding: 1.8px 2px 2.8px 2px !important; }
+    .pdf-table.pdf-cols-xl { font-size: 9.8px; }
+    .pdf-table.pdf-cols-xl th { padding: 2.5px 1.8px 3.8px 1.8px !important; }
+    .pdf-table.pdf-cols-xl td { padding: 1.5px 1.8px 2.5px 1.8px !important; }
+    .pdf-table.pdf-cols-xxl { font-size: 9px; line-height: 1.24; }
+    .pdf-table.pdf-cols-xxl th { padding: 2px 1.5px 3.5px 1.5px !important; line-height: 1.22; }
+    .pdf-table.pdf-cols-xxl td { padding: 1.4px 1.5px 2.2px 1.5px !important; line-height: 1.22; }
     /* Single-Page A4 Portrait Auto-Fit Mode (for Anubhag 32-43 rows, Tahsil 11-32 rows, Ekjai, 33 Districts) */
-    .pdf-page-block.pdf-fit-1page { padding: 10px 10px 8px 10px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 9.6px; line-height: 1.28; }
-    .pdf-page-block.pdf-fit-1page .pdf-table th { padding: 1.8px 2px 6px 2px !important; line-height: 1.25; }
-    .pdf-page-block.pdf-fit-1page .pdf-table td { padding: 1.2px 2px 5.5px 2px !important; line-height: 1.26; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-wide { font-size: 8.6px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl { font-size: 7.8px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl th { padding: 1.5px 1.5px 5.2px 1.5px !important; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl td { padding: 1px 1.5px 4.8px 1.5px !important; }
-    .pdf-table tr:nth-child(even) td { background: #f8fafc; }
-    .pdf-table tr.total-row td { background: #dcfce7 !important; font-weight: 700; color: #064e3b; }
-    .pdf-table tr.subtotal-row td { background: #fef9c3 !important; font-weight: 700; color: #713f12; }
-    .pdf-table tr.highlight-mungeli td { background: #fef3c7 !important; font-weight: 700; }
+    .pdf-page-block.pdf-fit-1page { padding: 8px 8px 6px 8px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 11.2px; line-height: 1.26; }
+    .pdf-page-block.pdf-fit-1page .pdf-table th { padding: 3px 2px 4px 2px !important; line-height: 1.24; }
+    .pdf-page-block.pdf-fit-1page .pdf-table td { padding: 1.8px 2px 2.8px 2px !important; line-height: 1.24; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-wide { font-size: 10.4px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl { font-size: 9.5px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl th { padding: 2.2px 1.5px 3.5px 1.5px !important; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl td { padding: 1.4px 1.5px 2.4px 1.5px !important; }
+    .pdf-table tr:nth-child(even) td { background: #f1f5f9 !important; }
+    .pdf-table tr.total-row td { background: #d1fae5 !important; font-weight: 800 !important; color: #000000 !important; border-top: 2px solid #000000 !important; border-bottom: 2px solid #000000 !important; }
+    .pdf-table tr.subtotal-row td { background: #fef08a !important; font-weight: 800 !important; color: #000000 !important; border-top: 1.5px solid #000000 !important; border-bottom: 1.5px solid #000000 !important; }
+    .pdf-table tr.highlight-mungeli td { background: #fde68a !important; font-weight: 800 !important; color: #000000 !important; }
+    .pdf-page-block h1, .pdf-page-block h2, .pdf-page-block h3, .pdf-page-block .pdf-title, .pdf-page-block .pdf-subtitle {
+      color: #000000 !important;
+      font-weight: 800 !important;
+    }
 
     @media print {
       html, body {
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       body > *:not(#app-shell) { display: none !important; }
       #app-shell > *:not(#print-area-direct) { display: none !important; }
@@ -9861,8 +9873,8 @@
         const pdf = new jsPDF({ orientation: effectiveOrient, unit: 'mm', format: 'a4', compress: true });
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
-        const marginX = 6;
-        const marginY = 6;
+        const marginX = 4.5;
+        const marginY = 4.5;
         const usableW = pageW - marginX * 2;
         const usableH = pageH - marginY * 2;
         const margin = marginX;
@@ -9900,7 +9912,7 @@
                 <div class="pdf-page-block ${useCompact ? 'pdf-fit-1page' : ''}">
                   ${headerBanner}
                   <table class="${tbl.className}">${theadHtml}<tbody>${trList.map(tr => tr.outerHTML).join('')}</tbody></table>
-                  <div style="display:flex; justify-content:space-between; font-size:9.5px; color:#334155; margin-top:6px; padding-top:3px; border-top:1px solid #cbd5e1; font-weight:600;">
+                  <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#000000; margin-top:5px; padding-top:3px; border-top:1.5px solid #000000; font-weight:700;">
                     <span>जिला मुंगेली (छ.ग.) — धान उपार्जन मास्टर रिपोर्ट (A4 प्रिंट रेडी)</span>
                     <span>पृष्ठ 1 / 1</span>
                   </div>
@@ -9941,7 +9953,7 @@
                 <div class="pdf-page-block pdf-fit-1page">
                   ${headerBanner}
                   <table class="${tbl.className}">${theadHtml}<tbody>${chunk.join('')}</tbody></table>
-                  <div style="display:flex; justify-content:space-between; font-size:9.5px; color:#334155; margin-top:6px; padding-top:3px; border-top:1px solid #cbd5e1; font-weight:600;">
+                  <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#000000; margin-top:5px; padding-top:3px; border-top:1.5px solid #000000; font-weight:700;">
                     <span>जिला मुंगेली (छ.ग.) — धान उपार्जन मास्टर रिपोर्ट (A4 प्रिंट रेडी)</span>
                     <span>पृष्ठ ${idxPg + 1} / ${totalSubPages}</span>
                   </div>
