@@ -9191,8 +9191,63 @@
       state.colOrder113 = [];
     }
 
+    function getOrderedVaultDatasets(mode) {
+      const list = (state.savedDatasets || []).filter(d => d && d.mode === mode);
+      if (!state.vaultPdfOrder) state.vaultPdfOrder = { '113': [], '33': [] };
+      const ord = Array.isArray(state.vaultPdfOrder[mode]) ? state.vaultPdfOrder[mode] : [];
+      if (!ord.length) return list;
+      const byId = new Map(list.map(d => [d.id, d]));
+      const out = [];
+      ord.forEach(id => { if (byId.has(id)) { out.push(byId.get(id)); byId.delete(id); } });
+      byId.forEach(d => out.push(d));
+      return out;
+    }
+
+    function reorderVaultDataset(mode, dsId, targetIdx) {
+      if (!state.vaultPdfOrder) state.vaultPdfOrder = { '113': [], '33': [] };
+      const ids = getOrderedVaultDatasets(mode).map(d => d.id);
+      const curIdx = ids.indexOf(dsId);
+      if (curIdx === -1) return;
+      const clamped = Math.max(0, Math.min(ids.length - 1, targetIdx));
+      if (curIdx === clamped) return;
+      ids.splice(curIdx, 1);
+      ids.splice(clamped, 0, dsId);
+      state.vaultPdfOrder[mode] = ids;
+      if (mode === '113' && Array.isArray(state.multi113Ids) && state.multi113Ids.length) {
+        const ordSet = new Set(state.multi113Ids);
+        state.multi113Ids = ids.filter(id => ordSet.has(id));
+        rebuildActive113FromMultiSelect();
+      }
+      renderAll();
+    }
+
+    function sortVaultDatasets(mode, dir) {
+      if (!state.vaultPdfOrder) state.vaultPdfOrder = { '113': [], '33': [] };
+      if (dir === 'reset') {
+        state.vaultPdfOrder[mode] = [];
+        renderAll();
+        showToast('वॉल्ट PDF क्रम मूल स्थिति में रीसेट हो गया।', 'info');
+        return;
+      }
+      const list = getOrderedVaultDatasets(mode).slice();
+      list.sort((a, b) => {
+        const ta = fixShudhHindiText(a.sourceName || a.title || '');
+        const tb = fixShudhHindiText(b.sourceName || b.title || '');
+        const cmp = ta.localeCompare(tb, 'hi');
+        return dir === 'desc' ? -cmp : cmp;
+      });
+      state.vaultPdfOrder[mode] = list.map(d => d.id);
+      if (mode === '113' && Array.isArray(state.multi113Ids) && state.multi113Ids.length) {
+        const ordSet = new Set(state.multi113Ids);
+        state.multi113Ids = state.vaultPdfOrder[mode].filter(id => ordSet.has(id));
+        rebuildActive113FromMultiSelect();
+      }
+      renderAll();
+      showToast(dir === 'asc' ? 'वॉल्ट PDF आरोही क्रम (अ→ह) में व्यवस्थित!' : 'वॉल्ट PDF अवरोही क्रम (ह→अ) में व्यवस्थित!', 'success');
+    }
+
     function buildVaultSwitcherMarkup(mode, labelText) {
-      const list = state.savedDatasets.filter(d => d.mode === mode);
+      const list = getOrderedVaultDatasets(mode);
       const activeDs = mode === '113' ? state.ds113 : state.ds33;
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -9209,15 +9264,15 @@
         `;
       }
 
-      const optionsHtml = list.map(ds => {
+      const optionsHtml = list.map((ds, i) => {
         const sel = ds.id === activeDs.id ? 'selected' : '';
         const dt = ds.dateStr ? ` (${ds.dateStr})` : '';
-        return `<option value="${esc(ds.id)}" ${sel}>${esc(ds.sourceName)}${esc(dt)}</option>`;
+        return `<option value="${esc(ds.id)}" ${sel}>${i + 1}. ${esc(ds.sourceName || ds.title)}${esc(dt)}</option>`;
       }).join('');
 
       const multiIds113 = mode === '113' ? new Set(getMulti113Ids()) : null;
       const pickedMap113 = mode === '113' ? (state.multi113PickedCols || {}) : null;
-      const pillsHtml = list.map(ds => {
+      const pillsHtml = list.map((ds, i) => {
         const pickedCnt113 = (mode === '113' && Array.isArray(pickedMap113[ds.id])) ? pickedMap113[ds.id].length : 0;
         const isActive = mode === '113' ? (multiIds113.has(ds.id) && pickedCnt113 > 0) : (ds.id === activeDs.id);
         const cls = isActive
@@ -9227,7 +9282,7 @@
         return `
           <button type="button" ${attr} class="inline-vault-chip text-[11px] px-2.5 py-1 rounded-lg border whitespace-nowrap flex items-center gap-1 shrink-0 transition ${cls}" title="${esc(fixShudhHindiText(ds.title || ds.sourceName))} ${ds.dateStr ? '| ' + esc(ds.dateStr) : ''}">
             ${isActive ? '<span>✓</span>' : '<span class="opacity-70">+</span>'}
-            <span class="max-w-[200px] truncate">${esc(fixShudhHindiText(ds.sourceName || ds.title))}</span>
+            <span class="max-w-[200px] truncate">${i + 1}. ${esc(fixShudhHindiText(ds.sourceName || ds.title))}</span>
           </button>
         `;
       }).join('');
@@ -9239,6 +9294,42 @@
               ${multiIds113.size >= 2 ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">🔗 ${multiIds113.size} पीडीएफ मर्ज सक्रिय</span>` : ''}
             </div>` : '';
 
+      const totN = list.length;
+      const ordRowsHtml = list.map((ds, idx) => {
+        const posOpts = Array.from({ length: totN }, (_, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${n + 1}</option>`).join('');
+        const lbl = fixShudhHindiText(ds.sourceName || ds.title || 'रिपोर्ट');
+        return `
+          <div class="col-dd-item">
+            <select class="col-dd-order-sel" title="PDF क्रम चुनें" data-vs-ord-mode="${mode}" data-vs-ord-id="${esc(ds.id)}">${posOpts}</select>
+            <span class="flex-1 text-[11.5px] font-semibold leading-tight">${esc(lbl)}</span>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" class="col-dd-move-btn" title="ऊपर" data-vs-mv-mode="${mode}" data-vs-mv-id="${esc(ds.id)}" data-vs-mv-idx="${idx - 1}" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+              <button type="button" class="col-dd-move-btn" title="नीचे" data-vs-mv-mode="${mode}" data-vs-mv-id="${esc(ds.id)}" data-vs-mv-idx="${idx + 1}" ${idx === totN - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const orderBarHtml = totN > 1 ? `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <details class="col-dd">
+            <summary style="padding:3px 9px;font-size:10.5px;min-width:142px;border-color:#0f766e;color:#115e59;">
+              <span>📋 PDF क्रम (1, 2, 3...)</span>
+              <span style="font-size:10px;">▾</span>
+            </summary>
+            <div class="col-dd-menu" style="width:min(410px,92vw);">
+              <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+                <span class="text-[11px] font-bold text-teal-900">जो PDF पहले चाहिए उसे 1 पर रखें</span>
+                <button type="button" data-vs-ord-close="1" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">बंद करें ✕</button>
+              </div>
+              <div class="space-y-0.5">${ordRowsHtml}</div>
+            </div>
+          </details>
+          <button type="button" data-vs-sort-mode="${mode}" data-vs-sort-dir="asc" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300" title="आरोही क्रम (अ→ह)">↑ आरोही</button>
+          <button type="button" data-vs-sort-mode="${mode}" data-vs-sort-dir="desc" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300" title="अवरोही क्रम (ह→अ)">↓ अवरोही</button>
+          <button type="button" data-vs-sort-mode="${mode}" data-vs-sort-dir="reset" class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="मूल क्रम में रीसेट करें">↺ मूल क्रम</button>
+        </div>` : '';
+
       return `
         <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-2.5 sm:p-3 space-y-2 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -9248,6 +9339,7 @@
               <span class="text-[10px] font-bold bg-emerald-700 text-white px-1.5 py-0.5 rounded-full">${list.length} सेव्ड</span>
             </div>
             ${multiCtrlHtml}
+            ${orderBarHtml}
             <select data-vault-select="${mode}" class="inline-vault-select text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800 max-w-full sm:max-w-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               ${optionsHtml}
             </select>
@@ -12121,7 +12213,31 @@
       pwaModal.addEventListener('click', e => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
       updatePwaInstallUi();
     });
-  </script>
+  
+    // Delegated handlers for Vault Switcher PDF Order & आरोही / अवरोही / मूल क्रम
+    document.addEventListener('click', (e) => {
+      const sortBtn = e.target.closest('button[data-vs-sort-mode]');
+      if (sortBtn) {
+        sortVaultDatasets(sortBtn.getAttribute('data-vs-sort-mode'), sortBtn.getAttribute('data-vs-sort-dir'));
+        return;
+      }
+      const mvBtn = e.target.closest('button[data-vs-mv-mode]');
+      if (mvBtn) {
+        reorderVaultDataset(mvBtn.getAttribute('data-vs-mv-mode'), mvBtn.getAttribute('data-vs-mv-id'), Number(mvBtn.getAttribute('data-vs-mv-idx')));
+        return;
+      }
+      const closeBtn = e.target.closest('button[data-vs-ord-close]');
+      if (closeBtn) {
+        closeBtn.closest('details.col-dd')?.removeAttribute('open');
+      }
+    });
+    document.addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-vs-ord-mode]');
+      if (sel) {
+        reorderVaultDataset(sel.getAttribute('data-vs-ord-mode'), sel.getAttribute('data-vs-ord-id'), Number(sel.value));
+      }
+    });
+</script>
 
   <!-- CUSTOM HINDI WORD CORRECTION DICTIONARY MODAL (Auto-Save + Cloud Sync) -->
   <div id="hindi-dict-modal" class="hidden fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
