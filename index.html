@@ -430,24 +430,56 @@
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    .pdf-table th.sn-col, .pdf-table td.sn-col {
+      width: 36px !important;
+      min-width: 32px !important;
+      max-width: 40px !important;
+      text-align: center !important;
+    }
     .pdf-table th.center-col, .pdf-table td.center-col {
+      width: 72px !important;
+      min-width: 56px !important;
+      max-width: 96px !important;
+      text-align: center !important;
+    }
+    .pdf-table th.center-col:first-child, .pdf-table td.center-col:first-child {
       width: 34px !important;
-      max-width: 38px !important;
+      min-width: 30px !important;
+      max-width: 40px !important;
       text-align: center !important;
     }
-    .pdf-table th.num-col, .pdf-table td.num-col {
-      width: 118px !important;
-      max-width: 132px !important;
+    .pdf-table th.base-text-col, .pdf-table td.base-text-col {
+      width: 76px !important;
+      min-width: 60px !important;
+      max-width: 96px !important;
       text-align: center !important;
-    }
-    .pdf-table th:not(.center-col):not(.num-col):not(.group-th):not(.super-group-th),
-    .pdf-table td:not(.center-col):not(.num-col) {
-      width: 126px !important;
-      min-width: 96px !important;
-      max-width: 145px !important;
+      white-space: normal !important;
       word-break: break-word !important;
       overflow-wrap: break-word !important;
+    }
+    .pdf-table th.num-col, .pdf-table td.num-col {
+      width: auto !important;
+      min-width: 64px !important;
+      max-width: none !important;
+      text-align: center !important;
+    }
+    .pdf-table th.kendra-col, .pdf-table td.kendra-col {
+      width: 112px !important;
+      min-width: 90px !important;
+      max-width: 145px !important;
+      text-align: center !important;
       white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+    }
+    .pdf-table thead th span {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      display: inline !important;
+    }
+    .pdf-table thead th {
+      overflow: hidden !important;
     }
     .pdf-table .sort-ind,
     .report-table th {
@@ -517,20 +549,20 @@
     }
     .pdf-table td {
       border: 1px solid #1e293b !important;
-      padding: 2.2px 3px 3.5px 3px !important;
+      padding: 0.5px 3px 7px 3px !important;
       color: #000000 !important;
       font-weight: 700 !important;
       text-align: center !important;
       vertical-align: middle !important;
-      line-height: 1.28 !important;
+      line-height: 1.22 !important;
       word-break: break-word !important;
       overflow-wrap: anywhere !important;
       white-space: normal !important;
+      box-sizing: border-box !important;
     }
     .pdf-table td.kendra-col {
-      text-align: left !important;
-      padding-left: 5px !important;
-      padding-right: 4px !important;
+      text-align: center !important;
+      padding: 0.5px 4px 7px 4px !important;
       color: #000000 !important;
       font-weight: 700 !important;
     }
@@ -554,27 +586,27 @@
       white-space: nowrap !important;
       font-variant-numeric: tabular-nums;
     }
-    .pdf-table.pdf-cols-medium { font-size: 11.4px; }
-    .pdf-table.pdf-cols-medium th { padding: 3.5px 2.5px 4.5px 2.5px !important; }
-    .pdf-table.pdf-cols-medium td { padding: 2px 2.5px 3px 2.5px !important; }
-    .pdf-table.pdf-cols-wide { font-size: 10.6px; }
-    .pdf-table.pdf-cols-wide th { padding: 3px 2px 4px 2px !important; }
-    .pdf-table.pdf-cols-wide td { padding: 1.8px 2px 2.8px 2px !important; }
-    .pdf-table.pdf-cols-xl { font-size: 9.8px; }
-    .pdf-table.pdf-cols-xl th { padding: 2.5px 1.8px 3.8px 1.8px !important; }
-    .pdf-table.pdf-cols-xl td { padding: 1.5px 1.8px 2.5px 1.8px !important; }
-    .pdf-table.pdf-cols-xxl { font-size: 9px; line-height: 1.24; }
-    .pdf-table.pdf-cols-xxl th { padding: 2px 1.5px 3.5px 1.5px !important; line-height: 1.22; }
-    .pdf-table.pdf-cols-xxl td { padding: 1.4px 1.5px 2.2px 1.5px !important; line-height: 1.22; }
+    .pdf-table.pdf-cols-medium { font-size: 11px; }
+    .pdf-table.pdf-cols-medium th { padding: 2px 2.5px 6px 2.5px !important; line-height: 1.26 !important; }
+    .pdf-table.pdf-cols-medium td { padding: 0.5px 2.5px 6.5px 2.5px !important; line-height: 1.22 !important; }
+    .pdf-table.pdf-cols-wide { font-size: 10.2px; }
+    .pdf-table.pdf-cols-wide th { padding: 2px 2px 5.5px 2px !important; line-height: 1.24 !important; }
+    .pdf-table.pdf-cols-wide td { padding: 0.5px 2px 6px 2px !important; line-height: 1.2 !important; }
+    .pdf-table.pdf-cols-xl { font-size: 9.4px; }
+    .pdf-table.pdf-cols-xl th { padding: 2px 1.6px 5px 1.6px !important; line-height: 1.22 !important; }
+    .pdf-table.pdf-cols-xl td { padding: 0.5px 1.6px 5.2px 1.6px !important; line-height: 1.18 !important; }
+    .pdf-table.pdf-cols-xxl { font-size: 8.6px; line-height: 1.2; }
+    .pdf-table.pdf-cols-xxl th { padding: 1.8px 1.4px 4.8px 1.4px !important; line-height: 1.2 !important; }
+    .pdf-table.pdf-cols-xxl td { padding: 0.4px 1.4px 4.8px 1.4px !important; line-height: 1.18 !important; }
     /* Single-Page A4 Portrait Auto-Fit Mode (for Anubhag 32-43 rows, Tahsil 11-32 rows, Ekjai, 33 Districts) */
     .pdf-page-block.pdf-fit-1page { padding: 8px 8px 6px 8px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 11.2px; line-height: 1.26; }
-    .pdf-page-block.pdf-fit-1page .pdf-table th { padding: 3px 2px 4px 2px !important; line-height: 1.24; }
-    .pdf-page-block.pdf-fit-1page .pdf-table td { padding: 1.8px 2px 2.8px 2px !important; line-height: 1.24; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-wide { font-size: 10.4px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl { font-size: 9.5px; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl th { padding: 2.2px 1.5px 3.5px 1.5px !important; }
-    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl td { padding: 1.4px 1.5px 2.4px 1.5px !important; }
+    .pdf-page-block.pdf-fit-1page .pdf-table { font-size: 10.8px; line-height: 1.22; }
+    .pdf-page-block.pdf-fit-1page .pdf-table th { padding: 2px 2px 5.5px 2px !important; line-height: 1.24 !important; }
+    .pdf-page-block.pdf-fit-1page .pdf-table td { padding: 0.5px 2px 6px 2px !important; line-height: 1.2 !important; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-wide { font-size: 10px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl { font-size: 9.2px; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl th { padding: 1.8px 1.5px 5px 1.5px !important; }
+    .pdf-page-block.pdf-fit-1page .pdf-table.pdf-cols-xl td { padding: 0.4px 1.5px 5px 1.5px !important; }
     .pdf-table tr:nth-child(even) td { background: #f1f5f9 !important; }
     .pdf-table tr.total-row td { background: #d1fae5 !important; font-weight: 800 !important; color: #000000 !important; border-top: 2px solid #000000 !important; border-bottom: 2px solid #000000 !important; }
     .pdf-table tr.subtotal-row td { background: #fef08a !important; font-weight: 800 !important; color: #000000 !important; border-top: 1.5px solid #000000 !important; border-bottom: 1.5px solid #000000 !important; }
@@ -6148,7 +6180,7 @@
         const snText = (r._rowType === 'total' || r._rowType === 'subtotal') ? '—' : (++seqSn);
         tbody += `<tr class="${trCls}"><td class="center-col font-medium">${snText}</td>`;
         columns.forEach(c => {
-          const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'center-col' : 'kendra-col');
+          const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'base-text-col' : 'kendra-col');
           tbody += `<td class="${align}">${fmtVal(r[c.key], c)}</td>`;
         });
         tbody += '</tr>';
@@ -6166,7 +6198,7 @@
         }
         tbody += '<tr class="total-row"><td class="center-col">—</td>';
         columns.forEach(c => {
-          const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'center-col' : 'kendra-col');
+          const align = c.isNumeric ? 'num-col' : ((c.key === 'anubhag' || c.key === 'tahsil') ? 'base-text-col' : 'kendra-col');
           tbody += `<td class="${align}">${fmtVal(tot[c.key], c)}</td>`;
         });
         tbody += '</tr>';
@@ -9882,8 +9914,8 @@
         const staging = document.getElementById('print-staging');
         // Wide tables in Portrait get wider virtual canvas so every column stays crisp and proportional
         const stagingW = effectiveOrient === 'landscape'
-          ? (maxColsInSec >= 26 ? 1680 : (maxColsInSec >= 20 ? 1460 : 1260))
-          : (maxColsInSec >= 18 ? 1220 : (maxColsInSec >= 14 ? 1080 : 940));
+          ? (maxColsInSec >= 26 ? 1720 : (maxColsInSec >= 20 ? 1500 : 1300))
+          : (maxColsInSec >= 18 ? 1280 : (maxColsInSec >= 14 ? 1200 : (maxColsInSec >= 11 ? 1080 : 960)));
         staging.style.width = stagingW + 'px';
         const maxPagePx = Math.floor(stagingW * (usableH / usableW));
         const densityClass = maxColsInSec >= 24 ? 'pdf-cols-xxl' : (maxColsInSec >= 19 ? 'pdf-cols-xl' : (maxColsInSec >= 15 ? 'pdf-cols-wide' : (maxColsInSec >= 11 ? 'pdf-cols-medium' : '')));
