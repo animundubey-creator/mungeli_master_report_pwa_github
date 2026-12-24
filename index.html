@@ -3007,6 +3007,7 @@
         [/\(मे\.टन\s+म\s*\)/g, '(मे.टन में)'],
         [/मे\.टन\s+म(?=\s|\)|$)/g, 'मे.टन में'],
         [/क्विंटल\s+म(?=\s|\)|$)/g, 'क्विंटल में'],
+        [/(चयनित\s+दिनांक\s+\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}\s+तक)(?:\s+\1)+/g, '$1'],
         [/क्रं\s*:/g, 'क्रं.:'],
         [/रक\s+बा|(^|\s)रबा(?=\s|$)/g, '$1रकबा'],
         [/सम\s*र्?पि\s*त|समिप\s*त|समर्िपत|समिर्पत/g, 'समर्पित'],
@@ -3564,6 +3565,44 @@
             col.isPercent = r92Spec[i].isPercent;
             col.isInt = r92Spec[i].isInt;
           });
+        }
+      }
+      // Canonical 7-column header structure for 33-district Report 93 (चयनित दिनांक तक जिलेवार किसान टोकन एवं खरीदी की तुलनात्मक जानकारी)
+      if (Array.isArray(ds.columns) && ds.columns.length) {
+        const r93NumCols = ds.columns.filter(c => c && c.isNumeric);
+        const r93Blob = [ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), ...ds.columns.map(c => `${c.superGroup || ''} ${c.group || ''} ${c.label || ''}`)].join(' ');
+        const isR93 = ds.mode === '33'
+          && r93NumCols.length === 7
+          && (/रिपोर्ट\s*क्रं\.?\s*:?\s*93|जारी\s*टोकन\s*में\s*धान\s*की\s*मात्रा|प्रतिदिन\s*खरीदी\s*लिमिट|किसान\s*टोकन\s*एवं\s*खरीदी/i.test(r93Blob));
+        if (isR93) {
+          const pad2 = (n) => String(n).padStart(2, '0');
+          const metaOnly = [ds.dateStr || '', ds.title || '', ds.sourceName || '', ...(ds.metaLines || []), r93Blob].join(' ');
+          const allDates = [...metaOnly.matchAll(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g)]
+            .map(m => ({ d: parseInt(m[1], 10), m: parseInt(m[2], 10), y: parseInt(m[3], 10), s: `${pad2(parseInt(m[1], 10))}/${pad2(parseInt(m[2], 10))}/${parseInt(m[3], 10)}` }));
+          const curObj = allDates.sort((a, b) => b.y - a.y)[0];
+          const curDate = curObj ? curObj.s : '24/12/2026';
+          const prevYearObj = allDates.find(x => curObj && x.y === curObj.y - 1);
+          const prevYearDate = prevYearObj ? prevYearObj.s : (curObj ? `${pad2(curObj.d)}/${pad2(curObj.m)}/${curObj.y - 1}` : '24/12/2025');
+
+          const r93Spec = [
+            { l: 'उपार्जन केन्द्रों की संख्या', isPercent: false, isInt: true },
+            { l: 'प्रतिदिन खरीदी लिमिट', isPercent: false, isInt: false },
+            { l: `चयनित दिनांक ${curDate} तक जारी टोकन में धान की मात्रा`, isPercent: false, isInt: false },
+            { l: `चयनित दिनांक ${curDate} तक कुल खरीदी`, isPercent: false, isInt: false },
+            { l: `दिनांक ${prevYearDate} तक गत वर्ष की खरीदी`, isPercent: false, isInt: false },
+            { l: 'आज के लिए जारी टोकन में धान की मात्रा', isPercent: false, isInt: false },
+            { l: 'आज की कुल खरीदी', isPercent: false, isInt: false }
+          ];
+          r93NumCols.forEach((col, i) => {
+            col.superGroup = '';
+            col.group = '';
+            col.label = r93Spec[i].l;
+            col.isPercent = r93Spec[i].isPercent;
+            col.isInt = r93Spec[i].isInt;
+          });
+          if (!ds.title || /चयनित\s*दिनांक.*चयनित\s*दिनांक|जिलेवालेवार|तु\s*लतु/i.test(ds.title) || !/रिपोर्ट\s*क्रं\.?\s*:?\s*93/.test(ds.title)) {
+            ds.title = 'चयनित दिनांक तक जिलेवार किसान टोकन एवं खरीदी की तुलनात्मक जानकारी (रिपोर्ट क्रं.: 93)';
+          }
         }
       }
       // Universal default column order for 113-center reports: क्र. -> अनुभाग -> तहसील -> उपार्जन केन्द्र -> ...
