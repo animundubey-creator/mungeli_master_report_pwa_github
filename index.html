@@ -1332,6 +1332,9 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="btn-c113-scroll-l" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">◀ बाएँ</button>
             <button id="btn-c113-scroll-r" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">दाएँ ▶</button>
+            <button id="btn-c113-sort-asc" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300" title="113-केन्द्र वॉल्ट PDF को आरोही क्रम (अ→ह) में जमाएँ">↑ PDF आरोही</button>
+            <button id="btn-c113-sort-desc" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300" title="113-केन्द्र वॉल्ट PDF को अवरोही क्रम (ह→अ) में जमाएँ">↓ PDF अवरोही</button>
+            <button id="btn-c113-sort-reset" type="button" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300" title="मूल क्रम पर वापस लौटें">↺ मूल क्रम</button>
             <button id="btn-c113-pick-one" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300">हर PDF से 1-1 कॉलम</button>
             <button id="btn-c113-pick-all" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white">✓ सभी चुनें</button>
             <button id="btn-c113-pick-none" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300">सभी टिक हटाएँ</button>
@@ -6960,13 +6963,18 @@
               <span style="font-size:10px;">▾</span>
             </summary>
             <div class="col-dd-menu">
-              <div class="flex items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
+              <div class="flex items-center justify-between gap-2 pb-1.5 mb-1 border-b border-slate-200 px-1">
                 <span class="text-[11px] font-bold text-slate-600">${title}</span>
                 <div class="flex items-center gap-2 text-[11px] font-bold">
                   <button type="button" data-sum-grp-all="${grpKey}" class="text-emerald-700 hover:underline">सभी चुनें</button>
                   <span class="text-slate-300">|</span>
                   <button type="button" data-sum-grp-none="${grpKey}" class="text-rose-600 hover:underline">सभी हटाएँ</button>
                 </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pb-2 mb-1.5 border-b border-slate-100 px-1">
+                <button type="button" data-sum-grp-sort="${grpKey}" data-sort-dir="asc" class="text-[10.5px] font-bold px-2 py-0.5 rounded border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 cursor-pointer">↑ आरोही (अ→ह)</button>
+                <button type="button" data-sum-grp-sort="${grpKey}" data-sort-dir="desc" class="text-[10.5px] font-bold px-2 py-0.5 rounded border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">↓ अवरोही (ह→अ)</button>
+                <button type="button" data-sum-grp-sort="${grpKey}" data-sort-dir="reset" class="text-[10.5px] font-bold px-2 py-0.5 rounded border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">↺ मूल क्रम</button>
               </div>
               <div class="space-y-0.5">${rowsHtml}</div>
             </div>
@@ -6981,6 +6989,30 @@
         </div>
       `;
 
+      chipsEl.querySelectorAll('[data-sum-grp-sort]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gk = btn.getAttribute('data-sum-grp-sort');
+          const dir = btn.getAttribute('data-sort-dir');
+          const allSaved = (state.savedDatasets || []).filter(Boolean);
+          const groupItems = allSaved.filter(d => gk === '33' ? d.mode === '33' : d.mode !== '33');
+          const otherIds = (Array.isArray(state.summaryPdfOrder) && state.summaryPdfOrder.length
+            ? state.summaryPdfOrder
+            : allSaved.map(d => d.id)
+          ).filter(id => !groupItems.some(g => g.id === id));
+          let orderedGroupIds;
+          if (dir === 'reset') {
+            orderedGroupIds = groupItems.map(d => d.id);
+          } else {
+            const getLbl = (d) => fixShudhHindiText(d.title || d.sourceName || '').trim();
+            orderedGroupIds = groupItems.slice().sort((a, b) => {
+              const cmp = getLbl(a).localeCompare(getLbl(b), 'hi');
+              return dir === 'asc' ? cmp : -cmp;
+            }).map(d => d.id);
+          }
+          state.summaryPdfOrder = [...otherIds, ...orderedGroupIds];
+          renderMasterSummaryView();
+        });
+      });
       chipsEl.querySelectorAll('[data-sum-ds-chk]').forEach(chk => {
         chk.addEventListener('change', () => {
           const id = chk.getAttribute('data-sum-ds-chk');
@@ -8800,7 +8832,7 @@
       const badgeEl = document.getElementById('centers-multi-badge');
       if (!panel || !cardsEl) return;
 
-      const list = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      const list = getOrdered113VaultDatasets();
       if (!list.length) {
         panel.classList.add('hidden');
         return;
@@ -8879,43 +8911,68 @@
       if (ddWrap) {
         const prevDd = ddWrap.querySelector('details.col-dd');
         const wasOpen = prevDd ? prevDd.hasAttribute('open') : false;
-        const ddRows = list.map(ds => {
+        const prevMenuScroll = ddWrap.querySelector('.col-dd-menu')?.scrollTop || 0;
+        const ddRows = list.map((ds, idx) => {
           const dCols = (ds.columns || []).filter(c => c.isNumeric);
           const isOn = selIds.has(ds.id) && Array.isArray(state.multi113PickedCols[ds.id]) && state.multi113PickedCols[ds.id].length > 0;
           const pCnt = isOn ? state.multi113PickedCols[ds.id].length : 0;
           const cleanName = fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(ds) : (ds.title || ds.sourceName || 'रिपोर्ट'));
           const fileSub = fixShudhHindiText(ds.sourceName || '');
+          const posOpts = list.map((_, pIdx) => `<option value="${pIdx + 1}" ${pIdx === idx ? 'selected' : ''}>${pIdx + 1}</option>`).join('');
           return `
-            <label class="col-dd-item cursor-pointer ${isOn ? 'bg-emerald-50 border-emerald-300' : ''}">
+            <div class="col-dd-item ${isOn ? 'bg-emerald-50 border-emerald-300' : ''}" style="display:flex;align-items:center;gap:6px;">
               <input type="checkbox" data-cvdd-ds="${esc(ds.id)}" ${isOn ? 'checked' : ''} class="accent-emerald-700 shrink-0 cursor-pointer" />
-              <span class="flex-1 min-w-0 leading-snug">
+              <select data-cvdd-pos="${esc(ds.id)}" title="PDF क्रम चुनें (1, 2, 3...)" class="text-[11px] font-extrabold text-emerald-900 bg-white border border-emerald-300 rounded px-1 py-0.5 shrink-0 cursor-pointer">${posOpts}</select>
+              <span class="flex-1 min-w-0 leading-snug cursor-pointer" data-cvdd-lbl="${esc(ds.id)}">
                 <span class="block text-[11.5px] font-bold text-slate-800">${esc(cleanName)}</span>
                 ${fileSub && fileSub !== cleanName ? `<span class="block text-[10px] text-slate-500 truncate">${esc(fileSub)}</span>` : ''}
               </span>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${pCnt}/${dCols.length}</span>
-            </label>
+              <div class="flex flex-col gap-0.5 shrink-0">
+                <button type="button" data-cvdd-up="${esc(ds.id)}" ${idx === 0 ? 'disabled' : ''} class="text-[9.5px] leading-none font-bold px-1 py-0.5 rounded border border-slate-300 bg-white hover:bg-emerald-100 disabled:opacity-30 cursor-pointer" title="ऊपर ले जाएँ">↑</button>
+                <button type="button" data-cvdd-dn="${esc(ds.id)}" ${idx === list.length - 1 ? 'disabled' : ''} class="text-[9.5px] leading-none font-bold px-1 py-0.5 rounded border border-slate-300 bg-white hover:bg-emerald-100 disabled:opacity-30 cursor-pointer" title="नीचे ले जाएँ">↓</button>
+              </div>
+            </div>
           `;
         }).join('');
 
         ddWrap.innerHTML = `
           <details class="col-dd" ${wasOpen ? 'open' : ''}>
             <summary style="padding:4px 10px;font-size:11px;min-width:175px;">
-              <span>📂 वॉल्ट PDF चुनें (${totalSelPdfs}/${list.length})</span>
+              <span>📂 वॉल्ट PDF चुनें व क्रम (${totalSelPdfs}/${list.length})</span>
               <span style="font-size:10px;">▾</span>
             </summary>
-            <div class="col-dd-menu">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200 px-1">
-                <span class="text-[11px] font-bold text-emerald-900">सेव्ड 113-केन्द्र PDF चुनें</span>
+            <div class="col-dd-menu" style="min-width:320px;max-width:94vw;">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-200 px-1">
+                <span class="text-[11px] font-bold text-emerald-900">सेव्ड 113-केन्द्र PDF चुनें व क्रम तय करें (1, 2, 3...)</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-cvdd-all="1" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200">सभी चुनें</button>
                   <button type="button" data-cvdd-none="1" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 hover:bg-rose-200">सभी हटाएँ</button>
                   <button type="button" data-cvdd-close="1" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 pl-1">✕</button>
                 </div>
               </div>
+              <div class="flex flex-wrap items-center gap-1.5 pb-2 mb-1.5 border-b border-slate-100 px-1">
+                <button type="button" data-cvdd-sort="asc" class="text-[10.5px] font-bold px-2 py-0.5 rounded border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 cursor-pointer">↑ आरोही (अ→ह)</button>
+                <button type="button" data-cvdd-sort="desc" class="text-[10.5px] font-bold px-2 py-0.5 rounded border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">↓ अवरोही (ह→अ)</button>
+                <button type="button" data-cvdd-sort="reset" class="text-[10.5px] font-bold px-2 py-0.5 rounded border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">↺ मूल क्रम</button>
+              </div>
               <div class="space-y-0.5">${ddRows}</div>
             </div>
           </details>
         `;
+        if (wasOpen && prevMenuScroll > 0) {
+          const newMenu = ddWrap.querySelector('.col-dd-menu');
+          if (newMenu) newMenu.scrollTop = prevMenuScroll;
+        }
+
+        const applyCvddReorder = (newOrderIds) => {
+          state.multi113PdfOrder = newOrderIds;
+          syncMulti113ColOrderToPdfOrder();
+          state.selectedHeads113 = [];
+          state.colOrder113 = [];
+          rebuildActive113FromMultiSelect();
+          renderAll();
+        };
 
         ddWrap.querySelectorAll('input[data-cvdd-ds]').forEach(cb => {
           cb.addEventListener('change', () => {
@@ -8934,10 +8991,66 @@
               delete state.multi113PickedCols[dsId];
             }
             state.multi113Ids = Array.from(mSet);
+            syncMulti113ColOrderToPdfOrder();
             state.selectedHeads113 = [];
             state.colOrder113 = [];
             rebuildActive113FromMultiSelect();
             renderAll();
+          });
+        });
+        ddWrap.querySelectorAll('[data-cvdd-lbl]').forEach(sp => {
+          sp.addEventListener('click', () => {
+            const dsId = sp.getAttribute('data-cvdd-lbl');
+            const cb = ddWrap.querySelector(`input[data-cvdd-ds="${CSS.escape(dsId)}"]`);
+            if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); }
+          });
+        });
+        ddWrap.querySelectorAll('select[data-cvdd-pos]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const dsId = sel.getAttribute('data-cvdd-pos');
+            const targetIdx = Math.max(0, Math.min(list.length - 1, (parseInt(sel.value, 10) || 1) - 1));
+            const cur = list.map(d => d.id);
+            const fromIdx = cur.indexOf(dsId);
+            if (fromIdx === -1 || fromIdx === targetIdx) return;
+            cur.splice(fromIdx, 1);
+            cur.splice(targetIdx, 0, dsId);
+            applyCvddReorder(cur);
+          });
+        });
+        ddWrap.querySelectorAll('button[data-cvdd-up]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dsId = btn.getAttribute('data-cvdd-up');
+            const cur = list.map(d => d.id);
+            const idx = cur.indexOf(dsId);
+            if (idx <= 0) return;
+            [cur[idx - 1], cur[idx]] = [cur[idx], cur[idx - 1]];
+            applyCvddReorder(cur);
+          });
+        });
+        ddWrap.querySelectorAll('button[data-cvdd-dn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dsId = btn.getAttribute('data-cvdd-dn');
+            const cur = list.map(d => d.id);
+            const idx = cur.indexOf(dsId);
+            if (idx === -1 || idx >= cur.length - 1) return;
+            [cur[idx], cur[idx + 1]] = [cur[idx + 1], cur[idx]];
+            applyCvddReorder(cur);
+          });
+        });
+        ddWrap.querySelectorAll('button[data-cvdd-sort]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dir = btn.getAttribute('data-cvdd-sort');
+            if (dir === 'reset') {
+              const orig = (state.savedDatasets || []).filter(d => d && d.mode === '113').map(d => d.id);
+              applyCvddReorder(orig);
+              return;
+            }
+            const getTitle = (d) => fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(d) : (d.title || d.sourceName || '')).trim();
+            const sorted = list.slice().sort((a, b) => {
+              const cmp = getTitle(a).localeCompare(getTitle(b), 'hi');
+              return dir === 'asc' ? cmp : -cmp;
+            });
+            applyCvddReorder(sorted.map(d => d.id));
           });
         });
         ddWrap.querySelector('[data-cvdd-all]')?.addEventListener('click', () => {
@@ -8946,6 +9059,7 @@
           list.forEach(d => {
             state.multi113PickedCols[d.id] = (d.columns || []).filter(c => c.isNumeric).map(c => c.key);
           });
+          syncMulti113ColOrderToPdfOrder();
           state.selectedHeads113 = [];
           state.colOrder113 = [];
           rebuildActive113FromMultiSelect();
@@ -8959,6 +9073,26 @@
           rebuildActive113FromMultiSelect();
           renderAll();
         });
+        const bindC113BarSort = (btnId, dir) => {
+          const el = document.getElementById(btnId);
+          if (!el) return;
+          el.onclick = () => {
+            if (dir === 'reset') {
+              const orig = (state.savedDatasets || []).filter(d => d && d.mode === '113').map(d => d.id);
+              applyCvddReorder(orig);
+              return;
+            }
+            const getTitle = (d) => fixShudhHindiText(getPdfDisplayHeading ? getPdfDisplayHeading(d) : (d.title || d.sourceName || '')).trim();
+            const sorted = list.slice().sort((a, b) => {
+              const cmp = getTitle(a).localeCompare(getTitle(b), 'hi');
+              return dir === 'asc' ? cmp : -cmp;
+            });
+            applyCvddReorder(sorted.map(d => d.id));
+          };
+        };
+        bindC113BarSort('btn-c113-sort-asc', 'asc');
+        bindC113BarSort('btn-c113-sort-desc', 'desc');
+        bindC113BarSort('btn-c113-sort-reset', 'reset');
         ddWrap.querySelector('[data-cvdd-close]')?.addEventListener('click', () => {
           ddWrap.querySelector('details.col-dd')?.removeAttribute('open');
         });
@@ -9478,6 +9612,38 @@
       showToast(`फ़ाइल सक्रिय हुई: ${ds.sourceName}`, 'success');
     }
 
+    function getOrdered113VaultDatasets() {
+      const all = (state.savedDatasets || []).filter(d => d && d.mode === '113');
+      if (!all.length) return [];
+      const byId = new Map(all.map(d => [d.id, d]));
+      const existing = Array.isArray(state.multi113PdfOrder) ? state.multi113PdfOrder : [];
+      const kept = existing.filter(id => byId.has(id));
+      const keptSet = new Set(kept);
+      all.forEach(d => { if (!keptSet.has(d.id)) { kept.push(d.id); keptSet.add(d.id); } });
+      state.multi113PdfOrder = kept;
+      return kept.map(id => byId.get(id)).filter(Boolean);
+    }
+
+    function syncMulti113ColOrderToPdfOrder() {
+      const orderedIds = getOrdered113VaultDatasets().map(d => d.id);
+      const rank = new Map(orderedIds.map((id, i) => [id, i]));
+      if (Array.isArray(state.multi113Ids)) {
+        state.multi113Ids = state.multi113Ids.slice().sort((a, b) => (rank.has(a) ? rank.get(a) : 9999) - (rank.has(b) ? rank.get(b) : 9999));
+      }
+      if (Array.isArray(state.multi113ColOrder)) {
+        const baseCols = state.multi113ColOrder.filter(u => u.startsWith('__BASE__::'));
+        const numCols = state.multi113ColOrder.filter(u => !u.startsWith('__BASE__::'));
+        numCols.sort((a, b) => {
+          const idA = a.slice(0, a.indexOf('::'));
+          const idB = b.slice(0, b.indexOf('::'));
+          const rA = rank.has(idA) ? rank.get(idA) : 9999;
+          const rB = rank.has(idB) ? rank.get(idB) : 9999;
+          return rA - rB;
+        });
+        state.multi113ColOrder = [...baseCols, ...numCols];
+      }
+    }
+
     function getMulti113Ids() {
       if (!Array.isArray(state.multi113Ids)) {
         state.multi113Ids = [];
@@ -9485,8 +9651,12 @@
           state.multi113Ids = [state.ds113.id];
         }
       }
-      const validIds = new Set((state.savedDatasets || []).filter(d => d && d.mode === '113').map(d => d.id));
-      state.multi113Ids = state.multi113Ids.filter(id => validIds.has(id));
+      const ordered = getOrdered113VaultDatasets();
+      const validIds = new Set(ordered.map(d => d.id));
+      const rank = new Map(ordered.map((d, i) => [d.id, i]));
+      state.multi113Ids = state.multi113Ids
+        .filter(id => validIds.has(id))
+        .sort((a, b) => (rank.has(a) ? rank.get(a) : 9999) - (rank.has(b) ? rank.get(b) : 9999));
       return state.multi113Ids;
     }
 
